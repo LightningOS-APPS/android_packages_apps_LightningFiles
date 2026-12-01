@@ -11,7 +11,6 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import com.lightning.files.databinding.AboutFragmentBinding
 import com.lightning.files.ui.LicensesDialogFragment
@@ -45,18 +44,13 @@ class AboutFragment : Fragment() {
             it.performConfirmHaptic()
             LicensesDialogFragment.show(this)
         }
-//#ifdef NONFREE
-        binding.privacyPolicyLayout.isVisible = true
         binding.privacyPolicyLayout.setOnClickListener {
             it.performConfirmHaptic()
-            startActivitySafe(PRIVACY_POLICY_URI.createViewIntent())
+            PrivacyPolicyDialogFragment.show(this)
         }
-//#endif
     }
 
     companion object {
         private val GITHUB_URI = Uri.parse("https://github.com/zhanghai/MaterialFiles")
-        private val PRIVACY_POLICY_URI =
-            Uri.parse("https://github.com/zhanghai/MaterialFiles/blob/master/PRIVACY.md")
     }
 }

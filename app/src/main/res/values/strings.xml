@@ -807,6 +807,18 @@
     <string name="about_licenses_title">Open-source licenses</string>
     <string name="about_licenses_summary">GNU General Public License v3.0</string>
     <string name="about_privacy_policy_title">Privacy policy</string>
+    <string name="about_privacy_policy_summary">Offline-first · Zero data collection</string>
+    <string name="privacy_policy_subtitle">Lightning Files · Offline-first &amp; Open Source</string>
+    <string name="privacy_policy_section_collection_title">No Data Collection</string>
+    <string name="privacy_policy_section_collection_body">Lightning Files does not collect, store, track, or transmit any personal information, usage analytics, crash telemetry, or advertising identifiers.</string>
+    <string name="privacy_policy_section_local_title">Local &amp; On-Device Storage</string>
+    <string name="privacy_policy_section_local_body">All file browsing, search, bookmarks, archive operations, and app settings remain strictly on your device.</string>
+    <string name="privacy_policy_section_network_title">Network &amp; Remote Servers</string>
+    <string name="privacy_policy_section_network_body">Network access is used only when you explicitly connect to remote storage (FTP, SFTP, SMB, or WebDAV) or start the built-in FTP server on your local network.</string>
+    <string name="privacy_policy_section_privileges_title">Root &amp; Shizuku Access</string>
+    <string name="privacy_policy_section_privileges_body">Optional root or Shizuku privileges are requested only when you enable them to manage protected system directories and are never used in the background.</string>
+    <string name="privacy_policy_section_open_source_title">Open-Source Transparency</string>
+    <string name="privacy_policy_section_open_source_body">Lightning Files is free and open-source software licensed under the GNU General Public License v3.0.</string>
     <string name="about_credits_title">Credits &amp; original source</string>
     <string name="about_credits_description">Lightning Files is built upon Material Files by Hai Zhang, preserved under the GNU General Public License v3.0.</string>
 

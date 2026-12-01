@@ -230,15 +230,14 @@
                             android:id="@+id/privacyPolicyLayout"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:minHeight="60dp"
+                            android:minHeight="64dp"
                             android:paddingStart="16dp"
                             android:paddingEnd="16dp"
                             android:paddingTop="10dp"
                             android:paddingBottom="10dp"
                             android:foreground="?selectableItemBackground"
                             android:gravity="center_vertical"
-                            android:orientation="horizontal"
-                            android:visibility="gone">
+                            android:orientation="horizontal">
 
                             <FrameLayout
                                 android:layout_width="40dp"
@@ -254,15 +253,33 @@
                                     app:tint="?colorOnSurfaceVariant" />
                             </FrameLayout>
 
-                            <TextView
-                                android:layout_width="wrap_content"
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_weight="1"
                                 android:layout_height="wrap_content"
                                 android:layout_marginStart="16dp"
-                                android:ellipsize="end"
-                                android:maxLines="1"
-                                android:text="@string/about_privacy_policy_title"
-                                android:textAppearance="?textAppearanceListItem"
-                                android:textColor="?colorOnSurface" />
+                                android:gravity="center_vertical"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:ellipsize="end"
+                                    android:maxLines="1"
+                                    android:text="@string/about_privacy_policy_title"
+                                    android:textAppearance="?textAppearanceListItem"
+                                    android:textColor="?colorOnSurface" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="2dp"
+                                    android:ellipsize="end"
+                                    android:maxLines="1"
+                                    android:text="@string/about_privacy_policy_summary"
+                                    android:textAppearance="?textAppearanceBodyMedium"
+                                    android:textColor="?colorOnSurfaceVariant" />
+                            </LinearLayout>
                         </me.zhanghai.android.foregroundcompat.ForegroundLinearLayout>
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
