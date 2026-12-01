@@ -13,8 +13,12 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.annotation.StringRes
 import androidx.core.view.forEach
+import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.viewbinding.ViewBinding
+import com.lightning.files.R
+import com.lightning.files.compat.foregroundCompat
+import com.lightning.files.compat.getDrawableCompat
 import com.lightning.files.databinding.FilePropertiesTabFragmentBinding
 import com.lightning.files.databinding.FilePropertiesTabItemBinding
 import com.lightning.files.util.Failure
@@ -22,6 +26,7 @@ import com.lightning.files.util.Loading
 import com.lightning.files.util.Stateful
 import com.lightning.files.util.fadeToVisibilityUnsafe
 import com.lightning.files.util.layoutInflater
+import com.lightning.files.util.performTickHaptic
 import com.lightning.files.util.showToast
 
 abstract class FilePropertiesTabFragment : Fragment() {
@@ -98,11 +103,28 @@ abstract class FilePropertiesTabFragment : Fragment() {
                         linearLayout.context.layoutInflater, linearLayout, true
                     )
                         .also { it.root.tag = it }
-            itemBinding.textInputLayout.hint = hint
-            itemBinding.textInputLayout.setDropDown(onClickListener != null)
-            itemBinding.text.setText(text)
-            itemBinding.text.setTextIsSelectable(onClickListener == null)
-            itemBinding.text.setOnClickListener(onClickListener?.let { View.OnClickListener(it) })
+            val isClickable = onClickListener != null
+            itemBinding.hintText.text = hint
+            itemBinding.text.text = text
+            itemBinding.actionBadge.isVisible = isClickable
+            itemBinding.text.setTextIsSelectable(!isClickable)
+            if (isClickable) {
+                itemBinding.itemLayout.foregroundCompat =
+                    itemBinding.itemLayout.context.getDrawableCompat(
+                        R.drawable.lightning_card_item_foreground_16dp
+                    )
+                val clickHandler = View.OnClickListener {
+                    it.performTickHaptic()
+                    onClickListener!!.invoke(it)
+                }
+                itemBinding.itemLayout.setOnClickListener(clickHandler)
+                itemBinding.text.setOnClickListener(clickHandler)
+            } else {
+                itemBinding.itemLayout.foregroundCompat = null
+                itemBinding.itemLayout.setOnClickListener(null)
+                itemBinding.itemLayout.isClickable = false
+                itemBinding.text.setOnClickListener(null)
+            }
             return itemBinding.text
         }
 

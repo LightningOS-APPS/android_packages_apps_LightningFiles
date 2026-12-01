@@ -43,11 +43,11 @@
                 android:id="@+id/linearLayout"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:paddingStart="?dialogPreferredPadding"
-                android:paddingEnd="?dialogPreferredPadding"
-                android:paddingTop="16dp"
-                android:paddingBottom="8dp"
-                android:divider="@drawable/transparent_divider_vertical_16dp"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:paddingTop="12dp"
+                android:paddingBottom="12dp"
+                android:divider="@drawable/transparent_divider_vertical_10dp"
                 android:orientation="vertical"
                 android:showDividers="middle" />
         </androidx.core.widget.NestedScrollView>

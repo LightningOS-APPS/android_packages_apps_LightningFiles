@@ -18,6 +18,8 @@ import kotlinx.parcelize.Parcelize
 import com.lightning.files.R
 import com.lightning.files.databinding.FilePropertiesDialogBinding
 import com.lightning.files.file.FileItem
+import com.lightning.files.file.fileSize
+import com.lightning.files.file.iconRes
 import com.lightning.files.filelist.name
 import com.lightning.files.fileproperties.apk.FilePropertiesApkTabFragment
 import com.lightning.files.fileproperties.audio.FilePropertiesAudioTabFragment
@@ -43,9 +45,16 @@ class FilePropertiesDialogFragment : AppCompatDialogFragment() {
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog =
         MaterialAlertDialogBuilder(requireContext(), theme)
-            .setTitle(getString(R.string.file_properties_title_format, args.file.name))
             .apply {
                 binding = FilePropertiesDialogBinding.inflate(context.layoutInflater)
+                val file = args.file
+                binding.iconImage.setImageResource(file.mimeType.iconRes)
+                binding.titleText.text = file.name
+                binding.subtitleText.text = if (file.attributes.isDirectory) {
+                    getString(R.string.file_open_as_type_directory)
+                } else {
+                    file.attributes.fileSize.formatHumanReadable(context)
+                }
                 setView(binding.root)
             }
             .setPositiveButton(android.R.string.ok, null)

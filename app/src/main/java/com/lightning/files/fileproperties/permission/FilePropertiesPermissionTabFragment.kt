@@ -48,10 +48,21 @@ class FilePropertiesPermissionTabFragment : FilePropertiesTabFragment() {
             val mode = attributes.mode()
             addItemView(
                 R.string.file_properties_permission_mode, if (mode != null) {
-                    getString(
-                        R.string.file_properties_permission_mode_format, mode.toModeString(),
+                    val modeString = mode.toModeString()
+                    val summary = getString(
+                        R.string.file_properties_permission_mode_format, modeString,
                         mode.toInt()
                     )
+                    if (modeString.length >= 9) {
+                        val ownerBits = modeString.substring(0, 3)
+                        val groupBits = modeString.substring(3, 6)
+                        val othersBits = modeString.substring(6, 9)
+                        "$summary\n${getString(R.string.file_properties_permission_owner)}: $ownerBits  •  " +
+                            "${getString(R.string.file_properties_permission_group)}: $groupBits  •  " +
+                            "${getString(R.string.file_properties_permission_set_mode_others)}: $othersBits"
+                    } else {
+                        summary
+                    }
                 } else {
                     getString(R.string.unknown)
                 }, if (mode != null && !attributes.isSymbolicLink) {
