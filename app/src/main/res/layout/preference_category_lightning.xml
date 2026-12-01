@@ -18,6 +18,5 @@
     android:paddingEnd="24dp"
     android:paddingTop="18dp"
     android:paddingBottom="8dp"
-    android:tag="lightning_preference_category"
     android:textAppearance="?textAppearanceLabelLarge"
     android:textColor="?colorPrimary" />

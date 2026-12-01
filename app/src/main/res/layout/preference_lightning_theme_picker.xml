@@ -18,8 +18,7 @@
     android:paddingStart="12dp"
     android:paddingEnd="12dp"
     android:paddingTop="4dp"
-    android:paddingBottom="8dp"
-    android:tag="lightning_preference_standalone">
+    android:paddingBottom="8dp">
 
     <!-- 4-Option Expressive Segmented Pill Theme Picker -->
     <LinearLayout
