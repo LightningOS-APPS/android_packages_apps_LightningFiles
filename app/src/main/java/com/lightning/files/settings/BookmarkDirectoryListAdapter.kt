@@ -16,6 +16,7 @@ import com.lightning.files.filelist.toUserFriendlyString
 import com.lightning.files.navigation.BookmarkDirectory
 import com.lightning.files.ui.SimpleAdapter
 import com.lightning.files.util.layoutInflater
+import com.lightning.files.util.performTickHaptic
 
 class BookmarkDirectoryListAdapter(
     private val listener: Listener
@@ -36,7 +37,10 @@ class BookmarkDirectoryListAdapter(
         val binding = holder.binding
         // Need to remove the ripple before it's drawn onto the bitmap for dragging.
         binding.root.foregroundCompat!!.mutate().setVisible(!holder.dragState.isActive, false)
-        binding.root.setOnClickListener { listener.editBookmarkDirectory(bookmarkDirectory) }
+        binding.root.setOnClickListener {
+            it.performTickHaptic()
+            listener.editBookmarkDirectory(bookmarkDirectory)
+        }
         binding.nameText.text = bookmarkDirectory.name
         binding.pathText.text = bookmarkDirectory.path.toUserFriendlyString()
     }

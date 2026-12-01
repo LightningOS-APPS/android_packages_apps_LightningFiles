@@ -21,12 +21,15 @@
             android:layout_width="match_parent"
             android:layout_height="1dp"
             android:layout_gravity="bottom"
-            android:background="?colorControlHighlight" />
+            android:background="?colorOutlineVariant" />
 
         <com.google.android.material.tabs.TabLayout
             android:id="@+id/tabLayout"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            app:tabIndicatorColor="?colorPrimary"
+            app:tabSelectedTextColor="?colorPrimary"
+            app:tabTextColor="?colorOnSurfaceVariant"
             app:tabMode="scrollable"
             app:tabPaddingStart="?dialogPreferredPadding"
             app:tabPaddingEnd="?dialogPreferredPadding" />

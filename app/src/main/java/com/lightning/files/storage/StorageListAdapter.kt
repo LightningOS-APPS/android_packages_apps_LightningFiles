@@ -14,6 +14,7 @@ import com.lightning.files.compat.isTransformedTouchPointInViewCompat
 import com.lightning.files.databinding.StorageItemBinding
 import com.lightning.files.ui.SimpleAdapter
 import com.lightning.files.util.layoutInflater
+import com.lightning.files.util.performTickHaptic
 
 class StorageListAdapter(
     private val listener: Listener
@@ -34,7 +35,10 @@ class StorageListAdapter(
         val binding = holder.binding
         // Need to remove the ripple before it's drawn onto the bitmap for dragging.
         binding.root.foregroundCompat!!.mutate().setVisible(!holder.dragState.isActive, false)
-        binding.root.setOnClickListener { listener.editStorage(storage) }
+        binding.root.setOnClickListener {
+            it.performTickHaptic()
+            listener.editStorage(storage)
+        }
         binding.iconImage.setImageResource(storage.iconRes)
         binding.nameText.isActivated = storage.isVisible
         binding.nameText.text = storage.getName(binding.nameText.context)
