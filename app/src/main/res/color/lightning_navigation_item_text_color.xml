@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!--
+  ~ Copyright (c) 2026 LightningOS
+  ~
+  ~ This program is free software: you can redistribute it and/or modify
+  ~ it under the terms of the GNU General Public License as published by
+  ~ the Free Software Foundation, either version 3 of the License, or
+  ~ (at your option) any later version.
+  -->
+
+<selector
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:ignore="PrivateResource">
+    <item android:alpha="@dimen/material_emphasis_disabled" android:color="?colorOnSurface" android:state_enabled="false" />
+    <item android:color="?colorOnSecondaryContainer" android:state_checked="true" />
+    <item android:color="?colorOnSurface" />
+</selector>

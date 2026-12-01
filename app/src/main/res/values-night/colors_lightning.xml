@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!--
+  ~ Copyright (c) 2026 LightningOS
+  ~
+  ~ This program is free software: you can redistribute it and/or modify
+  ~ it under the terms of the GNU General Public License as published by
+  ~ the Free Software Foundation, either version 3 of the License, or
+  ~ (at your option) any later version.
+  -->
+
+<resources>
+    <!-- Active Semantic Tokens (Dark Obsidian override) -->
+    <color name="lightning_surface">@color/lightning_dark_surface</color>
+    <color name="lightning_surface_container_lowest">@color/lightning_dark_surface_container_lowest</color>
+    <color name="lightning_surface_container_low">@color/lightning_dark_surface_container_low</color>
+    <color name="lightning_surface_container">@color/lightning_dark_surface_container</color>
+    <color name="lightning_surface_container_high">@color/lightning_dark_surface_container_high</color>
+    <color name="lightning_surface_container_highest">@color/lightning_dark_surface_container_highest</color>
+    <color name="lightning_on_surface">@color/lightning_dark_on_surface</color>
+    <color name="lightning_on_surface_variant">@color/lightning_dark_on_surface_variant</color>
+    <color name="lightning_primary">@color/lightning_dark_primary</color>
+    <color name="lightning_on_primary">@color/lightning_dark_on_primary</color>
+    <color name="lightning_primary_container">@color/lightning_dark_primary_container</color>
+    <color name="lightning_on_primary_container">@color/lightning_dark_on_primary_container</color>
+    <color name="lightning_secondary">@color/lightning_dark_secondary</color>
+    <color name="lightning_on_secondary">@color/lightning_dark_on_secondary</color>
+    <color name="lightning_secondary_container">@color/lightning_dark_secondary_container</color>
+    <color name="lightning_on_secondary_container">@color/lightning_dark_on_secondary_container</color>
+    <color name="lightning_tertiary">@color/lightning_dark_tertiary</color>
+    <color name="lightning_on_tertiary">@color/lightning_dark_on_tertiary</color>
+    <color name="lightning_tertiary_container">@color/lightning_dark_tertiary_container</color>
+    <color name="lightning_on_tertiary_container">@color/lightning_dark_on_tertiary_container</color>
+    <color name="lightning_outline">@color/lightning_dark_outline</color>
+    <color name="lightning_outline_variant">@color/lightning_dark_outline_variant</color>
+    <color name="lightning_error">@color/lightning_dark_error</color>
+    <color name="lightning_on_error">@color/lightning_dark_on_error</color>
+    <color name="lightning_error_container">@color/lightning_dark_error_container</color>
+    <color name="lightning_on_error_container">@color/lightning_dark_on_error_container</color>
+    <color name="lightning_control_highlight">@color/lightning_dark_control_highlight</color>
+    <color name="lightning_folder_icon">@color/lightning_dark_folder_icon</color>
+</resources>

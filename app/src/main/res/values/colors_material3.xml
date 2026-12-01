@@ -7,7 +7,7 @@
 
 <resources>
     <!-- This is actually unused on v29+, so it's okay to hard code. -->
-    <color name="system_window_scrim_light_material3">#99FFFFFF</color>
-    <color name="system_window_scrim_dark_material3">#661F1F1F</color>
+    <color name="system_window_scrim_light_material3">#99FDFBF7</color>
+    <color name="system_window_scrim_dark_material3">#66141218</color>
     <color name="system_window_scrim_material3">@color/system_window_scrim_light_material3</color>
 </resources>

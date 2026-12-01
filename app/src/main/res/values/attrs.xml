@@ -8,6 +8,9 @@
 <resources>
 
     <attr name="colorAppBarSurface" format="color" />
+    <attr name="colorCardStroke" format="color" />
+    <attr name="cardStrokeWidth" format="dimension" />
+    <attr name="colorSearchPill" format="color" />
 
     <declare-styleable name="AspectRatioFrameLayout">
         <attr name="aspectRatio" format="float" />

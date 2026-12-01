@@ -56,7 +56,7 @@ object NightModeHelper {
     }
 
     private val nightMode: Int
-        get() = Settings.NIGHT_MODE.valueCompat.value
+        get() = Settings.THEME_MODE.valueCompat.nightMode
 
     /*
      * @see androidx.appcompat.app.AppCompatDelegateImpl#updateForNightMode(int, boolean)

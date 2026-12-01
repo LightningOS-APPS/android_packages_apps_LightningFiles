@@ -9,6 +9,6 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     tools:ignore="PrivateResource">
-    <item android:state_enabled="false" android:alpha="@dimen/material_emphasis_disabled" android:color="@color/m3_sys_color_dynamic_dark_on_surface" />
-    <item android:color="@color/m3_sys_color_dynamic_dark_outline" />
+    <item android:state_enabled="false" android:alpha="@dimen/material_emphasis_disabled" android:color="?colorOnSurface" />
+    <item android:color="?colorOnSurfaceVariant" />
 </selector>

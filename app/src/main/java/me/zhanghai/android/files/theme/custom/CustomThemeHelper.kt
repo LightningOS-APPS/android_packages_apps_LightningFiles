@@ -16,6 +16,7 @@ import me.zhanghai.android.files.compat.recreateCompat
 import me.zhanghai.android.files.compat.setThemeCompat
 import me.zhanghai.android.files.compat.themeResIdCompat
 import me.zhanghai.android.files.settings.Settings
+import me.zhanghai.android.files.theme.ThemeMode
 import me.zhanghai.android.files.theme.night.NightModeHelper
 import me.zhanghai.android.files.util.SimpleActivityLifecycleCallbacks
 import me.zhanghai.android.files.util.valueCompat
@@ -49,9 +50,9 @@ object CustomThemeHelper {
             val currentThemeRes = activity.themeResIdCompat
             val customThemeRes = getCustomThemeRes(baseThemeRes, activity)
             if (currentThemeRes != customThemeRes) {
-                // Ignore ".Black" theme changes when not in night mode.
+                // Ignore ".Amoled" theme changes when not in night mode.
                 if (!NightModeHelper.isInNightMode(activity as AppCompatActivity)
-                    && isBlackThemeChange(currentThemeRes, customThemeRes, activity)) {
+                    && isAmoledThemeChange(currentThemeRes, customThemeRes, activity)) {
                     continue
                 }
                 if (activity is OnThemeChangedListener) {
@@ -66,20 +67,16 @@ object CustomThemeHelper {
     private fun getCustomThemeRes(@StyleRes baseThemeRes: Int, context: Context): Int {
         val resources = context.resources
         val baseThemeName = resources.getResourceName(baseThemeRes)
-        val customThemeName = if (Settings.MATERIAL_DESIGN_3.valueCompat) {
-            val defaultThemeName = resources.getResourceEntryName(R.style.Theme_MaterialFiles)
-            val material3ThemeName =
-                resources.getResourceEntryName(R.style.Theme_MaterialFiles_Material3)
-            baseThemeName.replace(defaultThemeName, material3ThemeName)
-        } else {
-            val themeColorName =
-                resources.getResourceEntryName(Settings.THEME_COLOR.valueCompat.resourceId)
-            "$baseThemeName.$themeColorName"
-        } + if (Settings.BLACK_NIGHT_MODE.valueCompat) ".Black" else ""
+        val defaultThemeName = resources.getResourceEntryName(R.style.Theme_MaterialFiles)
+        val material3ThemeName =
+            resources.getResourceEntryName(R.style.Theme_MaterialFiles_Material3)
+        val isAmoled = Settings.THEME_MODE.valueCompat == ThemeMode.AMOLED
+        val customThemeName = baseThemeName.replace(defaultThemeName, material3ThemeName) +
+            if (isAmoled) ".Amoled" else ""
         return resources.getIdentifier(customThemeName, null, null)
     }
 
-    private fun isBlackThemeChange(
+    private fun isAmoledThemeChange(
         @StyleRes themeRes1: Int,
         @StyleRes themeRes2: Int,
         context: Context
@@ -87,7 +84,7 @@ object CustomThemeHelper {
         val resources = context.resources
         val themeName1 = resources.getResourceName(themeRes1)
         val themeName2 = resources.getResourceName(themeRes2)
-        return themeName1 == "$themeName2.Black" || themeName2 == "$themeName1.Black"
+        return themeName1 == "$themeName2.Amoled" || themeName2 == "$themeName1.Amoled"
     }
 
     interface OnThemeChangedListener {

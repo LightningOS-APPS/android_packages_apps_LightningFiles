@@ -8,6 +8,7 @@ package me.zhanghai.android.files.settings
 import android.os.Build
 import android.os.Bundle
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.theme.ThemeMode
 import me.zhanghai.android.files.theme.custom.CustomThemeHelper
 import me.zhanghai.android.files.theme.custom.ThemeColor
 import me.zhanghai.android.files.theme.night.NightMode
@@ -39,20 +40,20 @@ class SettingsPreferenceFragment : PreferenceFragmentCompat() {
         // this, always use an instance method reference.
         // https://stackoverflow.com/a/27524543
         //Settings.THEME_COLOR.observe(viewLifecycleOwner) { CustomThemeHelper.sync() }
-        //Settings.MATERIAL_DESIGN_3.observe(viewLifecycleOwner) { CustomThemeHelper.sync() }
         //Settings.NIGHT_MODE.observe(viewLifecycleOwner) { NightModeHelper.sync() }
         //Settings.BLACK_NIGHT_MODE.observe(viewLifecycleOwner) { CustomThemeHelper.sync() }
+        Settings.THEME_MODE.observe(viewLifecycleOwner, this::onThemeModeChanged)
         Settings.THEME_COLOR.observe(viewLifecycleOwner, this::onThemeColorChanged)
-        Settings.MATERIAL_DESIGN_3.observe(viewLifecycleOwner, this::onMaterialDesign3Changed)
         Settings.NIGHT_MODE.observe(viewLifecycleOwner, this::onNightModeChanged)
         Settings.BLACK_NIGHT_MODE.observe(viewLifecycleOwner, this::onBlackNightModeChanged)
     }
 
-    private fun onThemeColorChanged(themeColor: ThemeColor) {
+    private fun onThemeModeChanged(themeMode: ThemeMode) {
+        NightModeHelper.sync()
         CustomThemeHelper.sync()
     }
 
-    private fun onMaterialDesign3Changed(isMaterialDesign3: Boolean) {
+    private fun onThemeColorChanged(themeColor: ThemeColor) {
         CustomThemeHelper.sync()
     }
 

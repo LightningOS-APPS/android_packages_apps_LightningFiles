@@ -6,16 +6,102 @@
   -->
 
 <resources>
-    <style name="Theme.MaterialFiles.Material3.Black">
+    <style name="Theme.MaterialFiles.Material3.Amoled">
         <item name="colorPrimaryDark">@color/color_primary_dark_black</item>
-        <item name="colorSurface">@android:color/black</item>
+        <item name="colorPrimary">@color/lightning_amoled_primary</item>
+        <item name="colorOnPrimary">@color/lightning_amoled_on_primary</item>
+        <item name="colorPrimaryContainer">@color/lightning_amoled_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/lightning_amoled_on_primary_container</item>
+        <item name="colorSecondary">@color/lightning_amoled_secondary</item>
+        <item name="colorOnSecondary">@color/lightning_amoled_on_secondary</item>
+        <item name="colorSecondaryContainer">@color/lightning_amoled_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/lightning_amoled_on_secondary_container</item>
+        <item name="colorTertiary">@color/lightning_amoled_tertiary</item>
+        <item name="colorOnTertiary">@color/lightning_amoled_on_tertiary</item>
+        <item name="colorTertiaryContainer">@color/lightning_amoled_tertiary_container</item>
+        <item name="colorOnTertiaryContainer">@color/lightning_amoled_on_tertiary_container</item>
+        <item name="colorSurface">@color/lightning_amoled_surface</item>
+        <item name="colorSurfaceContainerLowest">@color/lightning_amoled_surface_container_lowest</item>
+        <item name="colorSurfaceContainerLow">@color/lightning_amoled_surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/lightning_amoled_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/lightning_amoled_surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/lightning_amoled_surface_container_highest</item>
+        <item name="colorSurfaceVariant">@color/lightning_amoled_surface_container_high</item>
+        <item name="colorOnSurface">@color/lightning_amoled_on_surface</item>
+        <item name="colorOnSurfaceVariant">@color/lightning_amoled_on_surface_variant</item>
+        <item name="colorOutline">@color/lightning_amoled_outline</item>
+        <item name="colorOutlineVariant">@color/lightning_amoled_outline_variant</item>
+        <item name="colorError">@color/lightning_amoled_error</item>
+        <item name="colorOnError">@color/lightning_amoled_on_error</item>
+        <item name="colorErrorContainer">@color/lightning_amoled_error_container</item>
+        <item name="colorOnErrorContainer">@color/lightning_amoled_on_error_container</item>
+        <item name="colorControlHighlight">@color/lightning_amoled_control_highlight</item>
+        <item name="colorCardStroke">@color/lightning_amoled_outline_variant</item>
+        <item name="cardStrokeWidth">1dp</item>
+        <item name="colorSearchPill">@color/lightning_amoled_surface_container_high</item>
     </style>
-    <style name="Theme.MaterialFiles.Material3.Translucent.Black">
+
+    <style name="Theme.MaterialFiles.Material3.Translucent.Amoled">
         <item name="colorPrimaryDark">@color/color_primary_dark_black</item>
-        <item name="colorSurface">@android:color/black</item>
+        <item name="colorPrimary">@color/lightning_amoled_primary</item>
+        <item name="colorOnPrimary">@color/lightning_amoled_on_primary</item>
+        <item name="colorPrimaryContainer">@color/lightning_amoled_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/lightning_amoled_on_primary_container</item>
+        <item name="colorSecondary">@color/lightning_amoled_secondary</item>
+        <item name="colorOnSecondary">@color/lightning_amoled_on_secondary</item>
+        <item name="colorSecondaryContainer">@color/lightning_amoled_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/lightning_amoled_on_secondary_container</item>
+        <item name="colorTertiary">@color/lightning_amoled_tertiary</item>
+        <item name="colorOnTertiary">@color/lightning_amoled_on_tertiary</item>
+        <item name="colorTertiaryContainer">@color/lightning_amoled_tertiary_container</item>
+        <item name="colorOnTertiaryContainer">@color/lightning_amoled_on_tertiary_container</item>
+        <item name="colorSurface">@color/lightning_amoled_surface</item>
+        <item name="colorSurfaceContainerLowest">@color/lightning_amoled_surface_container_lowest</item>
+        <item name="colorSurfaceContainerLow">@color/lightning_amoled_surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/lightning_amoled_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/lightning_amoled_surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/lightning_amoled_surface_container_highest</item>
+        <item name="colorSurfaceVariant">@color/lightning_amoled_surface_container_high</item>
+        <item name="colorOnSurface">@color/lightning_amoled_on_surface</item>
+        <item name="colorOnSurfaceVariant">@color/lightning_amoled_on_surface_variant</item>
+        <item name="colorOutline">@color/lightning_amoled_outline</item>
+        <item name="colorOutlineVariant">@color/lightning_amoled_outline_variant</item>
+        <item name="colorControlHighlight">@color/lightning_amoled_control_highlight</item>
+        <item name="colorCardStroke">@color/lightning_amoled_outline_variant</item>
+        <item name="cardStrokeWidth">1dp</item>
+        <item name="colorSearchPill">@color/lightning_amoled_surface_container_high</item>
     </style>
-    <style name="Theme.MaterialFiles.Material3.Immersive.Black">
+
+    <style name="Theme.MaterialFiles.Material3.Immersive.Amoled">
         <item name="colorPrimaryDark">@color/color_primary_dark_black</item>
-        <item name="colorSurface">@android:color/black</item>
+        <item name="colorPrimary">@color/lightning_amoled_primary</item>
+        <item name="colorOnPrimary">@color/lightning_amoled_on_primary</item>
+        <item name="colorPrimaryContainer">@color/lightning_amoled_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/lightning_amoled_on_primary_container</item>
+        <item name="colorSecondary">@color/lightning_amoled_secondary</item>
+        <item name="colorOnSecondary">@color/lightning_amoled_on_secondary</item>
+        <item name="colorSecondaryContainer">@color/lightning_amoled_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/lightning_amoled_on_secondary_container</item>
+        <item name="colorTertiary">@color/lightning_amoled_tertiary</item>
+        <item name="colorOnTertiary">@color/lightning_amoled_on_tertiary</item>
+        <item name="colorTertiaryContainer">@color/lightning_amoled_tertiary_container</item>
+        <item name="colorOnTertiaryContainer">@color/lightning_amoled_on_tertiary_container</item>
+        <item name="colorSurface">@color/lightning_amoled_surface</item>
+        <item name="colorSurfaceContainerLow">@color/lightning_amoled_surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/lightning_amoled_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/lightning_amoled_surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/lightning_amoled_surface_container_highest</item>
+        <item name="colorOnSurface">@color/lightning_amoled_on_surface</item>
+        <item name="colorOnSurfaceVariant">@color/lightning_amoled_on_surface_variant</item>
+        <item name="colorOutline">@color/lightning_amoled_outline</item>
+        <item name="colorOutlineVariant">@color/lightning_amoled_outline_variant</item>
+        <item name="colorControlHighlight">@color/lightning_amoled_control_highlight</item>
+        <item name="colorCardStroke">@color/lightning_amoled_outline_variant</item>
+        <item name="cardStrokeWidth">1dp</item>
+        <item name="colorSearchPill">@color/lightning_amoled_surface_container_high</item>
     </style>
+
+    <style name="Theme.MaterialFiles.Material3.Black" parent="Theme.MaterialFiles.Material3.Amoled" />
+    <style name="Theme.MaterialFiles.Material3.Translucent.Black" parent="Theme.MaterialFiles.Material3.Translucent.Amoled" />
+    <style name="Theme.MaterialFiles.Material3.Immersive.Black" parent="Theme.MaterialFiles.Material3.Immersive.Amoled" />
 </resources>

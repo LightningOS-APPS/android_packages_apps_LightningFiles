@@ -8,8 +8,10 @@ package me.zhanghai.android.files.app
 import android.os.AsyncTask
 import android.os.Build
 import android.webkit.WebView
+import androidx.core.content.edit
 import jcifs.context.SingletonContext
 import me.zhanghai.android.files.BuildConfig
+import me.zhanghai.android.files.R
 import me.zhanghai.android.files.coil.initializeCoil
 import me.zhanghai.android.files.filejob.fileJobNotificationTemplate
 import me.zhanghai.android.files.ftpserver.ftpServerServiceNotificationTemplate
@@ -21,7 +23,9 @@ import me.zhanghai.android.files.storage.SftpServerAuthenticator
 import me.zhanghai.android.files.storage.SmbServerAuthenticator
 import me.zhanghai.android.files.storage.StorageVolumeListLiveData
 import me.zhanghai.android.files.storage.WebDavServerAuthenticator
+import me.zhanghai.android.files.theme.ThemeMode
 import me.zhanghai.android.files.theme.custom.CustomThemeHelper
+import me.zhanghai.android.files.theme.night.NightMode
 import me.zhanghai.android.files.theme.night.NightModeHelper
 import java.util.Properties
 import me.zhanghai.android.files.provider.ftp.client.Client as FtpClient
@@ -36,6 +40,7 @@ val appInitializers = listOf(
     ::initializeCoil,
     ::initializeFileSystemProviders,
     ::upgradeApp,
+    ::migrateLegacyThemeMode,
     ::initializeLiveDataObjects,
     ::initializeCustomTheme,
     ::initializeNightMode,
@@ -76,10 +81,35 @@ private fun initializeFileSystemProviders() {
     WebDavClient.authenticator = WebDavServerAuthenticator
 }
 
+private fun migrateLegacyThemeMode() {
+    val themeModeKey = application.getString(R.string.pref_key_theme_mode)
+    if (defaultSharedPreferences.contains(themeModeKey)) {
+        return
+    }
+    val nightModeKey = application.getString(R.string.pref_key_night_mode)
+    val blackNightModeKey = application.getString(R.string.pref_key_black_night_mode)
+    if (!defaultSharedPreferences.contains(nightModeKey)
+        && !defaultSharedPreferences.contains(blackNightModeKey)) {
+        return
+    }
+    val legacyNightMode = defaultSharedPreferences.getString(nightModeKey, null)?.toIntOrNull()
+    val legacyBlackNightMode = defaultSharedPreferences.getBoolean(blackNightModeKey, false)
+    val themeMode = when {
+        legacyNightMode == NightMode.OFF.ordinal -> ThemeMode.LIGHT
+        legacyNightMode == NightMode.ON.ordinal && legacyBlackNightMode -> ThemeMode.AMOLED
+        legacyNightMode == NightMode.ON.ordinal -> ThemeMode.DARK
+        else -> ThemeMode.SYSTEM
+    }
+    defaultSharedPreferences.edit {
+        putString(themeModeKey, themeMode.ordinal.toString())
+    }
+}
+
 private fun initializeLiveDataObjects() {
     // Force initialization of LiveData objects so that it won't happen on a background thread.
     StorageVolumeListLiveData.value
     Settings.FILE_LIST_DEFAULT_DIRECTORY.value
+    Settings.THEME_MODE.value
 }
 
 private fun initializeCustomTheme() {
