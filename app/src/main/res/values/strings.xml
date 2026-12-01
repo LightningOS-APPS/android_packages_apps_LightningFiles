@@ -317,7 +317,8 @@
     <string name="file_list_paste_copy_title_format">Copying %1$,d</string>
     <string name="file_list_paste_extract_title_format">Extracting %1$,d</string>
     <string name="file_list_paste_action_extract_here">Extract here</string>
-    <string name="file_list_empty">No files</string>
+    <string name="file_list_empty">Nothing here yet</string>
+    <string name="file_list_empty_subtitle">Tap + to create a file or folder, or pull down to refresh</string>
     <string name="file_list_action_create_file">File</string>
     <string name="file_list_action_create_directory">Folder</string>
 
