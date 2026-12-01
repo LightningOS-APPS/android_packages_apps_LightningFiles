@@ -7,7 +7,7 @@
 
 <resources>
 
-    <string name="app_name">Material Files</string>
+    <string name="app_name">Lightning Files</string>
 
     <string name="close">Close</string>
     <string name="copy">Copy</string>
@@ -264,7 +264,7 @@
     <string name="file_create_file_title">New file</string>
     <string name="file_create_directory_title">New folder</string>
 
-    <string name="file_list_title">Files</string>
+    <string name="file_list_title">Lightning Files</string>
     <plurals name="file_list_title_open_file">
         <item quantity="one">Select a file</item>
         <item quantity="other">Select files</item>

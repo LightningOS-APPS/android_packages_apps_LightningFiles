@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!--
+  ~ Copyright (c) 2026 LightningOS
+  ~
+  ~ This program is free software: you can redistribute it and/or modify
+  ~ it under the terms of the GNU General Public License as published by
+  ~ the Free Software Foundation, either version 3 of the License, or
+  ~ (at your option) any later version.
+  -->
+
+<vector
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Warm Lightning Amber/Gold Folder Silhouette -->
+    <path
+        android:fillColor="#F5A623"
+        android:pathData="M34,36 H47 L51.5,41 H74 C76.76,41 79,43.24 79,46 V68 C79,70.76 76.76,73 74,73 H34 C31.24,73 29,70.76 29,68 V41 C29,38.24 31.24,36 34,36 Z" />
+
+    <!-- Subtle Tonal Top Tab Highlight -->
+    <path
+        android:fillColor="#FFDDA6"
+        android:pathData="M34,36 H47 L51.5,41 H74 C76.76,41 79,43.24 79,46 V47.5 C79,44.74 76.76,42.5 74,42.5 H51 L46.5,37.5 H34 C31.24,37.5 29,39.74 29,42.5 V41 C29,38.24 31.24,36 34,36 Z" />
+
+    <!-- Crisp Lightning Bolt Cutout/Emblem -->
+    <path
+        android:fillColor="#141218"
+        android:pathData="M56.5,46 L46.5,58.5 H53 L50.5,68 L61.5,55.5 H55 Z" />
+</vector>

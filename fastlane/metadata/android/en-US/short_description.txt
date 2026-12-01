@@ -1,1 +1,1 @@
-Open source Material Design file manager
+LightningOS Material 3 Expressive file manager based on Material Files
