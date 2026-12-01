@@ -2,12 +2,13 @@
 
 <!--
   ~ Copyright (c) 2023 Hai Zhang <dreaming.in.code.zh@gmail.com>
+  ~ Copyright (c) 2026 LightningOS
   ~ All Rights Reserved.
   -->
 
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
-    <corners android:radius="8dp" />
+    <corners android:radius="14dp" />
     <stroke
-        android:color="@color/material_on_surface_stroke"
+        android:color="?colorOutlineVariant"
         android:width="1dp" />
 </shape>

@@ -31,16 +31,16 @@
 
     <color name="shortcut_icon_background">@color/lightning_light_surface</color>
 
-    <color name="file_icon_light_blue">#4B86F0</color>
-    <color name="file_icon_blue">#4285F4</color>
-    <color name="file_icon_cyan">#24C1E0</color>
-    <color name="file_icon_light_green">#34A853</color>
-    <color name="file_icon_green">#22A667</color>
-    <color name="file_icon_deep_green">#0F9D58</color>
-    <color name="file_icon_grey">#5F6368</color>
-    <color name="file_icon_orange">#FD7541</color>
-    <color name="file_icon_purple">#A142F4</color>
-    <color name="file_icon_red">#EA4335</color>
-    <color name="file_icon_deep_red">#DB4437</color>
-    <color name="file_icon_yellow">#F4B400</color>
+    <color name="file_icon_light_blue">#4B7BCE</color>
+    <color name="file_icon_blue">#3D70C9</color>
+    <color name="file_icon_cyan">#286E6D</color>
+    <color name="file_icon_light_green">#2E8B57</color>
+    <color name="file_icon_green">#238754</color>
+    <color name="file_icon_deep_green">#1A7245</color>
+    <color name="file_icon_grey">#665F56</color>
+    <color name="file_icon_orange">#E06D3B</color>
+    <color name="file_icon_purple">#66538A</color>
+    <color name="file_icon_red">#D4483B</color>
+    <color name="file_icon_deep_red">#C43C30</color>
+    <color name="file_icon_yellow">#C67600</color>
 </resources>

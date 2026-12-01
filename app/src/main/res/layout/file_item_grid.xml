@@ -18,16 +18,19 @@
     <com.lightning.files.ui.AspectRatioFrameLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/screen_edge_margin"
-        android:layout_marginEnd="@dimen/screen_edge_margin"
-        android:layout_marginTop="@dimen/screen_edge_margin"
+        android:layout_marginStart="12dp"
+        android:layout_marginEnd="12dp"
+        android:layout_marginTop="12dp"
         android:duplicateParentState="true"
-        app:aspectRatio="1.78">
+        app:aspectRatio="1.65">
 
         <com.lightning.files.ui.DisabledAlphaImageView
             android:id="@+id/directoryThumbnailImage"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
+            android:padding="16dp"
+            android:background="@drawable/lightning_squircle_container_14dp"
+            android:backgroundTint="?colorSurfaceContainerHigh"
             android:duplicateParentState="true"
             android:scaleType="fitCenter"
             android:src="@drawable/file_directory_thumbnail" />
@@ -120,7 +123,8 @@
             android:ellipsize="end"
             android:gravity="center"
             android:maxLines="2"
-            android:textAppearance="?textAppearanceListItemSecondary" />
+            android:textAppearance="?textAppearanceListItemSmall"
+            android:textColor="?colorOnSurface" />
 
         <!--
           ~ Cannot use android:duplicateParentState="true" because a button needs to have its own
@@ -136,6 +140,6 @@
             android:background="@null"
             android:foreground="@drawable/selectable_item_background_oval"
             android:src="@drawable/more_vertical_icon_white_24dp"
-            app:tint="?colorControlNormal" />
+            app:tint="?colorOnSurfaceVariant" />
     </LinearLayout>
 </com.lightning.files.ui.CheckableForegroundLinearLayout>

@@ -39,6 +39,7 @@ import com.lightning.files.ui.CheckableForegroundLinearLayout
 import com.lightning.files.ui.CheckableItemBackground
 import com.lightning.files.util.isMaterial3Theme
 import com.lightning.files.util.layoutInflater
+import com.lightning.files.util.performTickHaptic
 import com.lightning.files.util.valueCompat
 import java.util.Locale
 
@@ -182,14 +183,28 @@ class FileListAdapter(
             itemLayout.apply {
                 val context = context
                 val isMaterial3Theme = context.isMaterial3Theme
-                if (viewType == FileViewType.GRID && isMaterial3Theme) {
-                    foregroundCompat =
-                        context.getDrawableCompat(R.drawable.file_item_grid_foreground_material3)
-                }
-                background = if (viewType == FileViewType.GRID && isMaterial3Theme) {
-                    CheckableItemBackground.create(4f, 12f, context)
+                if (isMaterial3Theme) {
+                    if (viewType == FileViewType.GRID) {
+                        foregroundCompat =
+                            context.getDrawableCompat(R.drawable.file_item_grid_foreground_material3)
+                        background = CheckableItemBackground.createCard(
+                            4f,
+                            20f,
+                            com.google.android.material.R.attr.colorSurfaceContainer,
+                            context
+                        )
+                    } else {
+                        foregroundCompat =
+                            context.getDrawableCompat(R.drawable.file_item_list_foreground_material3)
+                        background = CheckableItemBackground.createCard(
+                            0f,
+                            18f,
+                            com.google.android.material.R.attr.colorSurfaceContainerLow,
+                            context
+                        )
+                    }
                 } else {
-                    CheckableItemBackground.create(0f, 0f, context)
+                    background = CheckableItemBackground.create(0f, 0f, context)
                 }
             }
             thumbnailOutlineView?.apply {
@@ -240,10 +255,12 @@ class FileListAdapter(
                 if (selectedFiles.isEmpty()) {
                     listener.openFile(file)
                 } else {
+                    it.performTickHaptic()
                     selectFile(file)
                 }
             }
             setOnLongClickListener {
+                it.performTickHaptic()
                 if (selectedFiles.isEmpty()) {
                     selectFile(file)
                 } else {
@@ -252,7 +269,10 @@ class FileListAdapter(
                 true
             }
         }
-        holder.iconLayout.setOnClickListener { selectFile(file) }
+        holder.iconLayout.setOnClickListener {
+            it.performTickHaptic()
+            selectFile(file)
+        }
         val iconRes = file.mimeType.iconRes
         holder.iconImage.apply {
             isVisible = true

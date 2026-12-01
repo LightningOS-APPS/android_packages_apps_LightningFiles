@@ -2,6 +2,7 @@
 
 <!--
   ~ Copyright (c) 2018 Hai Zhang <dreaming.in.code.zh@gmail.com>
+  ~ Copyright (c) 2026 LightningOS
   ~ All Rights Reserved.
   -->
 
@@ -10,8 +11,15 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/itemLayout"
     android:layout_width="match_parent"
-    android:layout_height="@dimen/two_line_list_item_height"
-    android:foreground="?selectableItemBackground"
+    android:layout_height="wrap_content"
+    android:minHeight="@dimen/two_line_list_item_height"
+    android:layout_marginStart="12dp"
+    android:layout_marginEnd="12dp"
+    android:layout_marginTop="3dp"
+    android:layout_marginBottom="3dp"
+    android:paddingTop="8dp"
+    android:paddingBottom="8dp"
+    android:foreground="@drawable/file_item_list_foreground_material3"
     android:gravity="center_vertical"
     android:orientation="horizontal">
 
@@ -19,8 +27,10 @@
         android:id="@+id/iconLayout"
         android:layout_width="@dimen/touch_target_size"
         android:layout_height="@dimen/touch_target_size"
-        android:layout_marginStart="@dimen/screen_edge_margin_minus_4dp"
-        android:layout_marginEnd="@dimen/content_start_from_screen_edge_margin_minus_44dp"
+        android:layout_marginStart="10dp"
+        android:layout_marginEnd="12dp"
+        android:background="@drawable/lightning_squircle_container_14dp"
+        android:backgroundTint="?colorSurfaceContainerHigh"
         android:clipToPadding="false"
         android:duplicateParentState="true"
         android:padding="@dimen/touch_target_large_icon_padding">
@@ -38,7 +48,8 @@
             android:layout_width="@dimen/large_icon_size"
             android:layout_height="@dimen/large_icon_size"
             android:duplicateParentState="true"
-            android:scaleType="centerCrop" />
+            android:scaleType="centerCrop"
+            app:shapeAppearance="?shapeAppearanceSmallComponent" />
 
         <com.lightning.files.ui.DisabledAlphaImageView
             android:id="@+id/appIconBadgeImage"
@@ -82,17 +93,19 @@
             android:duplicateParentState="true"
             android:marqueeRepeatLimit="marquee_forever"
             android:singleLine="true"
-            android:textAppearance="?textAppearanceListItem" />
+            android:textAppearance="?textAppearanceListItem"
+            android:textColor="?colorOnSurface" />
 
         <com.lightning.files.ui.AutoGoneTextView
             android:id="@+id/descriptionText"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
             android:duplicateParentState="true"
             android:ellipsize="end"
             android:maxLines="1"
-            android:textAppearance="?textAppearanceListItemSecondary"
-            android:textColor="?android:textColorSecondary" />
+            android:textAppearance="?textAppearanceBodySmall"
+            android:textColor="?colorOnSurfaceVariant" />
     </LinearLayout>
 
     <!--
@@ -104,11 +117,11 @@
         android:id="@+id/menuButton"
         android:layout_width="@dimen/touch_target_size"
         android:layout_height="@dimen/touch_target_size"
-        android:layout_marginStart="@dimen/content_start_from_screen_edge_margin_minus_36dp_considering_at_least_8dp"
-        android:layout_marginEnd="@dimen/screen_edge_margin_minus_12dp_at_least_8dp"
+        android:layout_marginStart="4dp"
+        android:layout_marginEnd="4dp"
         android:padding="@dimen/touch_target_icon_padding"
         android:background="@null"
         android:foreground="@drawable/selectable_item_background_oval"
         android:src="@drawable/more_vertical_icon_white_24dp"
-        app:tint="?colorControlNormal" />
+        app:tint="?colorOnSurfaceVariant" />
 </com.lightning.files.ui.CheckableForegroundLinearLayout>
