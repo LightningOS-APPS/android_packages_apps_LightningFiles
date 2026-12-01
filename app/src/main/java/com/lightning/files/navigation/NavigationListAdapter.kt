@@ -33,6 +33,7 @@ import com.lightning.files.ui.AutoMirrorDrawable
 import com.lightning.files.ui.SimpleAdapter
 import com.lightning.files.util.getColorStateListByAttr
 import com.lightning.files.util.layoutInflater
+import com.lightning.files.util.performTickHaptic
 
 class NavigationListAdapter(
     private val listener: NavigationItem.Listener,
@@ -230,8 +231,14 @@ class NavigationListAdapter(
                 if (payloads.isNotEmpty()) {
                     return
                 }
-                binding.itemLayout.setOnClickListener { item.onClick(listener) }
-                binding.itemLayout.setOnLongClickListener { item.onLongClick(listener) }
+                binding.itemLayout.setOnClickListener {
+                    it.performTickHaptic()
+                    item.onClick(listener)
+                }
+                binding.itemLayout.setOnLongClickListener {
+                    it.performTickHaptic()
+                    item.onLongClick(listener)
+                }
                 binding.iconImage.setImageDrawable(item.getIcon(binding.iconImage.context))
                 binding.titleText.text = item.getTitle(binding.titleText.context)
                 binding.subtitleText.text = item.getSubtitle(binding.subtitleText.context)

@@ -121,6 +121,7 @@ import com.lightning.files.util.getDimensionDp
 import com.lightning.files.util.getQuantityString
 import com.lightning.files.util.hasSw600Dp
 import com.lightning.files.util.isOrientationLandscape
+import com.lightning.files.util.performConfirmHaptic
 import com.lightning.files.util.putArgs
 import com.lightning.files.util.setOnEditorConfirmActionListener
 import com.lightning.files.util.showToast
@@ -250,6 +251,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         )
         binding.speedDialView.inflate(R.menu.file_list_speed_dial)
         binding.speedDialView.setOnActionSelectedListener {
+            binding.speedDialView.performConfirmHaptic()
             when (it.id) {
                 R.id.action_create_file -> showCreateFileDialog()
                 R.id.action_create_directory -> showCreateDirectoryDialog()

@@ -32,7 +32,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="match_parent"
                     android:layout_gravity="start"
-                    android:background="?colorSurface" />
+                    android:background="?colorSurfaceContainerLow" />
 
                 <include layout="@layout/file_list_fragment_content_include" />
             </com.lightning.files.ui.PersistentDrawerLayout>

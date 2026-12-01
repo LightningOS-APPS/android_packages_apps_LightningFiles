@@ -28,12 +28,15 @@
                 android:id="@+id/toolbar"
                 android:layout_width="match_parent"
                 android:layout_height="?actionBarSize"
-                android:paddingStart="@dimen/file_list_toolbar_padding_start"
-                android:paddingEnd="@dimen/file_list_toolbar_padding_end_with_overflow"
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp"
+                app:contentInsetStartWithNavigation="0dp"
                 app:navigationIcon="@drawable/menu_icon_control_normal_24dp"
                 app:navigationContentDescription="@string/open_navigation_drawer"
                 app:popupTheme="?actionBarPopupTheme"
-                app:subtitleTextAppearance="@style/TextAppearance.AppCompat.Widget.ActionBar.Subtitle.Small" />
+                app:subtitleTextAppearance="@style/TextAppearance.AppCompat.Widget.ActionBar.Subtitle.Small"
+                app:titleMarginStart="4dp"
+                app:titleTextAppearance="@style/TextAppearance.Lightning.Toolbar.Title" />
 
             <com.lightning.files.ui.OverlayToolbar
                 android:id="@+id/overlayToolbar"
@@ -51,7 +54,9 @@
             android:id="@+id/breadcrumbLayout"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:paddingStart="@dimen/content_start_margin_minus_12dp"
-            android:paddingEnd="@dimen/screen_edge_margin_minus_12dp" />
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:paddingTop="2dp"
+            android:paddingBottom="6dp" />
     </com.lightning.files.ui.CoordinatorAppBarLayout>
 </merge>

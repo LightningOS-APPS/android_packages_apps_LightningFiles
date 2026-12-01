@@ -22,6 +22,7 @@ import com.lightning.files.util.getColorByAttr
 import com.lightning.files.util.getDimensionPixelSize
 import com.lightning.files.util.getResourceIdByAttr
 import com.lightning.files.util.layoutInflater
+import com.lightning.files.util.performTickHaptic
 import com.lightning.files.util.withTheme
 
 class BreadcrumbLayout : HorizontalScrollView {
@@ -32,8 +33,8 @@ class BreadcrumbLayout : HorizontalScrollView {
         ColorStateList(
             arrayOf(intArrayOf(android.R.attr.state_activated), intArrayOf()),
             intArrayOf(
-                context.getColorByAttr(android.R.attr.textColorPrimary),
-                context.getColorByAttr(android.R.attr.textColorSecondary)
+                context.getColorByAttr(com.google.android.material.R.attr.colorOnSecondaryContainer),
+                context.getColorByAttr(com.google.android.material.R.attr.colorOnSurfaceVariant)
             )
         )
     private val popupContext = context.withTheme(
@@ -162,6 +163,7 @@ class BreadcrumbLayout : HorizontalScrollView {
             val menu = PopupMenu(popupContext, binding.root)
                 .apply { inflate(R.menu.file_list_breadcrumb) }
             binding.root.setOnLongClickListener {
+                it.performTickHaptic()
                 menu.show()
                 true
             }
@@ -182,6 +184,7 @@ class BreadcrumbLayout : HorizontalScrollView {
             binding.root.isActivated = index == data.selectedIndex
             val path = data.paths[index]
             binding.root.setOnClickListener {
+                it.performTickHaptic()
                 if (data.selectedIndex == index) {
                     scrollToSelectedItem()
                 } else {

@@ -2,6 +2,7 @@
 
 <!--
   ~ Copyright (c) 2020 Hai Zhang <dreaming.in.code.zh@gmail.com>
+  ~ Copyright (c) 2026 LightningOS
   ~ All Rights Reserved.
   -->
 
@@ -13,8 +14,7 @@
         android:id="@android:id/mask"
         android:gravity="center_vertical">
         <shape>
-            <corners android:radius="20dp" />
-            <size android:height="40dp" />
+            <corners android:radius="999dp" />
             <solid android:color="@android:color/white" />
         </shape>
     </item>

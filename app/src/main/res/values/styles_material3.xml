@@ -180,13 +180,18 @@
         <item name="android:fontFamily">@string/m3_ref_typeface_plain_medium</item>
     </style>
 
+    <style name="Widget.Lightning.SearchView" parent="Widget.AppCompat.SearchView.ActionBar">
+        <item name="searchHintIcon">@null</item>
+        <item name="queryHint">@string/search</item>
+    </style>
+
     <style name="ThemeOverlay.Lightning.ActionBar" parent="">
         <item name="colorControlNormal">?colorOnSurface</item>
-        <item name="searchViewStyle">@style/Widget.AppCompat.SearchView.ActionBar</item>
+        <item name="searchViewStyle">@style/Widget.Lightning.SearchView</item>
     </style>
 
     <style name="ThemeOverlay.Lightning.ActionBarPopup" parent="">
         <item name="colorControlNormal">?colorOnSurfaceVariant</item>
-        <item name="searchViewStyle">@style/Widget.AppCompat.SearchView</item>
+        <item name="searchViewStyle">@style/Widget.Lightning.SearchView</item>
     </style>
 </resources>

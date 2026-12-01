@@ -2,6 +2,7 @@
 
 <!--
   ~ Copyright (c) 2019 Hai Zhang <dreaming.in.code.zh@gmail.com>
+  ~ Copyright (c) 2026 LightningOS
   ~ All Rights Reserved.
   -->
 
@@ -29,9 +30,10 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="end|bottom"
-            android:layout_margin="@dimen/screen_edge_margin_minus_16dp"
-            app:sdMainFabAnimationRotateAngle="135"
-            app:sdMainFabClosedSrc="@drawable/add_icon_white_24dp"
+            android:layout_marginEnd="12dp"
+            android:layout_marginBottom="16dp"
+            app:sdMainFabAnimationRotateAngle="90"
+            app:sdMainFabClosedSrc="@drawable/bolt_icon_white_24dp"
             app:sdOverlayLayout="@id/speedDialOverlayLayout" />
     </FrameLayout>
 </merge>

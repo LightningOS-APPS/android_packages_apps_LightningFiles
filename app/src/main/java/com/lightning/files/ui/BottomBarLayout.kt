@@ -1,5 +1,6 @@
 /*
  * Copyright (c) 2019 Hai Zhang <dreaming.in.code.zh@gmail.com>
+ * Copyright (c) 2026 LightningOS
  * All Rights Reserved.
  */
 
@@ -14,6 +15,11 @@ import androidx.annotation.AttrRes
 import androidx.annotation.StyleRes
 import com.google.android.material.shape.MaterialShapeDrawable
 import com.google.android.material.shape.MaterialShapeUtils
+import com.google.android.material.shape.ShapeAppearanceModel
+import com.lightning.files.R
+import com.lightning.files.util.dpToDimension
+import com.lightning.files.util.getColorByAttr
+import com.lightning.files.util.getDimensionByAttr
 
 class BottomBarLayout @JvmOverloads constructor(
     context: Context,
@@ -23,13 +29,25 @@ class BottomBarLayout @JvmOverloads constructor(
 ) : FrameLayout(context, attrs, defStyleAttr, defStyleRes) {
     init {
         val background = background
-        if (background is ColorDrawable) {
-            this.background = MaterialShapeDrawable().apply {
-                fillColor = ColorStateList.valueOf(background.color)
-                initializeElevationOverlay(context)
-                elevation = this@BottomBarLayout.elevation
-            }
+        val fillColorInt = if (background is ColorDrawable) {
+            background.color
+        } else {
+            context.getColorByAttr(com.google.android.material.R.attr.colorSurfaceContainerHigh)
         }
+        val cornerRadius = context.dpToDimension(24)
+        val shapeModel = ShapeAppearanceModel.builder()
+            .setTopLeftCornerSize(cornerRadius)
+            .setTopRightCornerSize(cornerRadius)
+            .build()
+        this.background = MaterialShapeDrawable(shapeModel).apply {
+            fillColor = ColorStateList.valueOf(fillColorInt)
+            val strokeWidth = context.getDimensionByAttr(R.attr.cardStrokeWidth)
+            if (strokeWidth > 0f) {
+                setStroke(strokeWidth, context.getColorByAttr(R.attr.colorCardStroke))
+            }
+            elevation = this@BottomBarLayout.elevation
+        }
+        clipToOutline = true
     }
 
     override fun onAttachedToWindow() {
