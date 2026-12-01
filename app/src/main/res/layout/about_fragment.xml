@@ -2,6 +2,7 @@
 
 <!--
   ~ Copyright (c) 2018 Hai Zhang <dreaming.in.code.zh@gmail.com>
+  ~ Copyright (c) 2026 LightningOS
   ~ All Rights Reserved.
   -->
 
@@ -47,6 +48,59 @@
                 android:orientation="vertical"
                 android:showDividers="middle">
 
+                <!-- Hero Lightning Files Brand Header -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingTop="12dp"
+                    android:paddingBottom="8dp"
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical">
+
+                    <com.google.android.material.imageview.ShapeableImageView
+                        android:layout_width="84dp"
+                        android:layout_height="84dp"
+                        android:scaleType="centerCrop"
+                        android:src="@mipmap/launcher_icon"
+                        app:shapeAppearanceOverlay="@style/ShapeAppearance.MaterialFiles.Material3.LargeComponent"
+                        app:strokeColor="?colorCardStroke"
+                        app:strokeWidth="?cardStrokeWidth" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:text="@string/app_name"
+                        android:textAppearance="?textAppearanceHeadlineSmall"
+                        android:textColor="?colorOnSurface"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="@string/about_tagline"
+                        android:textAppearance="?textAppearanceBodyMedium"
+                        android:textColor="?colorOnSurfaceVariant" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:paddingStart="12dp"
+                        android:paddingEnd="12dp"
+                        android:paddingTop="5dp"
+                        android:paddingBottom="5dp"
+                        android:background="@drawable/lightning_pill_container"
+                        android:backgroundTint="?colorSecondaryContainer"
+                        android:text="@string/app_version"
+                        android:textAppearance="?textAppearanceLabelMedium"
+                        android:textColor="?colorOnSecondaryContainer" />
+                </LinearLayout>
+
+                <!-- App & License Card -->
                 <com.google.android.material.card.MaterialCardView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -56,164 +110,164 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
-                        android:paddingTop="@dimen/list_vertical_padding"
-                        android:paddingBottom="@dimen/list_vertical_padding">
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="?listPreferredItemHeight"
-                            android:paddingStart="?android:listPreferredItemPaddingStart"
-                            android:paddingEnd="?android:listPreferredItemPaddingEnd"
-                            android:gravity="center_vertical"
-                            android:orientation="horizontal">
-
-                            <ImageView
-                                android:layout_width="@dimen/large_icon_size"
-                                android:layout_height="@dimen/large_icon_size"
-                                android:scaleType="centerCrop"
-                                android:src="@mipmap/launcher_icon" />
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="@dimen/content_start_from_screen_edge_margin_minus_40dp"
-                                android:ellipsize="end"
-                                android:maxLines="1"
-                                android:text="@string/app_name"
-                                android:textAppearance="@style/TextAppearance.AppCompat.Headline" />
-                        </LinearLayout>
+                        android:paddingTop="8dp"
+                        android:paddingBottom="8dp">
 
                         <me.zhanghai.android.foregroundcompat.ForegroundLinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:paddingStart="?android:listPreferredItemPaddingStart"
-                            android:paddingEnd="?android:listPreferredItemPaddingEnd"
-                            android:paddingTop="8dp"
-                            android:paddingBottom="8dp"
+                            android:minHeight="64dp"
+                            android:paddingStart="16dp"
+                            android:paddingEnd="16dp"
+                            android:paddingTop="10dp"
+                            android:paddingBottom="10dp"
                             android:clickable="true"
                             android:focusable="true"
                             android:foreground="?selectableItemBackground"
                             android:gravity="center_vertical"
                             android:orientation="horizontal">
 
-                            <ImageView
-                                android:layout_width="@dimen/icon_size"
-                                android:layout_height="@dimen/icon_size"
-                                android:scaleType="centerCrop"
-                                android:src="@drawable/information_icon_white_24dp"
-                                app:tint="?colorControlNormal" />
+                            <FrameLayout
+                                android:layout_width="40dp"
+                                android:layout_height="40dp"
+                                android:background="@drawable/lightning_squircle_container_14dp"
+                                android:backgroundTint="?colorPrimaryContainer">
+
+                                <ImageView
+                                    android:layout_width="@dimen/icon_size"
+                                    android:layout_height="@dimen/icon_size"
+                                    android:layout_gravity="center"
+                                    android:src="@drawable/information_icon_white_24dp"
+                                    app:tint="?colorOnPrimaryContainer" />
+                            </FrameLayout>
 
                             <LinearLayout
                                 android:layout_width="0dp"
                                 android:layout_weight="1"
                                 android:layout_height="wrap_content"
+                                android:layout_marginStart="16dp"
                                 android:gravity="center_vertical"
                                 android:orientation="vertical">
 
                                 <TextView
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:layout_marginStart="@dimen/content_start_from_screen_edge_margin_minus_24dp"
                                     android:ellipsize="end"
                                     android:maxLines="1"
                                     android:text="@string/about_version_title"
-                                    android:textAppearance="?textAppearanceListItem" />
+                                    android:textAppearance="?textAppearanceListItem"
+                                    android:textColor="?colorOnSurface" />
 
                                 <TextView
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:layout_marginStart="@dimen/content_start_from_screen_edge_margin_minus_24dp"
+                                    android:layout_marginTop="2dp"
                                     android:ellipsize="end"
                                     android:maxLines="1"
                                     android:text="@string/app_version"
-                                    android:textAppearance="@style/TextAppearance.AppCompat.Caption" />
+                                    android:textAppearance="?textAppearanceBodyMedium"
+                                    android:textColor="?colorOnSurfaceVariant" />
                             </LinearLayout>
-                        </me.zhanghai.android.foregroundcompat.ForegroundLinearLayout>
-
-                        <me.zhanghai.android.foregroundcompat.ForegroundLinearLayout
-                            android:id="@+id/gitHubLayout"
-                            android:layout_width="match_parent"
-                            android:layout_height="?listPreferredItemHeightSmall"
-                            android:paddingStart="?android:listPreferredItemPaddingStart"
-                            android:paddingEnd="?android:listPreferredItemPaddingEnd"
-                            android:foreground="?selectableItemBackground"
-                            android:gravity="center_vertical"
-                            android:orientation="horizontal">
-
-                            <ImageView
-                                android:layout_width="@dimen/icon_size"
-                                android:layout_height="@dimen/icon_size"
-                                android:scaleType="centerCrop"
-                                android:src="@drawable/github_icon_white_24dp"
-                                app:tint="?colorControlNormal" />
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="@dimen/content_start_from_screen_edge_margin_minus_24dp"
-                                android:ellipsize="end"
-                                android:maxLines="1"
-                                android:text="@string/about_github_title"
-                                android:textAppearance="?textAppearanceListItem" />
                         </me.zhanghai.android.foregroundcompat.ForegroundLinearLayout>
 
                         <me.zhanghai.android.foregroundcompat.ForegroundLinearLayout
                             android:id="@+id/licensesLayout"
                             android:layout_width="match_parent"
-                            android:layout_height="?listPreferredItemHeightSmall"
-                            android:paddingStart="?android:listPreferredItemPaddingStart"
-                            android:paddingEnd="?android:listPreferredItemPaddingEnd"
+                            android:layout_height="wrap_content"
+                            android:minHeight="64dp"
+                            android:paddingStart="16dp"
+                            android:paddingEnd="16dp"
+                            android:paddingTop="10dp"
+                            android:paddingBottom="10dp"
                             android:foreground="?selectableItemBackground"
                             android:gravity="center_vertical"
                             android:orientation="horizontal">
 
-                            <ImageView
-                                android:layout_width="@dimen/icon_size"
-                                android:layout_height="@dimen/icon_size"
-                                android:scaleType="centerCrop"
-                                android:src="@drawable/text_file_icon_white_24dp"
-                                app:tint="?colorControlNormal" />
+                            <FrameLayout
+                                android:layout_width="40dp"
+                                android:layout_height="40dp"
+                                android:background="@drawable/lightning_squircle_container_14dp"
+                                android:backgroundTint="?colorTertiaryContainer">
 
-                            <TextView
-                                android:layout_width="wrap_content"
+                                <ImageView
+                                    android:layout_width="@dimen/icon_size"
+                                    android:layout_height="@dimen/icon_size"
+                                    android:layout_gravity="center"
+                                    android:src="@drawable/text_file_icon_white_24dp"
+                                    app:tint="?colorOnTertiaryContainer" />
+                            </FrameLayout>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_weight="1"
                                 android:layout_height="wrap_content"
-                                android:layout_marginStart="@dimen/content_start_from_screen_edge_margin_minus_24dp"
-                                android:ellipsize="end"
-                                android:maxLines="1"
-                                android:text="@string/about_licenses_title"
-                                android:textAppearance="?textAppearanceListItem" />
+                                android:layout_marginStart="16dp"
+                                android:gravity="center_vertical"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:ellipsize="end"
+                                    android:maxLines="1"
+                                    android:text="@string/about_licenses_title"
+                                    android:textAppearance="?textAppearanceListItem"
+                                    android:textColor="?colorOnSurface" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="2dp"
+                                    android:ellipsize="end"
+                                    android:maxLines="1"
+                                    android:text="@string/about_licenses_summary"
+                                    android:textAppearance="?textAppearanceBodyMedium"
+                                    android:textColor="?colorOnSurfaceVariant" />
+                            </LinearLayout>
                         </me.zhanghai.android.foregroundcompat.ForegroundLinearLayout>
 
                         <me.zhanghai.android.foregroundcompat.ForegroundLinearLayout
                             android:id="@+id/privacyPolicyLayout"
                             android:layout_width="match_parent"
-                            android:layout_height="?listPreferredItemHeightSmall"
-                            android:paddingStart="?android:listPreferredItemPaddingStart"
-                            android:paddingEnd="?android:listPreferredItemPaddingEnd"
+                            android:layout_height="wrap_content"
+                            android:minHeight="60dp"
+                            android:paddingStart="16dp"
+                            android:paddingEnd="16dp"
+                            android:paddingTop="10dp"
+                            android:paddingBottom="10dp"
                             android:foreground="?selectableItemBackground"
                             android:gravity="center_vertical"
                             android:orientation="horizontal"
                             android:visibility="gone">
 
-                            <ImageView
-                                android:layout_width="@dimen/icon_size"
-                                android:layout_height="@dimen/icon_size"
-                                android:scaleType="centerCrop"
-                                android:src="@drawable/lock_icon_white_24dp"
-                                app:tint="?colorControlNormal" />
+                            <FrameLayout
+                                android:layout_width="40dp"
+                                android:layout_height="40dp"
+                                android:background="@drawable/lightning_squircle_container_14dp"
+                                android:backgroundTint="?colorSurfaceContainerHigh">
+
+                                <ImageView
+                                    android:layout_width="@dimen/icon_size"
+                                    android:layout_height="@dimen/icon_size"
+                                    android:layout_gravity="center"
+                                    android:src="@drawable/lock_icon_white_24dp"
+                                    app:tint="?colorOnSurfaceVariant" />
+                            </FrameLayout>
 
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:layout_marginStart="@dimen/content_start_from_screen_edge_margin_minus_24dp"
+                                android:layout_marginStart="16dp"
                                 android:ellipsize="end"
                                 android:maxLines="1"
                                 android:text="@string/about_privacy_policy_title"
-                                android:textAppearance="?textAppearanceListItem" />
+                                android:textAppearance="?textAppearanceListItem"
+                                android:textColor="?colorOnSurface" />
                         </me.zhanghai.android.foregroundcompat.ForegroundLinearLayout>
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
+                <!-- Original Source & Credits Card -->
                 <com.google.android.material.card.MaterialCardView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -223,108 +277,83 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
-                        android:paddingTop="@dimen/list_vertical_padding"
-                        android:paddingBottom="@dimen/list_vertical_padding">
+                        android:paddingTop="12dp"
+                        android:paddingBottom="8dp">
 
-                        <LinearLayout
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:paddingStart="16dp"
+                            android:paddingEnd="16dp"
+                            android:text="@string/about_credits_title"
+                            android:textAppearance="?textAppearanceLabelLarge"
+                            android:textColor="?colorPrimary" />
+
+                        <TextView
                             android:layout_width="match_parent"
-                            android:layout_height="?listPreferredItemHeightSmall"
-                            android:paddingStart="?android:listPreferredItemPaddingStart"
-                            android:paddingEnd="?android:listPreferredItemPaddingEnd"
-                            android:gravity="center_vertical"
-                            android:orientation="horizontal">
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:ellipsize="end"
-                                android:maxLines="1"
-                                android:text="@string/about_author_title"
-                                android:textAppearance="@style/TextAppearance.AppCompat.Body2"
-                                android:textColor="?android:textColorSecondary" />
-                        </LinearLayout>
+                            android:layout_height="wrap_content"
+                            android:paddingStart="16dp"
+                            android:paddingEnd="16dp"
+                            android:paddingTop="4dp"
+                            android:paddingBottom="8dp"
+                            android:text="@string/about_credits_description"
+                            android:textAppearance="?textAppearanceBodyMedium"
+                            android:textColor="?colorOnSurfaceVariant" />
 
                         <me.zhanghai.android.foregroundcompat.ForegroundLinearLayout
-                            android:id="@+id/authorNameLayout"
+                            android:id="@+id/gitHubLayout"
                             android:layout_width="match_parent"
-                            android:layout_height="?listPreferredItemHeightSmall"
-                            android:paddingStart="?android:listPreferredItemPaddingStart"
-                            android:paddingEnd="?android:listPreferredItemPaddingEnd"
-                            android:clickable="true"
-                            android:focusable="true"
+                            android:layout_height="wrap_content"
+                            android:minHeight="64dp"
+                            android:paddingStart="16dp"
+                            android:paddingEnd="16dp"
+                            android:paddingTop="10dp"
+                            android:paddingBottom="10dp"
                             android:foreground="?selectableItemBackground"
                             android:gravity="center_vertical"
                             android:orientation="horizontal">
 
-                            <ImageView
-                                android:layout_width="@dimen/icon_size"
-                                android:layout_height="@dimen/icon_size"
-                                android:scaleType="centerCrop"
-                                android:src="@drawable/person_icon_white_24dp"
-                                app:tint="?colorControlNormal" />
+                            <FrameLayout
+                                android:layout_width="40dp"
+                                android:layout_height="40dp"
+                                android:background="@drawable/lightning_squircle_container_14dp"
+                                android:backgroundTint="?colorSecondaryContainer">
 
-                            <TextView
-                                android:layout_width="wrap_content"
+                                <ImageView
+                                    android:layout_width="@dimen/icon_size"
+                                    android:layout_height="@dimen/icon_size"
+                                    android:layout_gravity="center"
+                                    android:src="@drawable/github_icon_white_24dp"
+                                    app:tint="?colorOnSecondaryContainer" />
+                            </FrameLayout>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_weight="1"
                                 android:layout_height="wrap_content"
-                                android:layout_marginStart="@dimen/content_start_from_screen_edge_margin_minus_24dp"
-                                android:ellipsize="end"
-                                android:maxLines="1"
-                                android:text="@string/about_author_name_title"
-                                android:textAppearance="?textAppearanceListItem" />
-                        </me.zhanghai.android.foregroundcompat.ForegroundLinearLayout>
+                                android:layout_marginStart="16dp"
+                                android:gravity="center_vertical"
+                                android:orientation="vertical">
 
-                        <me.zhanghai.android.foregroundcompat.ForegroundLinearLayout
-                            android:id="@+id/authorGitHubLayout"
-                            android:layout_width="match_parent"
-                            android:layout_height="?listPreferredItemHeightSmall"
-                            android:paddingStart="?android:listPreferredItemPaddingStart"
-                            android:paddingEnd="?android:listPreferredItemPaddingEnd"
-                            android:foreground="?selectableItemBackground"
-                            android:gravity="center_vertical"
-                            android:orientation="horizontal">
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:ellipsize="end"
+                                    android:maxLines="1"
+                                    android:text="@string/about_github_title"
+                                    android:textAppearance="?textAppearanceListItem"
+                                    android:textColor="?colorOnSurface" />
 
-                            <ImageView
-                                android:layout_width="@dimen/icon_size"
-                                android:layout_height="@dimen/icon_size"
-                                android:scaleType="centerCrop"
-                                android:src="@drawable/github_icon_white_24dp"
-                                app:tint="?colorControlNormal" />
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="@dimen/content_start_from_screen_edge_margin_minus_24dp"
-                                android:ellipsize="end"
-                                android:maxLines="1"
-                                android:text="@string/about_author_github_title"
-                                android:textAppearance="?textAppearanceListItem" />
-                        </me.zhanghai.android.foregroundcompat.ForegroundLinearLayout>
-
-                        <me.zhanghai.android.foregroundcompat.ForegroundLinearLayout
-                            android:id="@+id/authorTwitterLayout"
-                            android:layout_width="match_parent"
-                            android:layout_height="?listPreferredItemHeightSmall"
-                            android:paddingStart="?android:listPreferredItemPaddingStart"
-                            android:paddingEnd="?android:listPreferredItemPaddingEnd"
-                            android:foreground="?selectableItemBackground"
-                            android:gravity="center_vertical"
-                            android:orientation="horizontal">
-
-                            <ImageView
-                                android:layout_width="@dimen/icon_size"
-                                android:layout_height="@dimen/icon_size"
-                                android:scaleType="centerCrop"
-                                android:src="@drawable/twitter_icon_white_24dp"
-                                app:tint="?colorControlNormal" />
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="@dimen/content_start_from_screen_edge_margin_minus_24dp"
-                                android:ellipsize="end"
-                                android:maxLines="1"
-                                android:text="@string/about_author_twitter_title"
-                                android:textAppearance="?textAppearanceListItem" />
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="2dp"
+                                    android:ellipsize="end"
+                                    android:maxLines="1"
+                                    android:text="@string/about_github_summary"
+                                    android:textAppearance="?textAppearanceBodyMedium"
+                                    android:textColor="?colorOnSurfaceVariant" />
+                            </LinearLayout>
                         </me.zhanghai.android.foregroundcompat.ForegroundLinearLayout>
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
