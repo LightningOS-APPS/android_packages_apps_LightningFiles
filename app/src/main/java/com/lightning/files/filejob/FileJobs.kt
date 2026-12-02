@@ -1542,6 +1542,39 @@ class RenameFileJob(private val path: Path, private val newName: String) : FileJ
     }
 }
 
+class BulkRenameFilesJob(private val renames: List<Pair<Path, String>>) : FileJob() {
+    @Throws(IOException::class)
+    override fun run() {
+        val operations = renames.mapNotNull { (path, newName) ->
+            val newPath = path.resolveSibling(newName)
+            if (path == newPath) null else path to newPath
+        }
+        if (operations.isEmpty()) {
+            return
+        }
+        val targetPaths = operations.map { it.second }.toSet()
+        val stagedRenames = mutableListOf<Pair<Path, Path>>()
+        val directRenames = mutableListOf<Pair<Path, Path>>()
+        val stagingToken = java.util.UUID.randomUUID().toString().substring(0, 8)
+        for ((index, pair) in operations.withIndex()) {
+            val (source, target) = pair
+            if (source in targetPaths) {
+                val tempPath = source.resolveSibling(".lightning_tmp_${stagingToken}_${index}")
+                rename(source, tempPath)
+                stagedRenames += tempPath to target
+            } else {
+                directRenames += source to target
+            }
+        }
+        for ((source, target) in directRenames) {
+            rename(source, target)
+        }
+        for ((tempSource, target) in stagedRenames) {
+            rename(tempSource, target)
+        }
+    }
+}
+
 @Throws(IOException::class)
 private fun FileJob.rename(path: Path, newPath: Path) {
     var retry: Boolean

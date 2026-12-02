@@ -136,7 +136,8 @@ import com.lightning.files.viewer.image.ImageViewerActivity
 class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.Listener,
     ConfirmReplaceFileDialogFragment.Listener, OpenApkDialogFragment.Listener,
     ConfirmDeleteFilesDialogFragment.Listener, CreateArchiveDialogFragment.Listener,
-    RenameFileDialogFragment.Listener, CreateFileDialogFragment.Listener,
+    RenameFileDialogFragment.Listener, BulkRenameDialogFragment.Listener,
+    CreateFileDialogFragment.Listener,
     CreateDirectoryDialogFragment.Listener, NavigateToPathDialogFragment.Listener,
     NavigationFragment.Listener, ShowRequestAllFilesAccessRationaleDialogFragment.Listener,
     ShowRequestNotificationPermissionRationaleDialogFragment.Listener,
@@ -896,6 +897,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             menu.findItem(R.id.action_extract).isVisible = areAllFilesArchiveFiles
             val isCurrentPathReadOnly = viewModel.currentPath.fileSystem.isReadOnly
             menu.findItem(R.id.action_archive).isVisible = !isCurrentPathReadOnly
+            menu.findItem(R.id.action_bulk_rename).isVisible = !isAnyFileReadOnly && files.isNotEmpty()
         }
         if (!overlayActionMode.isActive) {
             binding.appBarLayout.setExpanded(true)
@@ -943,6 +945,16 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             }
             R.id.action_archive -> {
                 showCreateArchiveDialog(viewModel.selectedFiles)
+                true
+            }
+            R.id.action_bulk_rename -> {
+                val selectedFiles = viewModel.selectedFiles
+                val selectedNames = selectedFiles.mapTo(mutableSetOf()) { it.name }
+                val existingUnselectedNames = (viewModel.fileListStateful as? Success)
+                    ?.value
+                    ?.mapNotNull { file -> file.name.takeUnless { it in selectedNames } }
+                    .orEmpty()
+                BulkRenameDialogFragment.show(selectedFiles, existingUnselectedNames, this)
                 true
             }
             R.id.action_share -> {
@@ -1343,6 +1355,11 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     override fun renameFile(file: FileItem, newName: String) {
         FileJobService.rename(file.path, newName, requireContext())
         viewModel.selectFile(file, false)
+    }
+
+    override fun bulkRenameFiles(renames: List<Pair<Path, String>>) {
+        FileJobService.bulkRename(renames, requireContext())
+        overlayActionMode.finish()
     }
 
     override fun extractFile(file: FileItem) {

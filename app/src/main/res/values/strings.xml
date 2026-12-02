@@ -825,4 +825,33 @@
 
     <string name="shortcut_downloads_title" translatable="false">@string/navigation_standard_directory_downloads</string>
     <string name="shortcut_ftp_server_title" translatable="false">@string/ftp_server_title</string>
+
+    <string name="file_list_select_action_bulk_rename">Bulk rename</string>
+    <string name="bulk_rename_title">Bulk rename</string>
+    <plurals name="bulk_rename_selected_count_format">
+        <item quantity="one">%1$d item selected</item>
+        <item quantity="other">%1$d items selected</item>
+    </plurals>
+    <string name="bulk_rename_mode_find_replace">Find &amp; Replace</string>
+    <string name="bulk_rename_mode_regex">Regex</string>
+    <string name="bulk_rename_mode_numbering">Numbering</string>
+    <string name="bulk_rename_find_hint">Find text</string>
+    <string name="bulk_rename_regex_hint">Regex pattern</string>
+    <string name="bulk_rename_replace_hint">Replace with</string>
+    <string name="bulk_rename_template_hint">Name template</string>
+    <string name="bulk_rename_template_helper">Use {name} for original name and {n} for number</string>
+    <string name="bulk_rename_start_hint">Start at</string>
+    <string name="bulk_rename_padding_hint">Digits</string>
+    <string name="bulk_rename_match_case">Match case</string>
+    <string name="bulk_rename_keep_extension">Keep extension</string>
+    <string name="bulk_rename_preview_title">Preview</string>
+    <string name="bulk_rename_summary_format">%1$d of %2$d will be renamed</string>
+    <string name="bulk_rename_error_regex">Invalid regex pattern</string>
+    <string name="bulk_rename_error_duplicate">Duplicate target names</string>
+    <string name="bulk_rename_error_conflict">Name already exists</string>
+    <string name="bulk_rename_error_invalid">Invalid target name</string>
+    <string name="bulk_rename_error_empty_name">Empty name</string>
+    <string name="bulk_rename_error_invalid_chars">Invalid: %1$s</string>
+    <string name="bulk_rename_error_duplicate_name">Duplicate: %1$s</string>
+    <string name="bulk_rename_error_conflict_name">Already exists: %1$s</string>
 </resources>
