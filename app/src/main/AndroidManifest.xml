@@ -64,9 +64,10 @@
         <activity
             android:name="com.lightning.files.filelist.FileListActivity"
             android:exported="true"
+            android:label="@string/launcher_app_name"
             android:visibleToInstantApps="true"
             tools:ignore="UnusedAttribute">
-            <intent-filter>
+            <intent-filter android:label="@string/launcher_app_name">
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
                 <category android:name="android.intent.category.LEANBACK_LAUNCHER" />

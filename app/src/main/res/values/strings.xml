@@ -8,6 +8,7 @@
 <resources>
 
     <string name="app_name">Lightning Files</string>
+    <string name="launcher_app_name">Files</string>
 
     <string name="close">Close</string>
     <string name="copy">Copy</string>
