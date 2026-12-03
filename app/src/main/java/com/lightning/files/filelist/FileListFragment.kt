@@ -48,11 +48,11 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
-import com.leinardi.android.speeddial.SpeedDialView
 import java8.nio.file.Path
 import java8.nio.file.Paths
 import kotlin.math.roundToInt
 import kotlinx.parcelize.Parcelize
+import com.leinardi.android.speeddial.SpeedDialView
 import com.lightning.files.R
 import com.lightning.files.app.application
 import com.lightning.files.app.clipboardManager
@@ -114,7 +114,9 @@ import com.lightning.files.util.createIntent
 import com.lightning.files.util.createManageAppAllFilesAccessPermissionIntent
 import com.lightning.files.util.createSendStreamIntent
 import com.lightning.files.util.createViewIntent
+import com.lightning.files.util.dpToDimensionPixelSize
 import com.lightning.files.util.extraPath
+import com.lightning.files.util.dpToDimensionPixelSize
 import com.lightning.files.util.extraPathList
 import com.lightning.files.util.fadeToVisibilityUnsafe
 import com.lightning.files.util.getDimensionDp
@@ -194,10 +196,18 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         viewModel.search(query)
     }
 
+    private val isEmbeddedPane: Boolean
+        get() = args.paneIndex >= 0
+
+    private val paneHost: Host?
+        get() = (parentFragment as? Host) ?: (activity as? Host)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        setHasOptionsMenu(true)
+        if (!isEmbeddedPane) {
+            setHasOptionsMenu(true)
+        }
     }
 
     override fun onCreateView(
@@ -212,17 +222,50 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     override fun onActivityCreated(savedInstanceState: Bundle?) {
         super.onActivityCreated(savedInstanceState)
 
-        if (savedInstanceState == null) {
-            navigationFragment = NavigationFragment()
-            childFragmentManager.commit { add(R.id.navigationFragment, navigationFragment) }
-        } else {
-            navigationFragment = childFragmentManager.findFragmentById(R.id.navigationFragment)
-                as NavigationFragment
-        }
-        navigationFragment.listener = this
         val activity = requireActivity() as AppCompatActivity
-        activity.setTitle(R.string.file_list_title)
-        activity.setSupportActionBar(binding.toolbar)
+        if (!isEmbeddedPane) {
+            if (savedInstanceState == null) {
+                navigationFragment = NavigationFragment()
+                childFragmentManager.commit { add(R.id.navigationFragment, navigationFragment) }
+            } else {
+                navigationFragment = childFragmentManager.findFragmentById(R.id.navigationFragment)
+                    as NavigationFragment
+            }
+            navigationFragment.listener = this
+            activity.setTitle(R.string.file_list_title)
+            activity.setSupportActionBar(binding.toolbar)
+        } else {
+            binding.drawerLayout?.setDrawerLockMode(DrawerLayout.LOCK_MODE_LOCKED_CLOSED)
+            binding.persistentDrawerLayout?.closeDrawer(GravityCompat.START)
+            binding.toolbar.setTitle(R.string.launcher_app_name)
+            binding.toolbar.setTitleTextAppearance(
+                activity, com.google.android.material.R.style.TextAppearance_Material3_TitleMedium
+            )
+            binding.breadcrumbLayout.isCompactMode = true
+            val breadcrumbPadH = activity.dpToDimensionPixelSize(8)
+            binding.breadcrumbLayout.setPaddingRelative(
+                breadcrumbPadH,
+                binding.breadcrumbLayout.paddingTop,
+                breadcrumbPadH,
+                binding.breadcrumbLayout.paddingBottom
+            )
+            if (args.paneIndex == 0) {
+                binding.toolbar.setNavigationIcon(R.drawable.menu_icon_control_normal_24dp)
+                binding.toolbar.setNavigationOnClickListener {
+                    paneHost?.onPaneActivated(args.paneIndex)
+                    paneHost?.openNavigationDrawer()
+                }
+            } else {
+                binding.toolbar.navigationIcon = null
+            }
+            menuBinding = MenuBinding.inflate(binding.toolbar.menu, activity.menuInflater)
+            menuBinding.viewSortItem.subMenu!!.setGroupDividerEnabledCompat(true)
+            setUpSearchView()
+            binding.toolbar.setOnMenuItemClickListener {
+                paneHost?.onPaneActivated(args.paneIndex)
+                onOptionsItemSelected(it)
+            }
+        }
         overlayActionMode = OverlayToolbarActionMode(binding.overlayToolbar, binding.toolbar)
         bottomActionMode = PersistentBarLayoutToolbarActionMode(
             binding.persistentBarLayout, binding.bottomBarLayout, binding.bottomToolbar
@@ -244,42 +287,55 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         binding.swipeRefreshLayout.setOnRefreshListener { this.refresh() }
         layoutManager = GridLayoutManager(activity, 1)
         binding.recyclerView.layoutManager = layoutManager
-        adapter = FileListAdapter(this)
+        adapter = FileListAdapter(this).apply {
+            isCompactMode = isEmbeddedPane
+        }
         binding.recyclerView.adapter = adapter
         val fastScroller = ThemedFastScroller.create(binding.recyclerView)
         binding.recyclerView.setOnApplyWindowInsetsListener(
             ScrollingViewOnApplyWindowInsetsListener(binding.recyclerView, fastScroller)
         )
-        binding.speedDialView.inflate(R.menu.file_list_speed_dial)
-        binding.speedDialView.setOnActionSelectedListener {
-            binding.speedDialView.performConfirmHaptic()
-            when (it.id) {
-                R.id.action_create_file -> showCreateFileDialog()
-                R.id.action_create_directory -> showCreateDirectoryDialog()
+        if (!isEmbeddedPane) {
+            binding.speedDialView.inflate(R.menu.file_list_speed_dial)
+            binding.speedDialView.setOnActionSelectedListener {
+                binding.speedDialView.performConfirmHaptic()
+                when (it.id) {
+                    R.id.action_create_file -> showCreateFileDialog()
+                    R.id.action_create_directory -> showCreateDirectoryDialog()
+                    R.id.action_dual_pane -> {
+                        val currentPath = viewModel.currentPathLiveData.value
+                        if (currentPath != null) {
+                            paneHost?.onEnterDualPaneRequested(currentPath)
+                        }
+                    }
+                }
+                binding.speedDialView.close()
+                true
             }
-            // Returning false causes the speed dial to close without animation.
-            //return false
-            binding.speedDialView.close()
-            true
+        } else {
+            binding.speedDialView.isVisible = false
+            installEmbeddedPaneTouchActivation()
         }
 
         val viewLifecycleOwner = viewLifecycleOwner
-        addOnBackPressedCallback(
-            object : OnBackPressedCallback(false) {
-                override fun handleOnBackPressed() {
-                    viewModel.navigateUp()
-                }
-            }
-                .also { callback ->
-                    viewModel.breadcrumbLiveData.observe(viewLifecycleOwner) {
-                        callback.isEnabled = viewModel.canNavigateUpBreadcrumb
+        if (!isEmbeddedPane) {
+            addOnBackPressedCallback(
+                object : OnBackPressedCallback(false) {
+                    override fun handleOnBackPressed() {
+                        viewModel.navigateUp()
                     }
                 }
-        )
-        addOnBackPressedCallback(overlayActionMode.onBackPressedCallback)
-        addOnBackPressedCallback(SpeedDialViewOnBackPressedCallback(binding.speedDialView))
-        binding.drawerLayout?.let {
-            addOnBackPressedCallback(DrawerLayoutOnBackPressedCallback(it))
+                    .also { callback ->
+                        viewModel.breadcrumbLiveData.observe(viewLifecycleOwner) {
+                            callback.isEnabled = viewModel.canNavigateUpBreadcrumb
+                        }
+                    }
+            )
+            addOnBackPressedCallback(overlayActionMode.onBackPressedCallback)
+            addOnBackPressedCallback(SpeedDialViewOnBackPressedCallback(binding.speedDialView))
+            binding.drawerLayout?.let {
+                addOnBackPressedCallback(DrawerLayoutOnBackPressedCallback(it))
+            }
         }
 
         if (!viewModel.hasTrail) {
@@ -354,7 +410,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         // Live data only calls observeForever() on its sources when it is active, so we have to
         // make view type live data active first (so that it can load its initial value) before we
         // register another observer that needs to get the view type.
-        if (binding.persistentDrawerLayout != null) {
+        if (!isEmbeddedPane && binding.persistentDrawerLayout != null) {
             Settings.FILE_LIST_PERSISTENT_DRAWER_OPEN.observe(viewLifecycleOwner) {
                 onPersistentDrawerOpenChanged(it)
             }
@@ -376,11 +432,18 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     override fun onResume() {
         super.onResume()
 
-        if (!viewModel.isNotificationPermissionRequested) {
-            ensureStorageAccess()
+        if (!isEmbeddedPane || args.paneIndex == 0) {
+            if (!viewModel.isNotificationPermissionRequested) {
+                ensureStorageAccess()
+            }
+            if (!viewModel.isStorageAccessRequested) {
+                ensureNotificationPermission()
+            }
         }
-        if (!viewModel.isStorageAccessRequested) {
-            ensureNotificationPermission()
+        if (isEmbeddedPane) {
+            updateViewSortMenuItems()
+            updateSelectAllMenuItem()
+            updateShowHiddenFilesMenuItem()
         }
     }
 
@@ -583,6 +646,9 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     private fun onCurrentPathChanged(path: Path) {
         updateOverlayToolbar()
         updateBottomToolbar()
+        if (isEmbeddedPane) {
+            paneHost?.onPanePathChanged(args.paneIndex, path)
+        }
     }
 
     private fun onSearchViewExpandedChanged(expanded: Boolean) {
@@ -689,13 +755,13 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         if (searchViewExpanded) {
             return
         }
-        val viewType = viewModel.viewType
+        val viewType = viewModel.viewTypeLiveData.value ?: return
         val checkedViewTypeItem = when (viewType) {
             FileViewType.LIST -> menuBinding.viewListItem
             FileViewType.GRID -> menuBinding.viewGridItem
         }
         checkedViewTypeItem.isChecked = true
-        val sortOptions = viewModel.sortOptions
+        val sortOptions = viewModel.sortOptionsLiveData.value ?: return
         val checkedSortByItem = when (sortOptions.by) {
             By.NAME -> menuBinding.sortByNameItem
             By.TYPE -> menuBinding.sortByTypeItem
@@ -705,7 +771,8 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         checkedSortByItem.isChecked = true
         menuBinding.sortOrderAscendingItem.isChecked = sortOptions.order == Order.ASCENDING
         menuBinding.sortDirectoriesFirstItem.isChecked = sortOptions.isDirectoriesFirst
-        menuBinding.viewSortPathSpecificItem.isChecked = viewModel.isViewSortPathSpecific
+        val isPathSpecific = viewModel.viewSortPathSpecificLiveData.value ?: return
+        menuBinding.viewSortPathSpecificItem.isChecked = isPathSpecific
     }
 
     private fun navigateUp() {
@@ -898,6 +965,10 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             val isCurrentPathReadOnly = viewModel.currentPath.fileSystem.isReadOnly
             menu.findItem(R.id.action_archive).isVisible = !isCurrentPathReadOnly
             menu.findItem(R.id.action_bulk_rename).isVisible = !isAnyFileReadOnly && files.isNotEmpty()
+            menu.findItem(R.id.action_copy_to_other_pane).isVisible =
+                !areAllFilesArchivePaths && canCopyToOtherPane
+            menu.findItem(R.id.action_move_to_other_pane).isVisible =
+                !isAnyFileReadOnly && canCopyToOtherPane
         }
         if (!overlayActionMode.isActive) {
             binding.appBarLayout.setExpanded(true)
@@ -957,6 +1028,14 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                 BulkRenameDialogFragment.show(selectedFiles, existingUnselectedNames, this)
                 true
             }
+            R.id.action_copy_to_other_pane -> {
+                copyFilesToOtherPane(viewModel.selectedFiles)
+                true
+            }
+            R.id.action_move_to_other_pane -> {
+                moveFilesToOtherPane(viewModel.selectedFiles)
+                true
+            }
             R.id.action_share -> {
                 shareFiles(viewModel.selectedFiles)
                 true
@@ -987,13 +1066,43 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         pickFiles(fileItemSetOf(file))
     }
 
+    override val canCopyToOtherPane: Boolean
+        get() {
+            if (!isEmbeddedPane) {
+                return false
+            }
+            val currentPath = viewModel.currentPathLiveData.value ?: return false
+            val otherPath = paneHost?.getOtherPanePath(args.paneIndex) ?: return false
+            return currentPath != otherPath && !otherPath.fileSystem.isReadOnly
+        }
+
+    override fun copyFileToOtherPane(file: FileItem) {
+        copyFilesToOtherPane(fileItemSetOf(file))
+    }
+
+    override fun moveFileToOtherPane(file: FileItem) {
+        moveFilesToOtherPane(fileItemSetOf(file))
+    }
+
+    private fun copyFilesToOtherPane(files: FileItemSet) {
+        val targetDirectory = paneHost?.getOtherPanePath(args.paneIndex) ?: return
+        FileJobService.copy(makePathListForJob(files), targetDirectory, requireContext())
+        viewModel.selectFiles(files, false)
+    }
+
+    private fun moveFilesToOtherPane(files: FileItemSet) {
+        val targetDirectory = paneHost?.getOtherPanePath(args.paneIndex) ?: return
+        FileJobService.move(makePathListForJob(files), targetDirectory, requireContext())
+        viewModel.selectFiles(files, false)
+    }
+
     private fun cutFiles(files: FileItemSet) {
-        viewModel.addToPasteState(false, files)
+        viewModel.addToPasteState(false, files, args.paneIndex)
         viewModel.selectFiles(files, false)
     }
 
     private fun copyFiles(files: FileItemSet) {
-        viewModel.addToPasteState(true, files)
+        viewModel.addToPasteState(true, files, args.paneIndex)
         viewModel.selectFiles(files, false)
     }
 
@@ -1040,6 +1149,9 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
 
     private fun onPasteStateChanged(pasteState: PasteState) {
         updateBottomToolbar()
+        if (isEmbeddedPane) {
+            paneHost?.onPasteStateChanged(pasteState.files.isNotEmpty())
+        }
     }
 
     private fun updateBottomToolbar() {
@@ -1087,7 +1199,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         } else {
             val pasteState = viewModel.pasteState
             val files = pasteState.files
-            if (files.isEmpty()) {
+            if (files.isEmpty() || (isEmbeddedPane && pasteState.sourcePaneIndex == args.paneIndex)) {
                 if (bottomActionMode.isActive) {
                     bottomActionMode.finish()
                 }
@@ -1523,6 +1635,9 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         viewModel.isStorageAccessRequested = false
         if (isGranted) {
             refresh()
+            if (isEmbeddedPane) {
+                paneHost?.onStorageAccessGranted()
+            }
         }
     }
 
@@ -1542,6 +1657,9 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         if (isGranted) {
             viewModel.isStorageAccessRequested = false
             refresh()
+            if (isEmbeddedPane) {
+                paneHost?.onStorageAccessGranted()
+            }
         } else if (shouldShowRequestPermissionRationale(
             android.Manifest.permission.WRITE_EXTERNAL_STORAGE
         )) {
@@ -1669,8 +1787,87 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                 PackageManager.PERMISSION_GRANTED
     }
 
+    private fun installEmbeddedPaneTouchActivation() {
+        val activate = {
+            paneHost?.onPaneActivated(args.paneIndex)
+            Unit
+        }
+        binding.recyclerView.addOnItemTouchListener(object : RecyclerView.SimpleOnItemTouchListener() {
+            override fun onInterceptTouchEvent(rv: RecyclerView, e: android.view.MotionEvent): Boolean {
+                if (e.actionMasked == android.view.MotionEvent.ACTION_DOWN) {
+                    activate()
+                }
+                return false
+            }
+        })
+        val touchListener = View.OnTouchListener { _, event ->
+            if (event.actionMasked == android.view.MotionEvent.ACTION_DOWN) {
+                activate()
+            }
+            false
+        }
+        binding.toolbar.setOnTouchListener(touchListener)
+        binding.breadcrumbLayout.setOnTouchListener(touchListener)
+        binding.emptyView.setOnTouchListener(touchListener)
+    }
+
+    val currentPathOrNull: Path?
+        get() = if (isAdded) viewModel.currentPathLiveData.value else null
+
+    fun navigateToFromHost(path: Path) {
+        navigateTo(path)
+    }
+
+    fun navigateToRootFromHost(path: Path) {
+        navigateToRoot(path)
+    }
+
+    fun openCreateDirectoryDialogFromHost() {
+        showCreateDirectoryDialog()
+    }
+
+    fun openCreateFileDialogFromHost() {
+        showCreateFileDialog()
+    }
+
+    fun handleBackPressed(): Boolean {
+        if (overlayActionMode.isActive) {
+            overlayActionMode.finish()
+            return true
+        }
+        if (viewModel.canNavigateUpBreadcrumb) {
+            viewModel.navigateUp()
+            return true
+        }
+        return false
+    }
+
+    fun reloadFromHost() {
+        if (viewModel.hasTrail) {
+            refresh()
+        }
+    }
+
+    fun setPaneActive(isActive: Boolean) {
+        if (!isAdded || !this::binding.isInitialized) {
+            return
+        }
+        binding.toolbar.alpha = if (isActive) 1.0f else 0.72f
+        binding.breadcrumbLayout.alpha = if (isActive) 1.0f else 0.78f
+    }
+
     @Parcelize
-    class Args(val intent: Intent) : ParcelableArgs
+    class Args(val intent: Intent, val paneIndex: Int = -1) : ParcelableArgs
+
+    interface Host {
+        fun onPaneActivated(paneIndex: Int)
+        fun onPanePathChanged(paneIndex: Int, path: Path) {}
+        fun onPasteStateChanged(hasPaste: Boolean) {}
+        fun openNavigationDrawer()
+        fun getOtherPanePath(paneIndex: Int): Path?
+        fun onEnterDualPaneRequested(currentPath: Path)
+        fun onStorageAccessGranted()
+    }
 
     private class Binding private constructor(
         val root: View,

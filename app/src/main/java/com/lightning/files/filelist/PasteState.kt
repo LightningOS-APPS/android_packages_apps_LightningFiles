@@ -8,5 +8,6 @@ package com.lightning.files.filelist
 // TODO: Make immutable?
 class PasteState(
     var copy: Boolean = false,
-    val files: FileItemSet = fileItemSetOf()
+    val files: FileItemSet = fileItemSetOf(),
+    var sourcePaneIndex: Int = -1
 )

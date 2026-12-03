@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!--
+  ~ Copyright (c) 2026 LightningOS
+  ~
+  ~ This program is free software: you can redistribute it and/or modify
+  ~ it under the terms of the GNU General Public License as published by
+  ~ the Free Software Foundation, either version 3 of the License, or
+  ~ (at your option) any later version.
+  -->
+
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item
+        android:id="@+id/action_create_directory"
+        android:icon="@drawable/directory_icon_white_24dp"
+        android:title="@string/file_list_action_create_directory" />
+
+    <item
+        android:id="@+id/action_create_file"
+        android:icon="@drawable/file_icon_white_24dp"
+        android:title="@string/file_list_action_create_file" />
+
+    <item
+        android:id="@+id/action_swap_panes"
+        android:icon="@drawable/swap_horiz_icon_24dp"
+        android:title="@string/file_list_action_swap_panes" />
+
+    <item
+        android:id="@+id/action_exit_dual_pane"
+        android:icon="@drawable/single_pane_icon_24dp"
+        android:title="@string/file_list_action_single_pane_mode" />
+</menu>

@@ -13,6 +13,7 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.appcompat.widget.PopupMenu
 import androidx.core.view.isVisible
+import androidx.core.view.updateLayoutParams
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import coil.dispose
@@ -37,6 +38,7 @@ import com.lightning.files.settings.Settings
 import com.lightning.files.ui.AnimatedListAdapter
 import com.lightning.files.ui.CheckableForegroundLinearLayout
 import com.lightning.files.ui.CheckableItemBackground
+import com.lightning.files.util.dpToDimensionPixelSize
 import com.lightning.files.util.isMaterial3Theme
 import com.lightning.files.util.layoutInflater
 import com.lightning.files.util.performTickHaptic
@@ -69,6 +71,8 @@ class FileListAdapter(
                 rebuildFilePositionMap()
             }
         }
+
+    var isCompactMode = false
 
     var pickOptions: PickOptions? = null
         set(value) {
@@ -215,6 +219,41 @@ class FileListAdapter(
                     )
                 }
             }
+            if (isCompactMode) {
+                val context = holder.itemLayout.context
+                holder.itemLayout.apply {
+                    minimumHeight = 0
+                    updateLayoutParams<ViewGroup.MarginLayoutParams> {
+                        marginStart = context.dpToDimensionPixelSize(6)
+                        marginEnd = context.dpToDimensionPixelSize(6)
+                    }
+                    setPaddingRelative(
+                        0,
+                        context.dpToDimensionPixelSize(6),
+                        0,
+                        context.dpToDimensionPixelSize(6)
+                    )
+                }
+                (holder.iconImage.parent as? View)?.apply {
+                    val iconContainerSize = context.dpToDimensionPixelSize(34)
+                    updateLayoutParams<ViewGroup.MarginLayoutParams> {
+                        width = iconContainerSize
+                        height = iconContainerSize
+                        marginStart = context.dpToDimensionPixelSize(8)
+                        marginEnd = context.dpToDimensionPixelSize(8)
+                    }
+                    val pad = context.dpToDimensionPixelSize(4)
+                    setPadding(pad, pad, pad, pad)
+                }
+                holder.nameText.textSize = 13f
+                holder.descriptionText?.textSize = 11f
+                holder.menuButton.apply {
+                    minimumWidth = context.dpToDimensionPixelSize(32)
+                    updateLayoutParams<ViewGroup.MarginLayoutParams> {
+                        marginEnd = context.dpToDimensionPixelSize(2)
+                    }
+                }
+            }
             popupMenu = PopupMenu(menuButton.context, menuButton)
                 .apply { inflate(R.menu.file_item) }
             menuButton.setOnClickListener { popupMenu.show() }
@@ -350,6 +389,10 @@ class FileListAdapter(
         val isArchivePath = path.isArchivePath
         menu.findItem(R.id.action_copy)
             .setTitle(if (isArchivePath) R.string.file_item_action_extract else R.string.copy)
+        menu.findItem(R.id.action_copy_to_other_pane).isVisible =
+            !isArchivePath && listener.canCopyToOtherPane
+        menu.findItem(R.id.action_move_to_other_pane).isVisible =
+            !isReadOnly && listener.canCopyToOtherPane
         menu.findItem(R.id.action_delete).isVisible = !isReadOnly
         menu.findItem(R.id.action_rename).isVisible = !isReadOnly
         menu.findItem(R.id.action_extract).isVisible = file.isArchiveFile
@@ -367,6 +410,14 @@ class FileListAdapter(
                 }
                 R.id.action_copy -> {
                     listener.copyFile(file)
+                    true
+                }
+                R.id.action_copy_to_other_pane -> {
+                    listener.copyFileToOtherPane(file)
+                    true
+                }
+                R.id.action_move_to_other_pane -> {
+                    listener.moveFileToOtherPane(file)
                     true
                 }
                 R.id.action_delete -> {
@@ -492,8 +543,11 @@ class FileListAdapter(
         fun selectFiles(files: FileItemSet, selected: Boolean)
         fun openFile(file: FileItem)
         fun openFileWith(file: FileItem)
+        val canCopyToOtherPane: Boolean
         fun cutFile(file: FileItem)
         fun copyFile(file: FileItem)
+        fun copyFileToOtherPane(file: FileItem)
+        fun moveFileToOtherPane(file: FileItem)
         fun confirmDeleteFile(file: FileItem)
         fun showRenameFileDialog(file: FileItem)
         fun extractFile(file: FileItem)

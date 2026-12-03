@@ -11,16 +11,19 @@ import android.os.Bundle
 import android.view.KeyEvent
 import android.view.View
 import androidx.activity.result.contract.ActivityResultContract
+import androidx.fragment.app.Fragment
 import androidx.fragment.app.commit
 import java8.nio.file.Path
+import com.lightning.files.R
 import com.lightning.files.app.AppActivity
 import com.lightning.files.file.MimeType
 import com.lightning.files.util.createIntent
 import com.lightning.files.util.extraPath
 import com.lightning.files.util.putArgs
 
-class FileListActivity : AppActivity() {
-    private lateinit var fragment: FileListFragment
+class FileListActivity : AppActivity(), FileListFragment.Host, DualPaneFragment.Host {
+    private val currentFragment: Fragment?
+        get() = supportFragmentManager.findFragmentById(android.R.id.content)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -28,19 +31,50 @@ class FileListActivity : AppActivity() {
         // Calls ensureSubDecor().
         findViewById<View>(android.R.id.content)
         if (savedInstanceState == null) {
-            fragment = FileListFragment().putArgs(FileListFragment.Args(intent))
+            val fragment = FileListFragment().putArgs(FileListFragment.Args(intent))
             supportFragmentManager.commit { add(android.R.id.content, fragment) }
-        } else {
-            fragment = supportFragmentManager.findFragmentById(android.R.id.content)
-                as FileListFragment
         }
     }
 
     override fun onKeyShortcut(keyCode: Int, event: KeyEvent): Boolean {
-        if (fragment.onKeyShortcut(keyCode, event)) {
+        val handled = when (val fragment = currentFragment) {
+            is FileListFragment -> fragment.onKeyShortcut(keyCode, event)
+            is DualPaneFragment -> fragment.onKeyShortcut(keyCode, event)
+            else -> false
+        }
+        if (handled) {
             return true
         }
         return super.onKeyUp(keyCode, event)
+    }
+
+    override fun onPaneActivated(paneIndex: Int) {}
+
+    override fun openNavigationDrawer() {}
+
+    override fun getOtherPanePath(paneIndex: Int): Path? = null
+
+    override fun onEnterDualPaneRequested(currentPath: Path) {
+        val dualPaneFragment = DualPaneFragment().putArgs(
+            DualPaneFragment.Args(intent, currentPath, currentPath)
+        )
+        supportFragmentManager.commit {
+            setCustomAnimations(R.anim.dual_pane_enter, R.anim.dual_pane_exit)
+            replace(android.R.id.content, dualPaneFragment)
+        }
+    }
+
+    override fun onStorageAccessGranted() {}
+
+    override fun onExitDualPaneRequested(activePath: Path?) {
+        val singlePaneIntent = Intent(intent).apply {
+            activePath?.let { extraPath = it }
+        }
+        val fileListFragment = FileListFragment().putArgs(FileListFragment.Args(singlePaneIntent))
+        supportFragmentManager.commit {
+            setCustomAnimations(R.anim.dual_pane_enter, R.anim.dual_pane_exit)
+            replace(android.R.id.content, fileListFragment)
+        }
     }
 
     companion object {

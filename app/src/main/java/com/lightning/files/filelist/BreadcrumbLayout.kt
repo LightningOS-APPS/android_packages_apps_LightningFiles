@@ -18,6 +18,7 @@ import androidx.core.view.isVisible
 import java8.nio.file.Path
 import com.lightning.files.R
 import com.lightning.files.databinding.BreadcrumbItemBinding
+import com.lightning.files.util.dpToDimensionPixelSize
 import com.lightning.files.util.getColorByAttr
 import com.lightning.files.util.getDimensionPixelSize
 import com.lightning.files.util.getResourceIdByAttr
@@ -40,6 +41,8 @@ class BreadcrumbLayout : HorizontalScrollView {
     private val popupContext = context.withTheme(
         context.getResourceIdByAttr(androidx.appcompat.R.attr.actionBarPopupTheme)
     )
+
+    var isCompactMode = false
 
     private val itemsLayout: LinearLayout
 
@@ -168,6 +171,12 @@ class BreadcrumbLayout : HorizontalScrollView {
                 true
             }
             binding.text.setTextColor(itemColor)
+            if (isCompactMode) {
+                binding.text.textSize = 12f
+                val padH = context.dpToDimensionPixelSize(8)
+                val padV = context.dpToDimensionPixelSize(4)
+                binding.root.setPaddingRelative(padH, padV, padH, padV)
+            }
             binding.arrowImage.imageTintList = itemColor
             binding.root.tag = binding to menu
             itemsLayout.addView(binding.root, 0)

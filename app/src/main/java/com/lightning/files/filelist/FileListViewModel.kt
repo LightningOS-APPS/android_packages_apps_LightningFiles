@@ -196,13 +196,17 @@ class FileListViewModel : ViewModel() {
     val pasteState: PasteState
         get() = _pasteStateLiveData.valueCompat
 
-    fun addToPasteState(copy: Boolean, files: FileItemSet) {
+    fun addToPasteState(copy: Boolean, files: FileItemSet, sourcePaneIndex: Int = -1) {
         val pasteState = _pasteStateLiveData.valueCompat
         var changed = false
         if (pasteState.copy != copy) {
             changed = pasteState.files.isNotEmpty()
             pasteState.files.clear()
             pasteState.copy = copy
+        }
+        if (pasteState.sourcePaneIndex != sourcePaneIndex) {
+            pasteState.sourcePaneIndex = sourcePaneIndex
+            changed = true
         }
         changed = changed or pasteState.files.addAll(files)
         if (changed) {
@@ -216,6 +220,7 @@ class FileListViewModel : ViewModel() {
             return
         }
         pasteState.files.clear()
+        pasteState.sourcePaneIndex = -1
         _pasteStateLiveData.value = pasteState
     }
 
