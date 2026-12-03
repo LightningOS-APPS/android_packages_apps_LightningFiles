@@ -74,9 +74,9 @@ class NavigationRecyclerView : RecyclerView {
         }
         val paddingLeft = if (isLayoutDirectionRtl) 0 else insetStart
         val paddingRight = if (isLayoutDirectionRtl) insetStart else 0
-        insetTop = insets.systemWindowInsetTop
+        insetTop = 0
         setPadding(
-            paddingLeft, verticalPadding + insetTop, paddingRight,
+            paddingLeft, verticalPadding, paddingRight,
             verticalPadding + insets.systemWindowInsetBottom
         )
         requestLayout()
@@ -88,13 +88,5 @@ class NavigationRecyclerView : RecyclerView {
 
     override fun draw(canvas: Canvas) {
         super.draw(canvas)
-
-        if (context.activity!!.window.statusBarColor == Color.TRANSPARENT) {
-            canvas.withSave {
-                canvas.translate(scrollX.toFloat(), scrollY.toFloat())
-                scrim.setBounds(0, 0, width, insetTop)
-                scrim.draw(canvas)
-            }
-        }
     }
 }
