@@ -12,12 +12,15 @@ import com.lightning.files.provider.archive.ArchiveFileSystemProvider
 import com.lightning.files.provider.common.AndroidFileTypeDetector
 import com.lightning.files.provider.content.ContentFileSystemProvider
 import com.lightning.files.provider.document.DocumentFileSystemProvider
+import com.lightning.files.provider.dropbox.DropboxFileSystemProvider
 import com.lightning.files.provider.ftp.FtpFileSystemProvider
 import com.lightning.files.provider.ftp.FtpesFileSystemProvider
 import com.lightning.files.provider.ftp.FtpsFileSystemProvider
 import com.lightning.files.provider.gdrive.DriveFileSystemProvider
 import com.lightning.files.provider.linux.LinuxFileSystemProvider
+import com.lightning.files.provider.onedrive.OneDriveFileSystemProvider
 import com.lightning.files.provider.root.isRunningAsRoot
+import com.lightning.files.provider.s3.S3FileSystemProvider
 import com.lightning.files.provider.sftp.SftpFileSystemProvider
 import com.lightning.files.provider.smb.SmbFileSystemProvider
 import com.lightning.files.provider.webdav.WebDavFileSystemProvider
@@ -48,6 +51,9 @@ object FileSystemProviders {
             FileSystemProvider.installProvider(WebDavFileSystemProvider)
             FileSystemProvider.installProvider(WebDavsFileSystemProvider)
             FileSystemProvider.installProvider(DriveFileSystemProvider)
+            FileSystemProvider.installProvider(S3FileSystemProvider)
+            FileSystemProvider.installProvider(DropboxFileSystemProvider)
+            FileSystemProvider.installProvider(OneDriveFileSystemProvider)
         }
         Files.installFileTypeDetector(AndroidFileTypeDetector)
     }

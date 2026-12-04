@@ -71,9 +71,8 @@ class AddStorageDialogFragment : AppCompatDialogFragment() {
             R.string.storage_add_storage_webdav_server to
                 EditWebDavServerActivity::class.createIntent()
                     .putArgs(EditWebDavServerFragment.Args()),
-            R.string.storage_add_storage_google_drive to
-                AddGoogleDriveActivity::class.createIntent()
-                    .putArgs(AddGoogleDriveDialogFragment.Args()),
+            R.string.storage_add_storage_more_cloud to
+                AddMoreCloudStorageActivity::class.createIntent(),
         )
     }
 }

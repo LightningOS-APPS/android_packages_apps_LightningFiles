@@ -235,6 +235,22 @@
             android:name="com.lightning.files.storage.AddGoogleDriveActivity"
             android:label="@string/storage_add_storage_google_drive"
             android:theme="@style/Theme.MaterialFiles.Translucent" />
+        <activity
+            android:name="com.lightning.files.storage.AddMoreCloudStorageActivity"
+            android:label="@string/cloud_more_storage_title"
+            android:theme="@style/Theme.MaterialFiles.Translucent" />
+        <activity
+            android:name="com.lightning.files.storage.AddS3Activity"
+            android:label="@string/storage_add_storage_s3"
+            android:theme="@style/Theme.MaterialFiles.Translucent" />
+        <activity
+            android:name="com.lightning.files.storage.AddDropboxActivity"
+            android:label="@string/storage_add_storage_dropbox"
+            android:theme="@style/Theme.MaterialFiles.Translucent" />
+        <activity
+            android:name="com.lightning.files.storage.AddOneDriveActivity"
+            android:label="@string/storage_add_storage_onedrive"
+            android:theme="@style/Theme.MaterialFiles.Translucent" />
 
         <activity
             android:name="com.lightning.files.navigation.EditBookmarkDirectoryDialogActivity"
