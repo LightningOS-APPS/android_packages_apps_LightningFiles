@@ -117,6 +117,7 @@ dependencies {
     implementation 'androidx.appcompat:appcompat:1.8.0'
     implementation 'androidx.browser:browser:1.8.0'
     implementation 'androidx.core:core-ktx:1.19.1'
+    implementation 'androidx.biometric:biometric:1.1.0'
     implementation 'androidx.datastore:datastore:1.1.4'
     implementation 'androidx.drawerlayout:drawerlayout:1.2.0'
     implementation 'androidx.exifinterface:exifinterface:1.4.2'

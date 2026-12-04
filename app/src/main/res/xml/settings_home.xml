@@ -18,6 +18,12 @@
         android:summary="@string/settings_home_show_recent_files_summary"
         android:defaultValue="@bool/pref_default_value_home_show_recent_files" />
 
+    <SwitchPreferenceCompat
+        android:key="@string/pref_key_private_folder_hidden"
+        android:title="@string/settings_home_hide_private_folder_title"
+        android:summary="@string/settings_home_hide_private_folder_summary"
+        android:defaultValue="@bool/pref_default_value_private_folder_hidden" />
+
     <com.lightning.files.settings.StandardDirectoriesPreference
         android:title="@string/settings_standard_directories_title"
         android:summary="@string/settings_standard_directories_summary_empty" />

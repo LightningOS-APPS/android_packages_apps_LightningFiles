@@ -88,6 +88,9 @@ import com.lightning.files.util.withChooser
 class HomeFragment : Fragment() {
     private lateinit var binding: HomeFragmentBinding
     private lateinit var storageStatsLiveData: StorageStatsLiveData
+    private val privateFolderAuthHelper = PrivateFolderAuthHelper(this) { path ->
+        host?.openBrowseAt(path)
+    }
     private lateinit var recentFilesLiveData: RecentFilesLiveData
     private lateinit var categoryCountsLiveData: HomeCategoryCountsLiveData
     private lateinit var categoryAdapter: CategoryGridAdapter
@@ -175,6 +178,26 @@ class HomeFragment : Fragment() {
         binding.quickRecycleBinButton.setOnClickListener {
             it.performTickHaptic()
             startActivitySafe(com.lightning.files.recyclebin.RecycleBinActivity::class.createIntent())
+        }
+        binding.quickPrivateFolderButton.setOnClickListener {
+            it.performTickHaptic()
+            privateFolderAuthHelper.authenticateAndOpen()
+        }
+        binding.quickPrivateFolderButton.setOnLongClickListener { view ->
+            view.performTickHaptic()
+            PopupMenu(context, view).apply {
+                menu.add(R.string.private_folder_hide_action).setOnMenuItemClickListener {
+                    Settings.PRIVATE_FOLDER_HIDDEN.putValue(true)
+                    context.showToast(R.string.private_folder_hidden_hint)
+                    true
+                }
+            }.show()
+            true
+        }
+        binding.homeTitleText.setOnLongClickListener {
+            it.performConfirmHaptic()
+            privateFolderAuthHelper.authenticateAndOpen()
+            true
         }
         binding.quickRootButton.setOnClickListener {
             it.performTickHaptic()
@@ -266,6 +289,9 @@ class HomeFragment : Fragment() {
         Settings.PINNED_DIRECTORIES.observe(viewLifecycleOwner) { updatePinnedItems() }
         Settings.HOME_SHOW_RECENT_FILES.observe(viewLifecycleOwner) { showRecent ->
             updateRecentSectionVisibility(showRecent)
+        }
+        Settings.PRIVATE_FOLDER_HIDDEN.observe(viewLifecycleOwner) { hidden ->
+            binding.quickPrivateFolderButton.isVisible = hidden != true
         }
     }
 

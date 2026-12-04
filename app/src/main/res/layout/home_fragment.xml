@@ -54,6 +54,7 @@
                 android:orientation="vertical">
 
                 <TextView
+                    android:id="@+id/homeTitleText"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:ellipsize="end"
@@ -145,6 +146,20 @@
                     android:text="@string/recycle_bin_title"
                     app:cornerRadius="20dp"
                     app:icon="@drawable/delete_icon_control_normal_24dp"
+                    app:iconPadding="6dp"
+                    app:iconSize="18dp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/quickPrivateFolderButton"
+                    style="@style/Widget.Material3.Button.TonalButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="40dp"
+                    android:layout_marginStart="8dp"
+                    android:minWidth="0dp"
+                    android:paddingHorizontal="14dp"
+                    android:text="@string/private_folder_title"
+                    app:cornerRadius="20dp"
+                    app:icon="@drawable/lock_icon_white_24dp"
                     app:iconPadding="6dp"
                     app:iconSize="18dp" />
 

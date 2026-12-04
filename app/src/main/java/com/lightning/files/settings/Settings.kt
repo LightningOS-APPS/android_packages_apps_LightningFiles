@@ -183,6 +183,12 @@ object Settings {
             R.bool.pref_default_value_home_show_recent_files
         )
 
+    val PRIVATE_FOLDER_HIDDEN: SettingLiveData<Boolean> =
+        BooleanSettingLiveData(
+            R.string.pref_key_private_folder_hidden,
+            R.bool.pref_default_value_private_folder_hidden
+        )
+
     val BOTTOM_PILL_FROSTED_GLASS: SettingLiveData<Boolean> =
         BooleanSettingLiveData(
             R.string.pref_key_bottom_pill_frosted_glass,
