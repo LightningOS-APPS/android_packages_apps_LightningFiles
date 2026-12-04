@@ -44,7 +44,15 @@ import com.lightning.files.util.isMaterial3Theme
 import com.lightning.files.util.layoutInflater
 import com.lightning.files.util.performTickHaptic
 import com.lightning.files.util.valueCompat
+import java8.nio.file.Files
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.util.Locale
+import java.util.concurrent.ConcurrentHashMap
 
 class FileListAdapter(
     private val listener: Listener
@@ -84,6 +92,17 @@ class FileListAdapter(
     private val selectedFiles = fileItemSetOf()
 
     private val filePositionMap = mutableMapOf<Path, Int>()
+
+    private val directoryItemCounts = ConcurrentHashMap<Path, Int>()
+    private val pendingDirectoryCounts = ConcurrentHashMap.newKeySet<Path>()
+    private var countScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    override fun onDetachedFromRecyclerView(recyclerView: RecyclerView) {
+        super.onDetachedFromRecyclerView(recyclerView)
+        countScope.cancel()
+        pendingDirectoryCounts.clear()
+        countScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    }
 
     private lateinit var _nameEllipsize: TextUtils.TruncateAt
     var nameEllipsize: TextUtils.TruncateAt
@@ -377,15 +396,53 @@ class FileListAdapter(
             }
         }
         holder.nameText.text = file.name
-        holder.descriptionText?.text = if (isDirectory) {
-            null
-        } else {
-            val context = holder.descriptionText!!.context
-            val lastModificationTime = attributes.lastModifiedTime().toInstant()
-                .formatShort(context)
-            val size = attributes.fileSize.formatHumanReadable(context)
-            val descriptionSeparator = context.getString(R.string.file_item_description_separator)
-            listOf(lastModificationTime, size).joinToString(descriptionSeparator)
+        holder.descriptionText?.let { descriptionText ->
+            val context = descriptionText.context
+            if (isDirectory) {
+                descriptionText.tag = path
+                val cachedCount = directoryItemCounts[path]
+                if (cachedCount != null) {
+                    descriptionText.text = formatDirectoryDescription(context, cachedCount)
+                } else {
+                    descriptionText.text = null
+                    if (pendingDirectoryCounts.add(path)) {
+                        val showHidden =
+                            com.lightning.files.settings.Settings.FILE_LIST_SHOW_HIDDEN_FILES
+                                .valueCompat
+                        countScope.launch {
+                            val count = runCatching {
+                                Files.newDirectoryStream(path).use { stream ->
+                                    var total = 0
+                                    for (entry in stream) {
+                                        if (!showHidden &&
+                                            entry.fileName?.toString()?.startsWith(".") == true
+                                        ) {
+                                            continue
+                                        }
+                                        total++
+                                    }
+                                    total
+                                }
+                            }.getOrDefault(-1)
+                            directoryItemCounts[path] = count
+                            pendingDirectoryCounts.remove(path)
+                            withContext(Dispatchers.Main) {
+                                if (descriptionText.tag == path) {
+                                    descriptionText.text = formatDirectoryDescription(context, count)
+                                }
+                            }
+                        }
+                    }
+                }
+            } else {
+                descriptionText.tag = null
+                val lastModificationTime = attributes.lastModifiedTime().toInstant()
+                    .formatShort(context)
+                val size = attributes.fileSize.formatHumanReadable(context)
+                val descriptionSeparator = context.getString(R.string.file_item_description_separator)
+                descriptionText.text = listOf(lastModificationTime, size)
+                    .joinToString(descriptionSeparator)
+            }
         }
         val isArchivePath = path.isArchivePath
         menu.findItem(R.id.action_copy)
@@ -572,5 +629,17 @@ class FileListAdapter(
         fun togglePinToHome(file: FileItem)
         fun createShortcut(file: FileItem)
         fun showPropertiesDialog(file: FileItem)
+    }
+
+    private fun formatDirectoryDescription(
+        context: android.content.Context,
+        count: Int
+    ): String? {
+        if (count < 0) return null
+        return if (count == 0) {
+            context.getString(R.string.file_item_directory_empty)
+        } else {
+            context.resources.getQuantityString(R.plurals.file_item_directory_count, count, count)
+        }
     }
 }
