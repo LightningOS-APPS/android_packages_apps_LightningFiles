@@ -135,8 +135,10 @@ class FileJobService : Service() {
             return job.id
         }
 
-        fun copy(sources: List<Path>, targetDirectory: Path, context: Context) {
-            startJob(CopyFileJob(sources, targetDirectory), context)
+        fun copy(sources: List<Path>, targetDirectory: Path, context: Context): Int {
+            val job = CopyFileJob(sources, targetDirectory)
+            startJob(job, context)
+            return job.id
         }
 
         fun create(path: Path, createDirectory: Boolean, context: Context) {
@@ -228,5 +230,6 @@ data class ArchiveProgressState(
     val transferredSize: Long,
     val totalSize: Long,
     val isIndeterminate: Boolean,
-    val isFinished: Boolean = false
+    val isFinished: Boolean = false,
+    val isExtract: Boolean = false
 )

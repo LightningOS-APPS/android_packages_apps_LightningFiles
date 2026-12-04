@@ -776,23 +776,57 @@ class CopyFileJob(private val sources: List<Path>, private val targetDirectory: 
     @Throws(IOException::class)
     override fun run() {
         val isExtract = sources.all { it.isArchivePath }
-        val scanInfo = scan(
-            sources, if (isExtract) {
-                R.plurals.file_job_extract_scan_notification_title_format
-            } else {
-                R.plurals.file_job_copy_scan_notification_title_format
+        if (isExtract) {
+            FileJobService.postArchiveProgress(
+                ArchiveProgressState(
+                    jobId = id,
+                    archiveName = "",
+                    currentFileName = "",
+                    transferredCount = 0,
+                    totalCount = 0,
+                    transferredSize = 0L,
+                    totalSize = 0L,
+                    isIndeterminate = true,
+                    isExtract = true
+                )
+            )
+        }
+        try {
+            val scanInfo = scan(
+                sources, if (isExtract) {
+                    R.plurals.file_job_extract_scan_notification_title_format
+                } else {
+                    R.plurals.file_job_copy_scan_notification_title_format
+                }
+            )
+            val transferInfo = TransferInfo(scanInfo, targetDirectory)
+            val actionAllInfo = ActionAllInfo()
+            for (source in sources) {
+                val target = if (source.parent == targetDirectory) {
+                    getTargetPathForDuplicate(source)
+                } else {
+                    targetDirectory.resolveForeign(getTargetFileName(source))
+                }
+                copyRecursively(source, target, isExtract, transferInfo, actionAllInfo)
+                throwIfInterrupted()
             }
-        )
-        val transferInfo = TransferInfo(scanInfo, targetDirectory)
-        val actionAllInfo = ActionAllInfo()
-        for (source in sources) {
-            val target = if (source.parent == targetDirectory) {
-                getTargetPathForDuplicate(source)
-            } else {
-                targetDirectory.resolveForeign(getTargetFileName(source))
+        } finally {
+            if (isExtract) {
+                FileJobService.postArchiveProgress(
+                    ArchiveProgressState(
+                        jobId = id,
+                        archiveName = "",
+                        currentFileName = "",
+                        transferredCount = 0,
+                        totalCount = 0,
+                        transferredSize = 0L,
+                        totalSize = 0L,
+                        isIndeterminate = false,
+                        isFinished = true,
+                        isExtract = true
+                    )
+                )
             }
-            copyRecursively(source, target, isExtract, transferInfo, actionAllInfo)
-            throwIfInterrupted()
         }
     }
 
@@ -1538,6 +1572,21 @@ private fun FileJob.postCopyMoveNotification(
             R.plurals.file_job_move_notification_title_multiple_format
         )
     )
+    if (type == CopyMoveType.EXTRACT) {
+        FileJobService.postArchiveProgress(
+            ArchiveProgressState(
+                jobId = id,
+                archiveName = "",
+                currentFileName = getFileName(currentSource),
+                transferredCount = transferInfo.transferredFileCount,
+                totalCount = transferInfo.fileCount,
+                transferredSize = transferInfo.transferredSize,
+                totalSize = transferInfo.size,
+                isIndeterminate = transferInfo.size <= 0L,
+                isExtract = true
+            )
+        )
+    }
 }
 
 class InstallApkJob(private val file: Path) : FileJob() {

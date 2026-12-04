@@ -448,6 +448,7 @@
     <string name="file_create_archive_compression_maximum">Maximum</string>
     <string name="file_create_archive_compression_ultra">Ultra</string>
     <string name="file_create_archive_progress_title_format">Compressing %1$s</string>
+    <string name="file_extract_archive_progress_title">Extracting archive</string>
     <string name="file_create_archive_progress_preparing">Preparing…</string>
     <string name="file_create_archive_progress_background">Background</string>
     <string name="file_action_archive_password_error_incorrect">Wrong password</string>

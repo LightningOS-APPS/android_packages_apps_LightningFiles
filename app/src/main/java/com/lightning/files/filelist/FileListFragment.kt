@@ -457,6 +457,11 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         Settings.PINNED_DIRECTORIES.observe(viewLifecycleOwner) {
             updatePinToHomeMenuItem()
         }
+        FileJobService.archiveProgressLiveData.observe(viewLifecycleOwner) { state ->
+            if (state != null && state.isFinished) {
+                viewModel.reload()
+            }
+        }
     }
 
     override fun onResume() {
@@ -1125,7 +1130,13 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
 
     private fun copyFilesToOtherPane(files: FileItemSet) {
         val targetDirectory = paneHost?.getOtherPanePath(args.paneIndex) ?: return
-        FileJobService.copy(makePathListForJob(files), targetDirectory, requireContext())
+        val paths = makePathListForJob(files)
+        val jobId = FileJobService.copy(paths, targetDirectory, requireContext())
+        if (paths.all { it.isArchivePath }) {
+            showJobProgressDialog(
+                jobId, getString(R.string.file_extract_archive_progress_title)
+            )
+        }
         viewModel.selectFiles(files, false)
     }
 
@@ -1182,10 +1193,12 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             requireContext()
         )
         viewModel.selectFiles(files, false)
-        showArchiveProgressDialog(jobId, name)
+        showJobProgressDialog(
+            jobId, getString(R.string.file_create_archive_progress_title_format, name)
+        )
     }
 
-    private fun showArchiveProgressDialog(jobId: Int, archiveName: String) {
+    private fun showJobProgressDialog(jobId: Int, title: String) {
         val context = requireContext()
         val padH = context.dpToDimensionPixelSize(24)
         val padV = context.dpToDimensionPixelSize(12)
@@ -1222,7 +1235,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         container.addView(detailText)
 
         val dialog = com.google.android.material.dialog.MaterialAlertDialogBuilder(context)
-            .setTitle(getString(R.string.file_create_archive_progress_title_format, archiveName))
+            .setTitle(title)
             .setView(container)
             .setCancelable(false)
             .setPositiveButton(R.string.file_create_archive_progress_background) { d, _ ->
@@ -1425,9 +1438,15 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     private fun pasteFiles(targetDirectory: Path) {
         val pasteState = viewModel.pasteState
         if (viewModel.pasteState.copy) {
-            FileJobService.copy(
-                makePathListForJob(pasteState.files), targetDirectory, requireContext()
+            val paths = makePathListForJob(pasteState.files)
+            val jobId = FileJobService.copy(
+                paths, targetDirectory, requireContext()
             )
+            if (paths.all { it.isArchivePath }) {
+                showJobProgressDialog(
+                    jobId, getString(R.string.file_extract_archive_progress_title)
+                )
+            }
         } else {
             FileJobService.move(
                 makePathListForJob(pasteState.files), targetDirectory, requireContext()
