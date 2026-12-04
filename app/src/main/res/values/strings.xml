@@ -328,12 +328,87 @@
     <string name="file_item_action_copy_to_other_pane">Copy to other panel</string>
     <string name="file_item_action_move_to_other_pane">Move to other panel</string>
 
+    <string name="nav_home">Home</string>
+    <string name="nav_browse">Browse</string>
+    <string name="nav_favorites">Favorites</string>
+    <string name="nav_tools">Tools</string>
+
+    <string name="home_storage_title">Storage</string>
+    <string name="home_storage_manage">Manage</string>
+    <string name="home_storage_used_format">%1$s used</string>
+    <string name="home_storage_summary_format">of %1$s · %2$s free</string>
+
+    <string name="storage_analysis_title">Storage breakdown</string>
+    <string name="storage_analysis_by_format">By file format</string>
+    <string name="storage_analysis_largest_files">Largest files</string>
+    <string name="storage_analysis_all_formats">All formats</string>
+    <string name="storage_analysis_empty">No large files found</string>
+    <string name="storage_analysis_category_images">Images</string>
+    <string name="storage_analysis_category_videos">Videos</string>
+    <string name="storage_analysis_category_audio">Audio</string>
+    <string name="storage_analysis_category_documents">Documents</string>
+    <string name="storage_analysis_category_archives">Archives</string>
+    <string name="storage_analysis_category_apks">APKs</string>
+    <string name="storage_analysis_category_other">Other files</string>
+    <string name="storage_analysis_category_system">System &amp; app data</string>
+    <plurals name="storage_analysis_file_count_format">
+        <item quantity="one">%1$d file</item>
+        <item quantity="other">%1$d files</item>
+    </plurals>
+    <string name="terminal_termux_cd_copied">Opening Termux — cd command copied to clipboard</string>
+    <string name="storage_eject">Eject</string>
+    <string name="storage_ejecting_format">Ejecting %1$s…</string>
+    <string name="storage_mounted">Mounted</string>
+    <string name="storage_eject_open_settings">Opening system storage settings to safely eject</string>
+    <string name="home_pinned_title">Pinned</string>
+    <string name="home_pinned_clear_all">Clear all</string>
+    <string name="home_pinned_action_open_dual_panel">Open in dual panel</string>
+    <string name="home_see_all">See all</string>
+    <string name="home_show_less">Show less</string>
+    <string name="home_quick_tools_root">Root</string>
+    <string name="home_quick_tools_add_remote">Add remote</string>
+    <string name="home_ftp_running">FTP running</string>
+    <string name="home_recent_title">Recent</string>
+    <string name="home_recent_empty">No recent files found</string>
+    <string name="home_recent_action_show_in_folder">Show in folder</string>
+
+    <string name="favorites_categories_title">Categories</string>
+    <string name="favorites_bookmarks_title">Bookmarks</string>
+    <string name="favorites_bookmarks_empty">Bookmark folders from any directory menu for quick access</string>
+    <string name="favorites_action_edit_bookmark">Edit bookmark</string>
+
+    <string name="tools_title">Tools &amp; Storage</string>
+    <string name="tools_section_workspace">Workspace</string>
+    <string name="tools_dual_panel_summary">Manage two folders side by side</string>
+    <string name="tools_ftp_summary_idle">Share files wirelessly over local network</string>
+    <string name="tools_ftp_summary_running">Server is currently active</string>
+    <string name="tools_section_storages">Storages &amp; Remote</string>
+    <string name="tools_manage_storages">Manage storages &amp; servers</string>
+    <string name="tools_section_app">App</string>
+
+    <string name="settings_category_appearance">Appearance</string>
+    <string name="settings_category_appearance_summary">Theme, language, file names</string>
+    <string name="settings_category_home">Home screen</string>
+    <string name="settings_category_home_summary">Recent files, standard folders</string>
+    <string name="settings_category_storage_browsing">Storage &amp; browsing</string>
+    <string name="settings_category_storage_browsing_summary">Default folder, storages, root access</string>
+    <string name="settings_category_files_previews">Files &amp; previews</string>
+    <string name="settings_category_files_previews_summary">APK handling, archive encoding, thumbnails</string>
+    <string name="settings_search_hint">Search settings</string>
+    <string name="settings_search_empty">No matching settings</string>
+    <string name="settings_home_show_recent_files_title">Show recent files</string>
+    <string name="settings_home_show_recent_files_summary">Display recently modified files on the Home dashboard</string>
+
     <string name="file_item_description_separator">\u0020\u0020\u0020\u0020</string>
     <string name="file_item_action_open_with">Open with</string>
     <string name="file_item_action_extract">Extract</string>
     <string name="file_item_action_archive">Compress</string>
     <string name="file_item_action_copy_path" translatable="false">@string/file_list_action_copy_path</string>
     <string name="file_item_action_add_bookmark" translatable="false">@string/file_list_action_add_bookmark</string>
+    <string name="file_item_action_pin_to_home">Pin to Home</string>
+    <string name="file_item_action_unpin_from_home">Unpin from Home</string>
+    <string name="file_pin_to_home_success">Pinned to Home</string>
+    <string name="file_unpin_from_home_success">Unpinned from Home</string>
     <string name="file_item_action_create_shortcut" translatable="false">@string/file_list_action_create_shortcut</string>
     <string name="file_item_action_properties">Properties</string>
 
@@ -764,7 +839,6 @@
         <item>Based on battery saver</item>
     </string-array>
     <string name="settings_black_night_mode">Black night mode</string>
-    <string name="settings_file_list_animation_title">File list animation</string>
     <string name="settings_file_name_ellipsize_title">Display long file name</string>
     <string-array name="settings_file_name_ellipsize_entries">
         <item>Ellipsize the beginning</item>

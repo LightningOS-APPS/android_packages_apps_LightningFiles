@@ -627,7 +627,6 @@
         <item>Βάσει εξοικονόμησης μπαταρίας</item>
     </string-array>
     <string name="settings_black_night_mode">Μαύρη νυχτερινή λειτουργία</string>
-    <string name="settings_file_list_animation_title">Κινούμενη εικόνα λίστας αρχείων</string>
     <string name="settings_file_name_ellipsize_title">Εμφάνιση μακροσκελούς ονόματος αρχείου</string>
     <string-array name="settings_file_name_ellipsize_entries">
         <item>Ελλειψομετρία στην αρχή</item>

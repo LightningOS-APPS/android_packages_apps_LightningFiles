@@ -681,7 +681,6 @@
         <item>Podle spořiče baterie</item>
     </string-array>
     <string name="settings_black_night_mode">Režim černá noc</string>
-    <string name="settings_file_list_animation_title">Animace při zobrazení souborů</string>
     <string name="settings_file_name_ellipsize_title">Způsob zobrazení dlouhého názvu souboru</string>
     <string-array name="settings_file_name_ellipsize_entries">
         <item>Zobrazit od konce</item>

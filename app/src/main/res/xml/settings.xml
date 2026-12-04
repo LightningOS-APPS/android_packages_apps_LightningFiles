@@ -10,7 +10,7 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
-    <PreferenceCategory android:title="@string/settings_interface_title">
+    <PreferenceCategory android:title="@string/settings_category_appearance">
 
         <com.lightning.files.theme.LightningThemePickerPreference
             android:key="@string/pref_key_theme_mode"
@@ -21,11 +21,6 @@
             android:key="@string/pref_key_locale"
             android:title="@string/settings_locale_title" />
 
-        <SwitchPreferenceCompat
-            android:key="@string/pref_key_file_list_animation"
-            android:title="@string/settings_file_list_animation_title"
-            android:defaultValue="@bool/pref_default_value_file_list_animation" />
-
         <rikka.preference.SimpleMenuPreference
             android:key="@string/pref_key_file_name_ellipsize"
             android:title="@string/settings_file_name_ellipsize_title"
@@ -35,7 +30,24 @@
             app:useSimpleSummaryProvider="true" />
     </PreferenceCategory>
 
-    <PreferenceCategory android:title="@string/settings_behavior_title">
+    <PreferenceCategory android:title="@string/settings_category_home">
+
+        <SwitchPreferenceCompat
+            android:key="@string/pref_key_home_show_recent_files"
+            android:title="@string/settings_home_show_recent_files_title"
+            android:summary="@string/settings_home_show_recent_files_summary"
+            android:defaultValue="@bool/pref_default_value_home_show_recent_files" />
+
+        <com.lightning.files.settings.StandardDirectoriesPreference
+            android:title="@string/settings_standard_directories_title"
+            android:summary="@string/settings_standard_directories_summary_empty" />
+
+        <com.lightning.files.settings.BookmarkDirectoriesPreference
+            android:title="@string/settings_bookmark_directories_title"
+            android:summary="@string/settings_bookmark_directories_summary_empty" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="@string/settings_category_storage_browsing">
 
         <com.lightning.files.settings.DefaultDirectoryPreference
             android:key="@string/pref_key_file_list_default_directory"
@@ -46,14 +58,6 @@
             android:title="@string/settings_storages_title"
             android:summary="@string/settings_storages_summary_empty" />
 
-        <com.lightning.files.settings.StandardDirectoriesPreference
-            android:title="@string/settings_standard_directories_title"
-            android:summary="@string/settings_standard_directories_summary_empty" />
-
-        <com.lightning.files.settings.BookmarkDirectoriesPreference
-            android:title="@string/settings_bookmark_directories_title"
-            android:summary="@string/settings_bookmark_directories_summary_empty" />
-
         <com.lightning.files.settings.RootStrategyPreference
             android:key="@string/pref_key_root_strategy"
             android:title="@string/settings_root_strategy_title"
@@ -61,12 +65,9 @@
             android:entries="@array/settings_root_strategy_entries"
             android:entryValues="@array/pref_entry_values_root_strategy"
             app:useSimpleSummaryProvider="true" />
+    </PreferenceCategory>
 
-        <com.lightning.files.settings.CharsetPreference
-            android:key="@string/pref_key_archive_file_name_encoding"
-            android:title="@string/settings_archive_file_name_encoding_title"
-            android:defaultValue="@string/pref_default_value_archive_file_name_encoding"
-            app:useSimpleSummaryProvider="true" />
+    <PreferenceCategory android:title="@string/settings_category_files_previews">
 
         <rikka.preference.SimpleMenuPreference
             android:key="@string/pref_key_open_apk_default_action"
@@ -74,6 +75,12 @@
             android:defaultValue="@string/pref_default_value_open_apk_default_action"
             android:entries="@array/settings_open_apk_default_action_entries"
             android:entryValues="@array/pref_entry_values_open_apk_default_action"
+            app:useSimpleSummaryProvider="true" />
+
+        <com.lightning.files.settings.CharsetPreference
+            android:key="@string/pref_key_archive_file_name_encoding"
+            android:title="@string/settings_archive_file_name_encoding_title"
+            android:defaultValue="@string/pref_default_value_archive_file_name_encoding"
             app:useSimpleSummaryProvider="true" />
 
         <SwitchPreferenceCompat

@@ -1,5 +1,6 @@
 /*
  * Copyright (c) 2018 Hai Zhang <dreaming.in.code.zh@gmail.com>
+ * Copyright (c) 2026 LightningOS
  * All Rights Reserved.
  */
 
@@ -7,6 +8,9 @@ package com.lightning.files.settings
 
 import android.os.Build
 import android.os.Bundle
+import androidx.annotation.XmlRes
+import androidx.preference.Preference
+import kotlinx.parcelize.Parcelize
 import com.lightning.files.R
 import com.lightning.files.theme.ThemeMode
 import com.lightning.files.theme.custom.CustomThemeHelper
@@ -14,18 +18,44 @@ import com.lightning.files.theme.custom.ThemeColor
 import com.lightning.files.theme.night.NightMode
 import com.lightning.files.theme.night.NightModeHelper
 import com.lightning.files.ui.PreferenceFragmentCompat
+import com.lightning.files.util.ParcelableArgs
+import com.lightning.files.util.args
 
 class SettingsPreferenceFragment : PreferenceFragmentCompat() {
-    private lateinit var localePreference: LocalePreference
+    private val args by args<Args>()
+    private var localePreference: LocalePreference? = null
+
+    val pageTitle: String?
+        get() = args.title
 
     override fun onCreatePreferencesFix(savedInstanceState: Bundle?, rootKey: String?) {
-        addPreferencesFromResource(R.xml.settings)
+        addPreferencesFromResource(args.xmlRes)
+        if (args.xmlRes == R.xml.settings_root) {
+            bindRootCategoryClicks()
+        }
 
-        localePreference = preferenceScreen.findPreference(getString(R.string.pref_key_locale))!!
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-            localePreference.setApplicationLocalesPre33 = { locales ->
-                val activity = requireActivity() as SettingsActivity
-                activity.setApplicationLocalesPre33(locales)
+        localePreference = preferenceScreen.findPreference(getString(R.string.pref_key_locale))
+        localePreference?.let { localePref ->
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+                localePref.setApplicationLocalesPre33 = { locales ->
+                    val activity = requireActivity() as SettingsActivity
+                    activity.setApplicationLocalesPre33(locales)
+                }
+            }
+        }
+    }
+
+    private fun bindRootCategoryClicks() {
+        val mapping = listOf(
+            "cat_appearance" to R.xml.settings_appearance,
+            "cat_home" to R.xml.settings_home,
+            "cat_storage_browsing" to R.xml.settings_storage_browsing,
+            "cat_files_previews" to R.xml.settings_files_previews
+        )
+        for ((key, xmlRes) in mapping) {
+            findPreference<Preference>(key)?.setOnPreferenceClickListener { pref ->
+                (parentFragment as? Host)?.openCategory(xmlRes, pref.title?.toString().orEmpty())
+                true
             }
         }
     }
@@ -34,14 +64,6 @@ class SettingsPreferenceFragment : PreferenceFragmentCompat() {
         super.onActivityCreated(savedInstanceState)
 
         val viewLifecycleOwner = viewLifecycleOwner
-        // The following may end up passing the same lambda instance to the observer because it has
-        // no capture, and result in an IllegalArgumentException "Cannot add the same observer with
-        // different lifecycles" if activity is finished and instantly started again. To work around
-        // this, always use an instance method reference.
-        // https://stackoverflow.com/a/27524543
-        //Settings.THEME_COLOR.observe(viewLifecycleOwner) { CustomThemeHelper.sync() }
-        //Settings.NIGHT_MODE.observe(viewLifecycleOwner) { NightModeHelper.sync() }
-        //Settings.BLACK_NIGHT_MODE.observe(viewLifecycleOwner) { CustomThemeHelper.sync() }
         Settings.THEME_MODE.observe(viewLifecycleOwner, this::onThemeModeChanged)
         Settings.THEME_COLOR.observe(viewLifecycleOwner, this::onThemeColorChanged)
         Settings.NIGHT_MODE.observe(viewLifecycleOwner, this::onNightModeChanged)
@@ -69,9 +91,17 @@ class SettingsPreferenceFragment : PreferenceFragmentCompat() {
         super.onResume()
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            // Refresh locale preference summary because we aren't notified for an external change
-            // between system default and the locale that's the current system default.
-            localePreference.notifyChanged()
+            localePreference?.notifyChanged()
         }
+    }
+
+    @Parcelize
+    class Args(
+        @XmlRes val xmlRes: Int = R.xml.settings_root,
+        val title: String? = null
+    ) : ParcelableArgs
+
+    interface Host {
+        fun openCategory(@XmlRes xmlRes: Int, title: String)
     }
 }

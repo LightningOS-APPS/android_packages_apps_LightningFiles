@@ -2,6 +2,7 @@
 
 <!--
   ~ Copyright (c) 2018 Hai Zhang <dreaming.in.code.zh@gmail.com>
+  ~ Copyright (c) 2026 LightningOS
   ~ All Rights Reserved.
   -->
 
@@ -31,9 +32,8 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent">
 
-        <fragment
-            android:id="@+id/preferenceFragment"
-            android:name="com.lightning.files.settings.SettingsPreferenceFragment"
+        <androidx.fragment.app.FragmentContainerView
+            android:id="@+id/preferenceContainer"
             android:layout_width="match_parent"
             android:layout_height="match_parent" />
     </com.lightning.files.ui.CoordinatorScrollingFrameLayout>

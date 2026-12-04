@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!--
+  ~ Copyright (c) 2026 LightningOS
+  ~
+  ~ This program is free software: you can redistribute it and/or modify
+  ~ it under the terms of the GNU General Public License as published by
+  ~ the Free Software Foundation, either version 3 of the License, or
+  ~ (at your option) any later version.
+  -->
+
+<PreferenceScreen
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <com.lightning.files.settings.DefaultDirectoryPreference
+        android:key="@string/pref_key_file_list_default_directory"
+        android:title="@string/settings_default_directory_title"
+        app:useSimpleSummaryProvider="true" />
+
+    <com.lightning.files.settings.StoragesPreference
+        android:title="@string/settings_storages_title"
+        android:summary="@string/settings_storages_summary_empty" />
+
+    <com.lightning.files.settings.RootStrategyPreference
+        android:key="@string/pref_key_root_strategy"
+        android:title="@string/settings_root_strategy_title"
+        android:defaultValue="@string/pref_default_value_root_strategy"
+        android:entries="@array/settings_root_strategy_entries"
+        android:entryValues="@array/pref_entry_values_root_strategy"
+        app:useSimpleSummaryProvider="true" />
+</PreferenceScreen>
