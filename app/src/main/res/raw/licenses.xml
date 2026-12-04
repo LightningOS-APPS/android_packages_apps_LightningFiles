@@ -250,4 +250,60 @@
         <copyright>Copyright 2003 The Apache Software Foundation</copyright>
         <license>Apache Software License 2.0</license>
     </notice>
+
+    <notice>
+        <name>sora-editor</name>
+        <url>https://github.com/Rosemoe/sora-editor</url>
+        <copyright>Copyright 2020 Rosemoe</copyright>
+        <license>GNU Lesser General Public License 2.1</license>
+    </notice>
+
+    <notice>
+        <name>Zip4j</name>
+        <url>https://github.com/srikanth-lingala/zip4j</url>
+        <copyright>Copyright Srikanth Reddy Lingala</copyright>
+        <license>Apache Software License 2.0</license>
+    </notice>
+
+    <notice>
+        <name>Apache Commons Compress</name>
+        <url>https://commons.apache.org/proper/commons-compress/</url>
+        <copyright>Copyright 2002 The Apache Software Foundation</copyright>
+        <license>Apache Software License 2.0</license>
+    </notice>
+
+    <notice>
+        <name>SSHJ</name>
+        <url>https://github.com/hierynomus/sshj</url>
+        <copyright>Copyright 2009 Jeroen van Erp</copyright>
+        <license>Apache Software License 2.0</license>
+    </notice>
+
+    <notice>
+        <name>Bouncy Castle</name>
+        <url>https://www.bouncycastle.org/</url>
+        <copyright>Copyright 2000 The Legion of the Bouncy Castle Inc.</copyright>
+        <license>MIT License</license>
+    </notice>
+
+    <notice>
+        <name>OkHttp</name>
+        <url>https://square.github.io/okhttp/</url>
+        <copyright>Copyright 2019 Square, Inc.</copyright>
+        <license>Apache Software License 2.0</license>
+    </notice>
+
+    <notice>
+        <name>Google Tink</name>
+        <url>https://github.com/tink-crypto/tink-java</url>
+        <copyright>Copyright 2017 Google LLC</copyright>
+        <license>Apache Software License 2.0</license>
+    </notice>
+
+    <notice>
+        <name>Guava</name>
+        <url>https://github.com/google/guava</url>
+        <copyright>Copyright 2011 The Guava Authors</copyright>
+        <license>Apache Software License 2.0</license>
+    </notice>
 </notices>

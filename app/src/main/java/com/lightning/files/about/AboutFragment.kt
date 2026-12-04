@@ -40,6 +40,10 @@ class AboutFragment : Fragment() {
             it.performConfirmHaptic()
             startActivitySafe(GITHUB_URI.createViewIntent())
         }
+        binding.soraEditorLayout.setOnClickListener {
+            it.performConfirmHaptic()
+            startActivitySafe(SORA_EDITOR_URI.createViewIntent())
+        }
         binding.licensesLayout.setOnClickListener {
             it.performConfirmHaptic()
             LicensesDialogFragment.show(this)
@@ -52,5 +56,6 @@ class AboutFragment : Fragment() {
 
     companion object {
         private val GITHUB_URI = Uri.parse("https://github.com/zhanghai/MaterialFiles")
+        private val SORA_EDITOR_URI = Uri.parse("https://github.com/Rosemoe/sora-editor")
     }
 }

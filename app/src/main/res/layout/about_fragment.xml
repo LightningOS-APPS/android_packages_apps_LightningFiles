@@ -372,6 +372,62 @@
                                     android:textColor="?colorOnSurfaceVariant" />
                             </LinearLayout>
                         </me.zhanghai.android.foregroundcompat.ForegroundLinearLayout>
+
+                        <me.zhanghai.android.foregroundcompat.ForegroundLinearLayout
+                            android:id="@+id/soraEditorLayout"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:minHeight="64dp"
+                            android:paddingStart="16dp"
+                            android:paddingEnd="16dp"
+                            android:paddingTop="10dp"
+                            android:paddingBottom="10dp"
+                            android:foreground="?selectableItemBackground"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <FrameLayout
+                                android:layout_width="40dp"
+                                android:layout_height="40dp"
+                                android:background="@drawable/lightning_squircle_container_14dp"
+                                android:backgroundTint="?colorPrimaryContainer">
+
+                                <ImageView
+                                    android:layout_width="@dimen/icon_size"
+                                    android:layout_height="@dimen/icon_size"
+                                    android:layout_gravity="center"
+                                    android:src="@drawable/text_file_icon_white_24dp"
+                                    app:tint="?colorOnPrimaryContainer" />
+                            </FrameLayout>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_weight="1"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="16dp"
+                                android:gravity="center_vertical"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:ellipsize="end"
+                                    android:maxLines="1"
+                                    android:text="@string/about_sora_editor_title"
+                                    android:textAppearance="?textAppearanceListItem"
+                                    android:textColor="?colorOnSurface" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="2dp"
+                                    android:ellipsize="end"
+                                    android:maxLines="1"
+                                    android:text="@string/about_sora_editor_summary"
+                                    android:textAppearance="?textAppearanceBodyMedium"
+                                    android:textColor="?colorOnSurfaceVariant" />
+                            </LinearLayout>
+                        </me.zhanghai.android.foregroundcompat.ForegroundLinearLayout>
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
             </LinearLayout>

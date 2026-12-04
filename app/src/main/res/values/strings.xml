@@ -1079,7 +1079,9 @@
     <string name="privacy_policy_section_open_source_title">Open-Source Transparency</string>
     <string name="privacy_policy_section_open_source_body">Lightning Files is free and open-source software licensed under the GNU General Public License v3.0.</string>
     <string name="about_credits_title">Credits &amp; original source</string>
-    <string name="about_credits_description">Lightning Files is built upon Material Files by Hai Zhang, preserved under the GNU General Public License v3.0.</string>
+    <string name="about_credits_description">Lightning Files is built upon Material Files by Hai Zhang (GPLv3), and uses open-source libraries that require attribution and license notices:\n\n• Material Files — Hai Zhang (GNU GPL v3.0)\n• sora-editor — Rosemoe (GNU LGPL v2.1)\n• jCIFS-NG — AgNO3 (GNU LGPL v2.1)\n• dav4jvm — bitfireAT (Mozilla Public License 2.0)\n• libarchive &amp; libarchive-android — BSD-2-Clause / Apache-2.0\n• Zip4j &amp; Apache Commons Compress — Apache-2.0\n• SMBJ, SSHJ, OkHttp, Coil, Tink, Guava — Apache-2.0\n• Bouncy Castle, Shizuku-API, RikkaX — MIT License</string>
+    <string name="about_sora_editor_title">sora-editor on GitHub</string>
+    <string name="about_sora_editor_summary">Code editor engine · github.com/Rosemoe/sora-editor</string>
 
     <string name="shortcut_downloads_title" translatable="false">@string/navigation_standard_directory_downloads</string>
     <string name="shortcut_ftp_server_title" translatable="false">@string/ftp_server_title</string>
