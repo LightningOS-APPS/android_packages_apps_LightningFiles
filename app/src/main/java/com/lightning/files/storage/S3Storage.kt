@@ -38,7 +38,7 @@ class S3Storage(
 
     override val iconRes: Int
         @DrawableRes
-        get() = R.drawable.computer_icon_white_24dp
+        get() = R.drawable.s3_icon_white_24dp
 
     override fun getDefaultName(context: Context): String =
         bucket.ifBlank { providerLabel.ifBlank { context.getString(R.string.storage_add_storage_s3) } }

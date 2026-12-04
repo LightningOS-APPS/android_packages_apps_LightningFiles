@@ -36,7 +36,7 @@ class DropboxStorage(
 
     override val iconRes: Int
         @DrawableRes
-        get() = R.drawable.computer_icon_white_24dp
+        get() = R.drawable.dropbox_icon_white_24dp
 
     override fun getDefaultName(context: Context): String =
         email.ifBlank { context.getString(R.string.storage_add_storage_dropbox) }
