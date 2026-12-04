@@ -322,6 +322,10 @@ class FileListAdapter(
                 it.performTickHaptic()
                 if (selectedFiles.isEmpty()) {
                     selectFile(file)
+                    val pos = holder.bindingAdapterPosition
+                    if (pos != RecyclerView.NO_POSITION) {
+                        listener.onStartDragSelection(pos)
+                    }
                 } else {
                     listener.openFile(file)
                 }
@@ -612,6 +616,7 @@ class FileListAdapter(
         fun clearSelectedFiles()
         fun selectFile(file: FileItem, selected: Boolean)
         fun selectFiles(files: FileItemSet, selected: Boolean)
+        fun onStartDragSelection(position: Int) {}
         fun openFile(file: FileItem)
         fun openFileWith(file: FileItem)
         val canCopyToOtherPane: Boolean

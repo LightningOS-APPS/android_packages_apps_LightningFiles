@@ -89,6 +89,7 @@ import com.lightning.files.terminal.Terminal
 import com.lightning.files.ui.AppBarLayoutExpandHackListener
 import com.lightning.files.ui.CoordinatorAppBarLayout
 import com.lightning.files.ui.DrawerLayoutOnBackPressedCallback
+import com.lightning.files.ui.DragSelectTouchListener
 import com.lightning.files.ui.FixQueryChangeSearchView
 import com.lightning.files.ui.OverlayToolbarActionMode
 import com.lightning.files.ui.PersistentBarLayout
@@ -185,6 +186,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     private lateinit var layoutManager: GridLayoutManager
 
     private lateinit var adapter: FileListAdapter
+    private lateinit var dragSelectTouchListener: DragSelectTouchListener
 
     private val debouncedSearchRunnable = DebouncedRunnable(Handler(Looper.getMainLooper()), 1000) {
         if (!isResumed || !viewModel.isSearchViewExpanded) {
@@ -309,6 +311,19 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             isCompactMode = isEmbeddedPane
         }
         binding.recyclerView.adapter = adapter
+        dragSelectTouchListener = DragSelectTouchListener(binding.recyclerView) { start, end ->
+            val files = fileItemSetOf()
+            for (index in start..end) {
+                if (index in 0 until adapter.itemCount) {
+                    files.add(adapter.getItem(index))
+                }
+            }
+            if (files.isNotEmpty()) {
+                viewModel.clearSelectedFiles()
+                viewModel.selectFiles(files, true)
+            }
+        }
+        binding.recyclerView.addOnItemTouchListener(dragSelectTouchListener)
         val fastScroller = ThemedFastScroller.create(binding.recyclerView)
         binding.recyclerView.setOnApplyWindowInsetsListener(
             ScrollingViewOnApplyWindowInsetsListener(binding.recyclerView, fastScroller)
@@ -1358,6 +1373,12 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
 
     override fun selectFiles(files: FileItemSet, selected: Boolean) {
         viewModel.selectFiles(files, selected)
+    }
+
+    override fun onStartDragSelection(position: Int) {
+        if (this::dragSelectTouchListener.isInitialized) {
+            dragSelectTouchListener.startDragSelection(position)
+        }
     }
 
     override fun openFile(file: FileItem) {
