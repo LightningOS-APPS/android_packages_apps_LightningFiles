@@ -27,6 +27,8 @@ import com.lightning.files.databinding.FavoritesBookmarkItemBinding
 import com.lightning.files.databinding.ToolsFragmentBinding
 import com.lightning.files.ftpserver.FtpServerActivity
 import com.lightning.files.ftpserver.FtpServerService
+import com.lightning.files.recyclebin.RecycleBinActivity
+import com.lightning.files.recyclebin.RecycleBinManager
 import com.lightning.files.settings.Settings
 import com.lightning.files.settings.SettingsActivity
 import com.lightning.files.storage.AddStorageDialogActivity
@@ -80,6 +82,10 @@ class ToolsFragment : Fragment() {
             it.performTickHaptic()
             startActivitySafe(FtpServerActivity::class.createIntent())
         }
+        binding.recycleBinRow.setOnClickListener {
+            it.performTickHaptic()
+            startActivitySafe(RecycleBinActivity::class.createIntent())
+        }
         binding.addStorageButton.setOnClickListener {
             it.performTickHaptic()
             startActivitySafe(AddStorageDialogActivity::class.createIntent())
@@ -127,6 +133,16 @@ class ToolsFragment : Fragment() {
                     R.string.tools_ftp_summary_idle
                 }
             )
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        val count = RecycleBinManager.countItems(requireContext())
+        binding.recycleBinSummaryText.text = if (count == 0) {
+            getString(R.string.recycle_bin_item_count_zero)
+        } else {
+            resources.getQuantityString(R.plurals.recycle_bin_item_count, count, count)
         }
     }
 

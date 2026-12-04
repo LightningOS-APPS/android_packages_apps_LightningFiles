@@ -29,4 +29,20 @@
         android:entries="@array/settings_root_strategy_entries"
         android:entryValues="@array/pref_entry_values_root_strategy"
         app:useSimpleSummaryProvider="true" />
+
+    <rikka.preference.SimpleMenuPreference
+        android:key="@string/pref_key_delete_action"
+        android:title="@string/settings_delete_action_title"
+        android:defaultValue="@string/pref_default_value_delete_action"
+        android:entries="@array/settings_delete_action_entries"
+        android:entryValues="@array/pref_entry_values_delete_action"
+        app:useSimpleSummaryProvider="true" />
+
+    <rikka.preference.SimpleMenuPreference
+        android:key="@string/pref_key_recycle_bin_retention_hours"
+        android:title="@string/settings_recycle_bin_retention_title"
+        android:defaultValue="@string/pref_default_value_recycle_bin_retention_hours"
+        android:entries="@array/settings_recycle_bin_retention_entries"
+        android:entryValues="@array/pref_entry_values_recycle_bin_retention_hours"
+        app:useSimpleSummaryProvider="true" />
 </PreferenceScreen>

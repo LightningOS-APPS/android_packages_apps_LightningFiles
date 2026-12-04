@@ -940,15 +940,60 @@ private fun FileJob.create(path: Path, createDirectory: Boolean) {
     } while (retry)
 }
 
-class DeleteFileJob(private val paths: List<Path>) : FileJob() {
+class DeleteFileJob(
+    private val paths: List<Path>,
+    private val permanent: Boolean = false,
+) : FileJob() {
     @Throws(IOException::class)
     override fun run() {
-        val scanInfo = scan(paths, R.plurals.file_job_delete_scan_notification_title_format)
-        val transferInfo = TransferInfo(scanInfo, null)
+        val permanentPaths = if (permanent) {
+            paths
+        } else {
+            paths.filterNot { com.lightning.files.recyclebin.RecycleBinManager.canTrash(it) }
+        }
+        val trashPaths = if (permanent) {
+            emptyList()
+        } else {
+            paths.filter { com.lightning.files.recyclebin.RecycleBinManager.canTrash(it) }
+        }
         val actionAllInfo = ActionAllInfo()
-        for (path in paths) {
-            deleteRecursively(path, transferInfo, actionAllInfo)
-            throwIfInterrupted()
+        for (path in trashPaths) {
+            var retry: Boolean
+            do {
+                retry = false
+                try {
+                    com.lightning.files.recyclebin.RecycleBinManager.moveToRecycleBin(path)
+                } catch (e: IOException) {
+                    if (!actionAllInfo.skipDeleteError) {
+                        val result = showErrorDialog(
+                            getString(R.string.file_job_delete_error_title),
+                            getString(
+                                R.string.file_job_delete_error_message_format, getFileName(path), e.toString()
+                            ),
+                            null,
+                            true,
+                            getString(R.string.retry),
+                            getString(R.string.skip),
+                            getString(android.R.string.cancel)
+                        )
+                        when (result.action) {
+                            FileJobErrorAction.POSITIVE -> retry = true
+                            FileJobErrorAction.NEGATIVE -> if (result.isAll) actionAllInfo.skipDeleteError = true
+                            FileJobErrorAction.CANCELED -> throw InterruptedIOException()
+                            else -> throw AssertionError(result.action)
+                        }
+                    }
+                }
+                throwIfInterrupted()
+            } while (retry)
+        }
+        if (permanentPaths.isNotEmpty()) {
+            val scanInfo = scan(permanentPaths, R.plurals.file_job_delete_scan_notification_title_format)
+            val transferInfo = TransferInfo(scanInfo, null)
+            for (path in permanentPaths) {
+                deleteRecursively(path, transferInfo, actionAllInfo)
+                throwIfInterrupted()
+            }
         }
     }
 

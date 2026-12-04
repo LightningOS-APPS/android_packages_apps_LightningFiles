@@ -131,8 +131,8 @@ class FileJobService : Service() {
             startJob(CreateFileJob(path, createDirectory), context)
         }
 
-        fun delete(paths: List<Path>, context: Context) {
-            startJob(DeleteFileJob(paths), context)
+        fun delete(paths: List<Path>, context: Context, permanent: Boolean = false) {
+            startJob(DeleteFileJob(paths, permanent), context)
         }
 
         fun move(sources: List<Path>, targetDirectory: Path, context: Context) {

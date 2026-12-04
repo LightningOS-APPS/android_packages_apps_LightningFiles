@@ -181,8 +181,16 @@ class StorageAnalysisFragment : Fragment(), ConfirmDeleteFilesDialogFragment.Lis
     }
 
     override fun deleteFiles(files: FileItemSet) {
+        performDelete(files, permanent = false)
+    }
+
+    override fun deleteFilesPermanently(files: FileItemSet) {
+        performDelete(files, permanent = true)
+    }
+
+    private fun performDelete(files: FileItemSet, permanent: Boolean) {
         val paths = files.map { it.path }.sortedBy { it.toUri() }
-        FileJobService.delete(paths, requireContext())
+        FileJobService.delete(paths, requireContext(), permanent = permanent)
         binding.scrollView.postDelayed({
             if (isAdded && this::analysisLiveData.isInitialized) {
                 analysisLiveData.reload()

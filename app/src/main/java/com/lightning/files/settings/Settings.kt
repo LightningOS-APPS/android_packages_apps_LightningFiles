@@ -212,4 +212,16 @@ object Settings {
             R.string.pref_key_read_remote_files_for_thumbnail,
             R.bool.pref_default_value_read_remote_files_for_thumbnail
         )
+
+    val DELETE_ACTION: SettingLiveData<String> =
+        StringSettingLiveData(
+            R.string.pref_key_delete_action,
+            R.string.pref_default_value_delete_action
+        )
+
+    val RECYCLE_BIN_RETENTION_HOURS: SettingLiveData<String> =
+        StringSettingLiveData(
+            R.string.pref_key_recycle_bin_retention_hours,
+            R.string.pref_default_value_recycle_bin_retention_hours
+        )
 }

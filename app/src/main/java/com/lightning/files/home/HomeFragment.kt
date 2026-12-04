@@ -169,6 +169,10 @@ class HomeFragment : Fragment() {
             it.performConfirmHaptic()
             host?.openDualPanel(primaryStoragePath)
         }
+        binding.quickRecycleBinButton.setOnClickListener {
+            it.performTickHaptic()
+            startActivitySafe(com.lightning.files.recyclebin.RecycleBinActivity::class.createIntent())
+        }
         binding.quickRootButton.setOnClickListener {
             it.performTickHaptic()
             host?.openBrowseAt(Paths.get("/"))
@@ -257,6 +261,12 @@ class HomeFragment : Fragment() {
     override fun onResume() {
         super.onResume()
         refreshFromHost()
+        val count = com.lightning.files.recyclebin.RecycleBinManager.countItems(requireContext())
+        binding.quickRecycleBinButton.text = if (count > 0) {
+            "${getString(R.string.recycle_bin_title)} ($count)"
+        } else {
+            getString(R.string.recycle_bin_title)
+        }
     }
 
     fun refreshFromHost() {

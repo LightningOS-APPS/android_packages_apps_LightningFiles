@@ -89,4 +89,22 @@
     <bool name="pref_visible_show_pdf_thumbnail_pre_28">true</bool>
     <string name="pref_key_read_remote_files_for_thumbnail">key_read_remote_files_for_thumbnail</string>
     <bool name="pref_default_value_read_remote_files_for_thumbnail">true</bool>
+    <string name="pref_key_delete_action">key_delete_action</string>
+    <string name="pref_default_value_delete_action">recycle_bin</string>
+    <string-array name="pref_entry_values_delete_action">
+        <item>recycle_bin</item>
+        <item>permanent</item>
+        <item>ask</item>
+    </string-array>
+    <string name="pref_key_recycle_bin_retention_hours">key_recycle_bin_retention_hours</string>
+    <string name="pref_default_value_recycle_bin_retention_hours">24</string>
+    <string-array name="pref_entry_values_recycle_bin_retention_hours">
+        <item>1</item>
+        <item>12</item>
+        <item>24</item>
+        <item>72</item>
+        <item>168</item>
+        <item>720</item>
+        <item>-1</item>
+    </string-array>
 </resources>

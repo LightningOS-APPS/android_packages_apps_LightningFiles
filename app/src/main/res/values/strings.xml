@@ -933,4 +933,56 @@
     <string name="bulk_rename_error_invalid_chars">Invalid: %1$s</string>
     <string name="bulk_rename_error_duplicate_name">Duplicate: %1$s</string>
     <string name="bulk_rename_error_conflict_name">Already exists: %1$s</string>
+    <string name="recycle_bin_title">Recycle Bin</string>
+    <string name="recycle_bin_empty_title">Recycle Bin is empty</string>
+    <string name="recycle_bin_empty_summary">Deleted files are kept here before permanent removal</string>
+    <string name="recycle_bin_empty_action">Empty bin</string>
+    <string name="recycle_bin_empty_confirm_title">Empty Recycle Bin?</string>
+    <string name="recycle_bin_empty_confirm_message">All items in the Recycle Bin will be permanently deleted.</string>
+    <string name="recycle_bin_restore">Restore</string>
+    <string name="recycle_bin_delete_permanently">Delete permanently</string>
+    <string name="recycle_bin_restored_format">Restored %1$s</string>
+    <string name="recycle_bin_deleted_format">Deleted %1$s permanently</string>
+    <string name="recycle_bin_emptied">Recycle Bin emptied</string>
+    <string name="recycle_bin_item_count_zero">Empty</string>
+    <plurals name="recycle_bin_item_count">
+        <item quantity="one">%1$d item</item>
+        <item quantity="other">%1$d items</item>
+    </plurals>
+    <string name="recycle_bin_time_left_hours_format">%1$dh left</string>
+    <string name="recycle_bin_time_left_days_format">%1$dd left</string>
+    <string name="recycle_bin_time_left_minutes_format">%1$dm left</string>
+    <string name="recycle_bin_time_kept">Kept until deleted</string>
+    <string name="recycle_bin_move_action">Move to Recycle Bin</string>
+    <string name="recycle_bin_delete_permanently_action">Delete permanently</string>
+    <string name="file_trash_message_file_format">Move file \"%1$s\" to Recycle Bin?</string>
+    <string name="file_trash_message_directory_format">Move folder \"%1$s\" to Recycle Bin?</string>
+    <plurals name="file_trash_message_multiple_files_format">
+        <item quantity="one">Move %1$d file to Recycle Bin?</item>
+        <item quantity="other">Move %1$d files to Recycle Bin?</item>
+    </plurals>
+    <plurals name="file_trash_message_multiple_directories_format">
+        <item quantity="one">Move %1$d folder to Recycle Bin?</item>
+        <item quantity="other">Move %1$d folders to Recycle Bin?</item>
+    </plurals>
+    <plurals name="file_trash_message_multiple_mixed_format">
+        <item quantity="one">Move %1$d item to Recycle Bin?</item>
+        <item quantity="other">Move %1$d items to Recycle Bin?</item>
+    </plurals>
+    <string name="settings_delete_action_title">Delete files</string>
+    <string-array name="settings_delete_action_entries">
+        <item>Move to Recycle Bin</item>
+        <item>Delete permanently</item>
+        <item>Ask every time</item>
+    </string-array>
+    <string name="settings_recycle_bin_retention_title">Auto-delete after</string>
+    <string-array name="settings_recycle_bin_retention_entries">
+        <item>1 hour</item>
+        <item>12 hours</item>
+        <item>24 hours</item>
+        <item>3 days</item>
+        <item>7 days</item>
+        <item>30 days</item>
+        <item>Never</item>
+    </string-array>
 </resources>

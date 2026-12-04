@@ -1144,6 +1144,11 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         viewModel.selectFiles(files, false)
     }
 
+    override fun deleteFilesPermanently(files: FileItemSet) {
+        FileJobService.delete(makePathListForJob(files), requireContext(), permanent = true)
+        viewModel.selectFiles(files, false)
+    }
+
     private fun extractFiles(files: FileItemSet) {
         copyFiles(files.mapTo(fileItemSetOf()) { it.createDummyArchiveRoot() })
         viewModel.selectFiles(files, false)

@@ -135,6 +135,20 @@
                     app:iconSize="18dp" />
 
                 <com.google.android.material.button.MaterialButton
+                    android:id="@+id/quickRecycleBinButton"
+                    style="@style/Widget.Material3.Button.TonalButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="40dp"
+                    android:layout_marginStart="8dp"
+                    android:minWidth="0dp"
+                    android:paddingHorizontal="14dp"
+                    android:text="@string/recycle_bin_title"
+                    app:cornerRadius="20dp"
+                    app:icon="@drawable/delete_icon_control_normal_24dp"
+                    app:iconPadding="6dp"
+                    app:iconSize="18dp" />
+
+                <com.google.android.material.button.MaterialButton
                     android:id="@+id/quickRootButton"
                     style="@style/Widget.Material3.Button.TonalButton"
                     android:layout_width="wrap_content"

@@ -43,7 +43,8 @@ val appInitializers = listOf(
     ::initializeLiveDataObjects,
     ::initializeCustomTheme,
     ::initializeNightMode,
-    ::createNotificationChannels
+    ::createNotificationChannels,
+    ::purgeExpiredRecycleBin
 )
 
 private fun disableHiddenApiChecks() {
@@ -122,5 +123,13 @@ private fun createNotificationChannels() {
                 ftpServerServiceNotificationTemplate.channelTemplate
             ).map { it.create(application) }
         )
+    }
+}
+
+private fun purgeExpiredRecycleBin() {
+    AsyncTask.THREAD_POOL_EXECUTOR.execute {
+        runCatching {
+            com.lightning.files.recyclebin.RecycleBinManager.purgeExpired(application)
+        }
     }
 }
