@@ -265,9 +265,9 @@ class LightningEmptyFolderView @JvmOverloads constructor(
         }
 
         // 6. Sweeping Magnifying Glass (checking the empty folder!)
-        val glassX = 104f + lookSweep * 13f
-        val glassY = 82f + sin(t * 2f + 1.2f) * 3f - tapBoost * 5f
-        val glassRot = -18f + lookSweep * 14f
+        val glassX = 84f + lookSweep * 24f
+        val glassY = 96f + sin(t * 2f + 1.2f) * 2.5f - tapBoost * 5f
+        val glassRot = -8f + lookSweep * 10f
         canvas.withTranslation(glassX, glassY) {
             canvas.withRotation(glassRot) {
                 // Handle

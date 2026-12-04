@@ -104,19 +104,14 @@ class SettingsPreferenceFragment : PreferenceFragmentCompat() {
 
     private fun remountRootReadWrite() {
         viewLifecycleOwner.lifecycleScope.launch {
-            val error = withContext(Dispatchers.IO) {
+            withContext(Dispatchers.IO) {
                 try {
                     val fileStore = Paths.get("/").getFileStore() as? PosixFileStore
                     if (fileStore != null && fileStore.isReadOnly) {
                         fileStore.isReadOnly = false
                     }
-                    null
-                } catch (e: Exception) {
-                    e
+                } catch (_: Exception) {
                 }
-            }
-            if (error != null && isAdded) {
-                showToast(getString(R.string.settings_mount_root_read_write_failed))
             }
         }
     }

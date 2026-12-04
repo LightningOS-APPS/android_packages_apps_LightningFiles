@@ -65,14 +65,19 @@ class FileJobErrorDialogFragment : AppCompatDialogFragment() {
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         val readOnlyStore = args.readOnlyFileStore
         val mountRwEnabled = Settings.MOUNT_ROOT_READ_WRITE.valueCompat
+        val baseMessage = if (readOnlyStore != null) {
+            args.message.toString().substringBefore('\n')
+        } else {
+            args.message
+        }
         val message = if (readOnlyStore != null && !mountRwEnabled) {
             val prompt = getString(
                 R.string.file_job_remount_enable_setting_message,
                 readOnlyStore.name()
             )
-            "${args.message}\n\n$prompt"
+            "$baseMessage\n\n$prompt"
         } else {
-            args.message
+            baseMessage
         }
         return MaterialAlertDialogBuilder(requireContext(), theme)
             .setTitle(args.title)
