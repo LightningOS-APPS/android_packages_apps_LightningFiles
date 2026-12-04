@@ -17,18 +17,21 @@ import java8.nio.file.Path
 import java8.nio.file.Paths
 import com.lightning.files.R
 import com.lightning.files.about.AboutActivity
+import com.lightning.files.app.application
 import com.lightning.files.compat.getDescriptionCompat
 import com.lightning.files.compat.isPrimaryCompat
 import com.lightning.files.compat.pathCompat
 import com.lightning.files.file.JavaFile
 import com.lightning.files.file.asFileSize
 import com.lightning.files.ftpserver.FtpServerActivity
+import com.lightning.files.provider.root.RootAccessLiveData
 import com.lightning.files.settings.Settings
 import com.lightning.files.settings.SettingsActivity
 import com.lightning.files.settings.StandardDirectoryListActivity
 import com.lightning.files.storage.AddStorageDialogActivity
 import com.lightning.files.storage.FileSystemRoot
 import com.lightning.files.storage.Storage
+import com.lightning.files.storage.StorageVolumeEjectHelper
 import com.lightning.files.storage.StorageVolumeListLiveData
 import com.lightning.files.util.createIntent
 import com.lightning.files.util.isMounted
@@ -55,7 +58,9 @@ val navigationItems: List<NavigationItem?>
             }
             val bookmarkDirectoryItems = bookmarkDirectoryItems
             if (bookmarkDirectoryItems.isNotEmpty()) {
-                add(null)
+                if (standardDirectoryItems.isEmpty()) {
+                    add(null)
+                }
                 addAll(bookmarkDirectoryItems)
             }
             add(null)
@@ -64,10 +69,12 @@ val navigationItems: List<NavigationItem?>
 
 private val storageItems: List<NavigationItem>
     @Size(min = 0)
-    get() =
-        Settings.STORAGES.valueCompat.filter { it.isVisible }.map {
-            if (it.path != null) PathStorageItem(it) else IntentStorageItem(it)
-        }
+    get() {
+        val showRoot = RootAccessLiveData.value == true
+        return Settings.STORAGES.valueCompat
+            .filter { it.isVisible && (showRoot || it !is FileSystemRoot) }
+            .map { if (it.path != null) PathStorageItem(it) else IntentStorageItem(it) }
+    }
 
 private abstract class PathItem(val path: Path) : NavigationItem() {
     override fun isChecked(listener: Listener): Boolean = listener.currentPath == path
@@ -158,6 +165,11 @@ private class StorageVolumeItem(
         getStorageSubtitle(storageVolume.pathCompat, context)
 
     override fun getName(context: Context): String = getTitle(context)
+
+    override fun onLongClick(listener: Listener): Boolean {
+        StorageVolumeEjectHelper.eject(storageVolume, application)
+        return true
+    }
 }
 
 private fun getStorageSubtitle(linuxPath: String, context: Context): String? {
