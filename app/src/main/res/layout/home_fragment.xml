@@ -165,6 +165,23 @@
             </LinearLayout>
         </HorizontalScrollView>
 
+        <!-- File Format Categories -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="@string/home_categories_title"
+            android:textAllCaps="true"
+            android:textAppearance="?textAppearanceLabelMedium"
+            android:textColor="?colorOnSurfaceVariant" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/categoriesRecyclerView"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:nestedScrollingEnabled="false" />
+
         <!-- Pinned Folders Section -->
         <LinearLayout
             android:id="@+id/pinnedHeaderRow"

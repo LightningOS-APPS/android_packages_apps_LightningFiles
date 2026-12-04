@@ -35,6 +35,7 @@ import java8.nio.file.Paths
 import com.lightning.files.R
 import com.lightning.files.about.AboutActivity
 import com.lightning.files.app.clipboardManager
+import com.lightning.files.databinding.HomeCategoryItemBinding
 import com.lightning.files.databinding.HomeFragmentBinding
 import com.lightning.files.databinding.HomePinnedItemBinding
 import com.lightning.files.databinding.HomeRecentItemBinding
@@ -88,6 +89,8 @@ class HomeFragment : Fragment() {
     private lateinit var binding: HomeFragmentBinding
     private lateinit var storageStatsLiveData: StorageStatsLiveData
     private lateinit var recentFilesLiveData: RecentFilesLiveData
+    private lateinit var categoryCountsLiveData: HomeCategoryCountsLiveData
+    private lateinit var categoryAdapter: CategoryGridAdapter
     private lateinit var storageCardAdapter: StorageCardAdapter
     private lateinit var pinnedAdapter: PinnedAdapter
     private lateinit var recentAdapter: RecentAdapter
@@ -215,6 +218,12 @@ class HomeFragment : Fragment() {
             updateRecentFilesDisplay()
         }
 
+        categoryAdapter = CategoryGridAdapter { category ->
+            startActivitySafe(CategoryBrowserActivity.createIntent(requireContext(), category))
+        }
+        binding.categoriesRecyclerView.layoutManager = GridLayoutManager(context, 3)
+        binding.categoriesRecyclerView.adapter = categoryAdapter
+
         pinnedAdapter = PinnedAdapter(
             onClick = { item -> host?.openBrowseAt(item.path) },
             onLongClick = { anchor, item -> showPinnedItemMenu(anchor, item) }
@@ -245,9 +254,11 @@ class HomeFragment : Fragment() {
 
         storageStatsLiveData = StorageStatsLiveData()
         recentFilesLiveData = RecentFilesLiveData(limit = 50)
+        categoryCountsLiveData = HomeCategoryCountsLiveData()
 
         storageStatsLiveData.observe(viewLifecycleOwner) { onStorageStatsChanged(it) }
         recentFilesLiveData.observe(viewLifecycleOwner) { onRecentFilesChanged(it) }
+        categoryCountsLiveData.observe(viewLifecycleOwner) { categoryAdapter.updateCounts(it) }
         Settings.STORAGES.observe(viewLifecycleOwner) { updateStorageCards() }
         RootAccessLiveData.observe(viewLifecycleOwner) { isRootAvailable ->
             binding.quickRootButton.isVisible = isRootAvailable == true
@@ -280,6 +291,9 @@ class HomeFragment : Fragment() {
         if (this::recentFilesLiveData.isInitialized &&
             Settings.HOME_SHOW_RECENT_FILES.value != false) {
             recentFilesLiveData.reload()
+        }
+        if (this::categoryCountsLiveData.isInitialized) {
+            categoryCountsLiveData.reload()
         }
     }
 
@@ -719,6 +733,45 @@ class HomeFragment : Fragment() {
         override fun getItemCount(): Int = items.size
 
         class ViewHolder(val binding: HomeRecentItemBinding) :
+            RecyclerView.ViewHolder(binding.root)
+    }
+
+    private class CategoryGridAdapter(
+        private val onClick: (HomeFileCategory) -> Unit
+    ) : RecyclerView.Adapter<CategoryGridAdapter.ViewHolder>() {
+        private val categories = HomeFileCategory.entries
+        private var counts: Map<HomeFileCategory, Int> = emptyMap()
+
+        fun updateCounts(newCounts: Map<HomeFileCategory, Int>) {
+            counts = newCounts
+            notifyDataSetChanged()
+        }
+
+        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder = ViewHolder(
+            HomeCategoryItemBinding.inflate(parent.context.layoutInflater, parent, false)
+        )
+
+        override fun onBindViewHolder(holder: ViewHolder, position: Int) {
+            val category = categories[position]
+            val binding = holder.binding
+            val context = binding.root.context
+            binding.iconImage.setImageResource(category.iconRes)
+            binding.titleText.setText(category.labelRes)
+            val count = counts[category]
+            binding.countText.text = if (count != null) {
+                context.resources.getQuantityString(R.plurals.file_item_directory_count, count, count)
+            } else {
+                ""
+            }
+            binding.cardView.setOnClickListener {
+                it.performTickHaptic()
+                onClick(category)
+            }
+        }
+
+        override fun getItemCount(): Int = categories.size
+
+        class ViewHolder(val binding: HomeCategoryItemBinding) :
             RecyclerView.ViewHolder(binding.root)
     }
 

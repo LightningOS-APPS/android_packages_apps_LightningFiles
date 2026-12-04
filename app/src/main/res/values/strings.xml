@@ -389,6 +389,17 @@
     <string name="home_quick_tools_add_remote">Add remote</string>
     <string name="home_ftp_running">FTP running</string>
     <string name="home_recent_title">Recent</string>
+    <string name="home_categories_title">Categories</string>
+    <string name="home_category_photos">Photos</string>
+    <string name="home_category_videos">Videos</string>
+    <string name="home_category_documents">Documents</string>
+    <string name="home_category_audios">Audios</string>
+    <string name="home_category_apks">APKs</string>
+    <string name="home_category_archives">Archives</string>
+    <string name="category_filter_all">All</string>
+    <string name="category_filter_others">Others</string>
+    <string name="category_storage_all">All storages</string>
+    <string name="category_empty">No files in this category</string>
     <string name="home_recent_empty">No recent files found</string>
     <string name="home_recent_action_show_in_folder">Show in folder</string>
 
