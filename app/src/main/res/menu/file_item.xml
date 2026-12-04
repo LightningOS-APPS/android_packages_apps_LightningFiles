@@ -56,6 +56,10 @@
         android:title="@string/file_item_action_add_bookmark" />
 
     <item
+        android:id="@+id/action_pin_to_home"
+        android:title="@string/file_item_action_pin_to_home" />
+
+    <item
         android:id="@+id/action_create_shortcut"
         android:title="@string/file_item_action_create_shortcut" />
 

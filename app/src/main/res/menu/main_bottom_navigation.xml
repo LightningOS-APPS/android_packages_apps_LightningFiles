@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!--
+  ~ Copyright (c) 2026 LightningOS
+  ~
+  ~ This program is free software: you can redistribute it and/or modify
+  ~ it under the terms of the GNU General Public License as published by
+  ~ the Free Software Foundation, either version 3 of the License, or
+  ~ (at your option) any later version.
+  -->
+
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/nav_home"
+        android:icon="@drawable/home_icon_white_24dp"
+        android:title="@string/nav_home" />
+    <item
+        android:id="@+id/nav_browse"
+        android:icon="@drawable/directory_icon_white_24dp"
+        android:title="@string/nav_browse" />
+    <item
+        android:id="@+id/nav_favorites"
+        android:icon="@drawable/star_icon_white_24dp"
+        android:title="@string/nav_favorites" />
+</menu>

@@ -32,6 +32,7 @@ import com.lightning.files.file.fileSize
 import com.lightning.files.file.formatShort
 import com.lightning.files.file.iconRes
 import com.lightning.files.file.isApk
+import com.lightning.files.navigation.PinnedDirectories
 import com.lightning.files.provider.archive.isArchivePath
 import com.lightning.files.provider.common.isEncrypted
 import com.lightning.files.settings.Settings
@@ -398,6 +399,18 @@ class FileListAdapter(
         menu.findItem(R.id.action_extract).isVisible = file.isArchiveFile
         menu.findItem(R.id.action_archive).isVisible = !isArchivePath
         menu.findItem(R.id.action_add_bookmark).isVisible = isDirectory
+        menu.findItem(R.id.action_pin_to_home).apply {
+            isVisible = isDirectory
+            if (isDirectory) {
+                setTitle(
+                    if (PinnedDirectories.isPinned(path)) {
+                        R.string.file_item_action_unpin_from_home
+                    } else {
+                        R.string.file_item_action_pin_to_home
+                    }
+                )
+            }
+        }
         holder.popupMenu.setOnMenuItemClickListener {
             when (it.itemId) {
                 R.id.action_open_with -> {
@@ -448,6 +461,10 @@ class FileListAdapter(
                     listener.addBookmark(file)
                     true
                 }
+                R.id.action_pin_to_home -> {
+                    listener.togglePinToHome(file)
+                    true
+                }
                 R.id.action_create_shortcut -> {
                     listener.createShortcut(file)
                     true
@@ -471,9 +488,6 @@ class FileListAdapter(
                 file.attributes.lastModifiedTime().toInstant().formatShort(view.context)
         }
     }
-
-    override val isAnimationEnabled: Boolean
-        get() = Settings.FILE_LIST_ANIMATION.valueCompat
 
     companion object {
         private val PAYLOAD_STATE_CHANGED = Any()
@@ -555,6 +569,7 @@ class FileListAdapter(
         fun shareFile(file: FileItem)
         fun copyPath(file: FileItem)
         fun addBookmark(file: FileItem)
+        fun togglePinToHome(file: FileItem)
         fun createShortcut(file: FileItem)
         fun showPropertiesDialog(file: FileItem)
     }
