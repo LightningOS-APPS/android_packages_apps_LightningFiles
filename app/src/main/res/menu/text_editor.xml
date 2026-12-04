@@ -7,16 +7,7 @@
 
 <menu
     xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools">
-
-    <item
-        android:id="@+id/action_save"
-        android:icon="@drawable/save_icon_control_normal_24dp"
-        android:orderInCategory="100"
-        android:title="@string/save"
-        app:showAsAction="always"
-        tools:ignore="AlwaysShowAction" />
+    xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <item
         android:id="@+id/action_reload"
@@ -26,9 +17,48 @@
 
     <item
         android:id="@+id/action_encoding"
-        android:orderInCategory="100"
+        android:orderInCategory="110"
         android:title="@string/text_editor_encoding"
         app:showAsAction="never">
         <menu />
     </item>
+
+    <item
+        android:id="@+id/action_word_wrap"
+        android:checkable="true"
+        android:orderInCategory="120"
+        android:title="@string/text_editor_word_wrap"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_line_numbers"
+        android:checkable="true"
+        android:orderInCategory="130"
+        android:title="@string/text_editor_line_numbers"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_monospace"
+        android:checkable="true"
+        android:orderInCategory="140"
+        android:title="@string/text_editor_monospace"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_font_size_decrease"
+        android:orderInCategory="150"
+        android:title="@string/text_editor_font_size_decrease"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_font_size_increase"
+        android:orderInCategory="160"
+        android:title="@string/text_editor_font_size_increase"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_jump_to_line"
+        android:orderInCategory="170"
+        android:title="@string/text_editor_jump_to_line"
+        app:showAsAction="never" />
 </menu>

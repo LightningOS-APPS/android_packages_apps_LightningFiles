@@ -1,35 +1,231 @@
 <?xml version="1.0" encoding="utf-8"?>
 
 <!--
-  ~ Copyright (c) 2019 Hai Zhang <dreaming.in.code.zh@gmail.com>
-  ~ All Rights Reserved.
+  ~ Copyright (c) 2026 LightningOS
+  ~
+  ~ This program is free software: you can redistribute it and/or modify
+  ~ it under the terms of the GNU General Public License as published by
+  ~ the Free Software Foundation, either version 3 of the License, or
+  ~ (at your option) any later version.
   -->
 
-<androidx.coordinatorlayout.widget.CoordinatorLayout
+<LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/rootContainer"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fitsSystemWindows="true">
+    android:background="?colorSurface"
+    android:orientation="vertical">
 
-    <com.lightning.files.ui.CoordinatorAppBarLayout
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/toolbar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="?colorAppBarSurface"
-        android:theme="?actionBarTheme"
-        app:liftOnScroll="true"
-        app:liftOnScrollTargetViewId="@id/scrollView">
+        android:minHeight="?actionBarSize"
+        android:background="?colorSurface"
+        app:titleTextAppearance="?textAppearanceTitleMedium"
+        app:subtitleTextAppearance="?textAppearanceBodySmall"
+        app:subtitleTextColor="?colorOnSurfaceVariant"
+        app:popupTheme="?actionBarPopupTheme" />
 
-        <androidx.appcompat.widget.Toolbar
-            android:id="@+id/toolbar"
-            android:layout_width="match_parent"
-            android:layout_height="?actionBarSize"
-            app:popupTheme="?actionBarPopupTheme" />
-    </com.lightning.files.ui.CoordinatorAppBarLayout>
-
-    <com.lightning.files.ui.CoordinatorScrollingFrameLayout
+    <!-- Large-file / Read-only Preview Warning Banner -->
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/warningBanner"
         android:layout_width="match_parent"
-        android:layout_height="match_parent">
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="8dp"
+        android:layout_marginBottom="4dp"
+        android:visibility="gone"
+        app:cardBackgroundColor="?colorTertiaryContainer"
+        app:cardCornerRadius="12dp"
+        app:cardElevation="0dp"
+        app:strokeWidth="0dp">
+
+        <TextView
+            android:id="@+id/warningBannerText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="8dp"
+            android:textAppearance="?textAppearanceBodySmall"
+            android:textColor="?colorOnTertiaryContainer" />
+    </com.google.android.material.card.MaterialCardView>
+
+    <!-- Collapsible Find & Replace Bar -->
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/findReplaceCard"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="8dp"
+        android:layout_marginBottom="4dp"
+        android:visibility="gone"
+        app:cardBackgroundColor="?colorSurfaceContainerHigh"
+        app:cardCornerRadius="16dp"
+        app:cardElevation="0dp"
+        app:strokeColor="?colorOutlineVariant"
+        app:strokeWidth="1dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="10dp"
+            android:paddingVertical="6dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="40dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <EditText
+                    android:id="@+id/findEdit"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:background="@null"
+                    android:hint="@string/text_editor_find_hint"
+                    android:imeOptions="actionSearch"
+                    android:importantForAutofill="no"
+                    android:inputType="text"
+                    android:maxLines="1"
+                    android:paddingHorizontal="6dp"
+                    android:textAppearance="?textAppearanceBodyMedium"
+                    android:textColor="?colorOnSurface"
+                    android:textColorHint="?colorOnSurfaceVariant" />
+
+                <TextView
+                    android:id="@+id/matchCountText"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:paddingHorizontal="6dp"
+                    android:textAppearance="?textAppearanceLabelSmall"
+                    android:textColor="?colorOnSurfaceVariant" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/caseSensitiveButton"
+                    style="@style/Widget.Material3.Button.TextButton"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:checkable="true"
+                    android:contentDescription="@string/text_editor_case_sensitive"
+                    android:insetLeft="0dp"
+                    android:insetTop="0dp"
+                    android:insetRight="0dp"
+                    android:insetBottom="0dp"
+                    android:minWidth="0dp"
+                    android:padding="0dp"
+                    android:text="Aa"
+                    android:textSize="12sp" />
+
+                <ImageButton
+                    android:id="@+id/prevMatchButton"
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
+                    android:background="?selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/text_editor_previous_match"
+                    android:src="@drawable/keyboard_arrow_up_24dp"
+                    app:tint="?colorOnSurface" />
+
+                <ImageButton
+                    android:id="@+id/nextMatchButton"
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
+                    android:background="?selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/text_editor_next_match"
+                    android:src="@drawable/keyboard_arrow_down_24dp"
+                    app:tint="?colorOnSurface" />
+
+                <ImageButton
+                    android:id="@+id/closeFindButton"
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
+                    android:background="?selectableItemBackgroundBorderless"
+                    android:contentDescription="@android:string/cancel"
+                    android:src="@drawable/close_icon_control_normal_24dp"
+                    app:tint="?colorOnSurfaceVariant" />
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="?colorOutlineVariant" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="40dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <EditText
+                    android:id="@+id/replaceEdit"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:background="@null"
+                    android:hint="@string/text_editor_replace_hint"
+                    android:imeOptions="actionDone"
+                    android:importantForAutofill="no"
+                    android:inputType="text"
+                    android:maxLines="1"
+                    android:paddingHorizontal="6dp"
+                    android:textAppearance="?textAppearanceBodyMedium"
+                    android:textColor="?colorOnSurface"
+                    android:textColorHint="?colorOnSurfaceVariant" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/replaceButton"
+                    style="@style/Widget.Material3.Button.TextButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="36dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:minWidth="0dp"
+                    android:paddingHorizontal="8dp"
+                    android:text="@string/text_editor_replace"
+                    android:textSize="12sp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/replaceAllButton"
+                    style="@style/Widget.Material3.Button.TextButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="36dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:minWidth="0dp"
+                    android:paddingHorizontal="8dp"
+                    android:text="@string/text_editor_replace_all"
+                    android:textSize="12sp" />
+            </LinearLayout>
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+
+    <!-- Main Rounded Editor Surface -->
+    <FrameLayout
+        android:id="@+id/editorContentFrame"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/editorCard"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_marginHorizontal="8dp"
+            android:layout_marginVertical="4dp"
+            app:cardBackgroundColor="?colorSurfaceContainerLow"
+            app:cardCornerRadius="16dp"
+            app:cardElevation="0dp"
+            app:strokeColor="?colorOutlineVariant"
+            app:strokeWidth="1dp">
+
+            <io.github.rosemoe.sora.widget.CodeEditor
+                android:id="@+id/codeEditor"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:padding="8dp" />
+        </com.google.android.material.card.MaterialCardView>
 
         <ProgressBar
             android:id="@+id/progress"
@@ -43,37 +239,222 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
-            android:paddingStart="24dp"
-            android:paddingEnd="24dp"
-            android:paddingTop="12dp"
-            android:paddingBottom="32dp"
             android:drawablePadding="12dp"
             android:gravity="center_horizontal"
+            android:paddingStart="24dp"
+            android:paddingTop="12dp"
+            android:paddingEnd="24dp"
+            android:paddingBottom="32dp"
             android:textAppearance="?textAppearanceListItem"
             android:textColor="?colorOnSurfaceVariant"
             android:visibility="gone"
             app:drawableTopCompat="@drawable/error_icon_240dp" />
+    </FrameLayout>
 
-        <!-- TODO: Use a WebView for large amount of text. -->
-        <me.zhanghai.android.fastscroll.FastScrollNestedScrollView
-            android:id="@+id/scrollView"
+    <!-- Bottom Chrome (Keyboard Closed): Status Strip + Floating Pill Action Bar -->
+    <LinearLayout
+        android:id="@+id/bottomChromeContainer"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="12dp"
+        android:paddingBottom="10dp">
+
+        <!-- Compact Status Strip -->
+        <LinearLayout
+            android:id="@+id/statusStrip"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:clipToPadding="false"
-            android:fillViewport="true">
+            android:layout_height="28dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="4dp">
 
-            <com.lightning.files.ui.ScrollingChildEditText
-                android:id="@+id/textEdit"
-                android:layout_width="match_parent"
+            <TextView
+                android:id="@+id/lnColText"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:padding="@dimen/screen_edge_margin"
-                android:background="@null"
-                android:gravity="top"
-                android:importantForAutofill="no"
-                android:inputType="textMultiLine"
-                android:textAppearance="?textAppearanceListItemSecondary">
-                <requestFocus />
-            </com.lightning.files.ui.ScrollingChildEditText>
-        </me.zhanghai.android.fastscroll.FastScrollNestedScrollView>
-    </com.lightning.files.ui.CoordinatorScrollingFrameLayout>
-</androidx.coordinatorlayout.widget.CoordinatorLayout>
+                android:background="?selectableItemBackground"
+                android:paddingHorizontal="6dp"
+                android:paddingVertical="2dp"
+                android:textAppearance="?textAppearanceLabelSmall"
+                android:textColor="?colorPrimary"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/statsText"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textAppearance="?textAppearanceLabelSmall"
+                android:textColor="?colorOnSurfaceVariant" />
+
+            <TextView
+                android:id="@+id/lineEndingBadge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="6dp"
+                android:background="?colorSurfaceContainerHigh"
+                android:paddingHorizontal="6dp"
+                android:paddingVertical="2dp"
+                android:textAppearance="?textAppearanceLabelSmall"
+                android:textColor="?colorOnSurfaceVariant" />
+
+            <TextView
+                android:id="@+id/encodingBadge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="?selectableItemBackground"
+                android:paddingHorizontal="6dp"
+                android:paddingVertical="2dp"
+                android:textAppearance="?textAppearanceLabelSmall"
+                android:textColor="?colorPrimary" />
+        </LinearLayout>
+
+        <!-- Floating Pill Action Bar -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/floatingActionPill"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="4dp"
+            app:cardBackgroundColor="?colorSurfaceContainerHigh"
+            app:cardCornerRadius="26dp"
+            app:cardElevation="2dp"
+            app:strokeColor="?colorOutlineVariant"
+            app:strokeWidth="1dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="8dp">
+
+                <ImageButton
+                    android:id="@+id/undoButton"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:background="?selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/text_editor_undo"
+                    android:src="@drawable/undo_icon_24dp"
+                    app:tint="?colorOnSurface" />
+
+                <ImageButton
+                    android:id="@+id/redoButton"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:background="?selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/text_editor_redo"
+                    android:src="@drawable/redo_icon_24dp"
+                    app:tint="?colorOnSurface" />
+
+                <ImageButton
+                    android:id="@+id/findButton"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:background="?selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/text_editor_find_replace"
+                    android:src="@drawable/search_icon_control_normal_24dp"
+                    app:tint="?colorOnSurface" />
+
+                <ImageButton
+                    android:id="@+id/lockButton"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:background="?selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/text_editor_read_only_toggle"
+                    android:src="@drawable/lock_open_icon_24dp"
+                    app:tint="?colorOnSurface" />
+
+                <View
+                    android:layout_width="0dp"
+                    android:layout_height="0dp"
+                    android:layout_weight="1" />
+
+                <FrameLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="38dp">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/savePillButton"
+                        style="@style/Widget.Material3.Button"
+                        android:layout_width="wrap_content"
+                        android:layout_height="38dp"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:minWidth="88dp"
+                        android:paddingHorizontal="16dp"
+                        android:text="@string/save"
+                        app:cornerRadius="19dp"
+                        app:icon="@drawable/save_icon_control_normal_24dp"
+                        app:iconGravity="textStart"
+                        app:iconSize="18dp" />
+
+                    <com.google.android.material.progressindicator.CircularProgressIndicator
+                        android:id="@+id/saveProgress"
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:layout_gravity="center"
+                        android:indeterminate="true"
+                        android:visibility="gone"
+                        app:indicatorColor="?colorOnPrimary"
+                        app:indicatorSize="20dp"
+                        app:trackThickness="2.5dp" />
+                </FrameLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+    </LinearLayout>
+
+    <!-- Keyboard Open: 42dp Accessory Bar (SymbolInputView + Undo/Redo/Save) -->
+    <LinearLayout
+        android:id="@+id/imeAccessoryBar"
+        android:layout_width="match_parent"
+        android:layout_height="42dp"
+        android:background="?colorSurfaceContainerHigh"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="4dp"
+        android:visibility="gone">
+
+        <io.github.rosemoe.sora.widget.SymbolInputView
+            android:id="@+id/symbolInputView"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1" />
+
+        <View
+            android:layout_width="1dp"
+            android:layout_height="24dp"
+            android:layout_marginHorizontal="2dp"
+            android:background="?colorOutlineVariant" />
+
+        <ImageButton
+            android:id="@+id/imeUndoButton"
+            android:layout_width="38dp"
+            android:layout_height="38dp"
+            android:background="?selectableItemBackgroundBorderless"
+            android:contentDescription="@string/text_editor_undo"
+            android:src="@drawable/undo_icon_24dp"
+            app:tint="?colorOnSurface" />
+
+        <ImageButton
+            android:id="@+id/imeRedoButton"
+            android:layout_width="38dp"
+            android:layout_height="38dp"
+            android:background="?selectableItemBackgroundBorderless"
+            android:contentDescription="@string/text_editor_redo"
+            android:src="@drawable/redo_icon_24dp"
+            app:tint="?colorOnSurface" />
+
+        <ImageButton
+            android:id="@+id/imeSaveButton"
+            android:layout_width="38dp"
+            android:layout_height="38dp"
+            android:background="?selectableItemBackgroundBorderless"
+            android:contentDescription="@string/save"
+            android:src="@drawable/save_icon_control_normal_24dp"
+            app:tint="?colorPrimary" />
+    </LinearLayout>
+</LinearLayout>
