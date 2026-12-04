@@ -494,7 +494,6 @@ class HomeFragment : Fragment() {
             when (item) {
                 is StorageCardItem.Primary -> {
                     binding.storageTitleText.setText(R.string.home_storage_title)
-                    binding.storageHintText.isVisible = false
                     binding.ejectButton.isVisible = false
                     val primary = item.volume
                     if (primary != null) {
@@ -527,8 +526,6 @@ class HomeFragment : Fragment() {
                 is StorageCardItem.SecondaryVolume -> {
                     val vol = item.volume
                     binding.storageTitleText.text = vol.name
-                    binding.storageHintText.isVisible = true
-                    binding.storageHintText.setText(R.string.home_storage_tap_browse)
                     binding.ejectButton.isVisible = vol.storageVolume != null
                     binding.ejectButton.setOnClickListener {
                         it.performConfirmHaptic()
@@ -563,8 +560,6 @@ class HomeFragment : Fragment() {
                 is StorageCardItem.ConfiguredStorage -> {
                     val storage = item.storage
                     binding.storageTitleText.setText(R.string.tools_section_storages)
-                    binding.storageHintText.isVisible = true
-                    binding.storageHintText.setText(R.string.home_storage_tap_browse)
                     binding.ejectButton.isVisible = false
                     binding.storageUsedText.text = storage.getName(context)
                     binding.storageSummaryText.text =

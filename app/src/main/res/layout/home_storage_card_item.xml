@@ -47,14 +47,6 @@
                 android:textColor="?colorSecondary" />
 
             <TextView
-                android:id="@+id/storageHintText"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textAppearance="?textAppearanceLabelSmall"
-                android:textColor="?colorPrimary"
-                android:visibility="gone" />
-
-            <TextView
                 android:id="@+id/ejectButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
