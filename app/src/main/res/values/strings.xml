@@ -439,6 +439,8 @@
     <string name="private_folder_open_security_settings">Open Settings</string>
     <string name="private_folder_hide_action">Hide from Home</string>
     <string name="private_folder_hidden_hint">Private Folder hidden. Long-press the title on Home to open it.</string>
+    <string name="category_browser_copied_hint">Copied. Open a folder to paste.</string>
+    <string name="category_browser_cut_hint">Ready to move. Open a folder to paste.</string>
     <string name="settings_bottom_pill_frosted_glass_title">Frosted glass bottom bar</string>
     <string name="settings_bottom_pill_frosted_glass_summary">Apply a translucent frosted glass effect to the navigation pill</string>
 

@@ -38,6 +38,7 @@ import com.lightning.files.filejob.FileJobService
 import com.lightning.files.filejob.SplitApkInstaller
 import com.lightning.files.filelist.ConfirmDeleteFilesDialogFragment
 import com.lightning.files.filelist.FileListActivity
+import com.lightning.files.filelist.FileListViewModel
 import com.lightning.files.filelist.fileItemSetOf
 import com.lightning.files.util.Failure
 import com.lightning.files.util.Loading
@@ -98,6 +99,8 @@ class CategoryBrowserFragment : Fragment(), ConfirmDeleteFilesDialogFragment.Lis
         adapter = CategoryFileAdapter(
             onClick = { entry -> openEntry(entry) },
             onOpenWith = { entry -> openEntryWithChooser(entry) },
+            onCopy = { entry -> queuePasteAction(entry, copy = true) },
+            onCut = { entry -> queuePasteAction(entry, copy = false) },
             onShowInFolder = { entry ->
                 val parent = entry.file.parentFile ?: return@CategoryFileAdapter
                 startActivitySafe(FileListActivity.createViewIntent(Paths.get(parent.absolutePath)))
@@ -312,6 +315,24 @@ class CategoryBrowserFragment : Fragment(), ConfirmDeleteFilesDialogFragment.Lis
         performDelete(files, permanent = true)
     }
 
+    private fun queuePasteAction(entry: CategoryFileEntry, copy: Boolean) {
+        ioScope.launch {
+            val fileItem = runCatching {
+                Paths.get(entry.file.absolutePath).loadFileItem()
+            }.getOrNull() ?: return@launch
+            withContext(Dispatchers.Main) {
+                if (!isAdded) {
+                    return@withContext
+                }
+                FileListViewModel.addToPasteState(copy, fileItemSetOf(fileItem))
+                showToast(
+                    if (copy) R.string.category_browser_copied_hint
+                    else R.string.category_browser_cut_hint
+                )
+            }
+        }
+    }
+
     private fun performDelete(files: com.lightning.files.filelist.FileItemSet, permanent: Boolean) {
         val paths = files.map { it.path }.sortedBy { it.toUri() }
         FileJobService.delete(paths, requireContext(), permanent = permanent)
@@ -333,6 +354,8 @@ class CategoryBrowserFragment : Fragment(), ConfirmDeleteFilesDialogFragment.Lis
     private class CategoryFileAdapter(
         private val onClick: (CategoryFileEntry) -> Unit,
         private val onOpenWith: (CategoryFileEntry) -> Unit,
+        private val onCopy: (CategoryFileEntry) -> Unit,
+        private val onCut: (CategoryFileEntry) -> Unit,
         private val onShowInFolder: (CategoryFileEntry) -> Unit,
         private val onShare: (CategoryFileEntry) -> Unit,
         private val onDelete: (CategoryFileEntry) -> Unit
@@ -412,6 +435,14 @@ class CategoryBrowserFragment : Fragment(), ConfirmDeleteFilesDialogFragment.Lis
                                 when (menuItem.itemId) {
                                     R.id.action_open_with -> {
                                         onOpenWith(entry)
+                                        true
+                                    }
+                                    R.id.action_copy -> {
+                                        onCopy(entry)
+                                        true
+                                    }
+                                    R.id.action_cut -> {
+                                        onCut(entry)
                                         true
                                     }
                                     R.id.action_show_in_folder -> {

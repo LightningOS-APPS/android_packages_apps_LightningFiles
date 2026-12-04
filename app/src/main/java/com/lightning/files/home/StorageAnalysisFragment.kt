@@ -53,6 +53,7 @@ import com.lightning.files.util.extraPath
 import com.lightning.files.util.layoutInflater
 import com.lightning.files.util.performTickHaptic
 import com.lightning.files.util.putArgs
+import com.lightning.files.util.showToast
 import com.lightning.files.util.startActivitySafe
 import com.lightning.files.util.withChooser
 
@@ -96,6 +97,18 @@ class StorageAnalysisFragment : Fragment(), ConfirmDeleteFilesDialogFragment.Lis
         fileAdapter = LargestFilesAdapter(
             onClick = { file -> openFile(file) },
             onOpenWith = { file -> openFileWith(file) },
+            onCopy = { file ->
+                com.lightning.files.filelist.FileListViewModel.addToPasteState(
+                    true, fileItemSetOf(file)
+                )
+                showToast(R.string.category_browser_copied_hint)
+            },
+            onCut = { file ->
+                com.lightning.files.filelist.FileListViewModel.addToPasteState(
+                    false, fileItemSetOf(file)
+                )
+                showToast(R.string.category_browser_cut_hint)
+            },
             onShowInFolder = { file ->
                 file.path.parent?.let { parent ->
                     startActivitySafe(FileListActivity.createViewIntent(parent))
@@ -301,6 +314,8 @@ class StorageAnalysisFragment : Fragment(), ConfirmDeleteFilesDialogFragment.Lis
     private class LargestFilesAdapter(
         private val onClick: (FileItem) -> Unit,
         private val onOpenWith: (FileItem) -> Unit,
+        private val onCopy: (FileItem) -> Unit,
+        private val onCut: (FileItem) -> Unit,
         private val onShowInFolder: (FileItem) -> Unit,
         private val onShare: (FileItem) -> Unit,
         private val onDelete: (FileItem) -> Unit
@@ -353,6 +368,14 @@ class StorageAnalysisFragment : Fragment(), ConfirmDeleteFilesDialogFragment.Lis
                         when (menuItem.itemId) {
                             R.id.action_open_with -> {
                                 onOpenWith(file)
+                                true
+                            }
+                            R.id.action_copy -> {
+                                onCopy(file)
+                                true
+                            }
+                            R.id.action_cut -> {
+                                onCut(file)
                                 true
                             }
                             R.id.action_show_in_folder -> {
