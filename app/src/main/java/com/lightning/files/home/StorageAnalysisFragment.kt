@@ -119,6 +119,11 @@ class StorageAnalysisFragment : Fragment(), ConfirmDeleteFilesDialogFragment.Lis
             updateFilesList()
         }
 
+        binding.duplicateFinderCard.setOnClickListener {
+            it.performTickHaptic()
+            startActivitySafe(DuplicateFinderActivity::class.createIntent())
+        }
+
         analysisLiveData = StorageAnalysisLiveData()
         analysisLiveData.observe(viewLifecycleOwner) { onAnalysisChanged(it) }
     }
