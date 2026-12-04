@@ -18,14 +18,16 @@ import kotlin.coroutines.resume
 
 class ArchivePasswordRequiredException(
     private val file: Path,
-    reason: String?
+    private val reason: String?
 ) :
     UserActionRequiredException(file.toString(), null, reason) {
 
     override fun getUserAction(continuation: Continuation<Boolean>, context: Context): UserAction {
+        val isIncorrect = reason?.contains("Incorrect", ignoreCase = true) == true ||
+            reason?.contains("Wrong", ignoreCase = true) == true
         return UserAction(
             ArchivePasswordDialogActivity::class.createIntent().putArgs(
-                ArchivePasswordDialogFragment.Args(file) { continuation.resume(it) }
+                ArchivePasswordDialogFragment.Args(file, isIncorrect) { continuation.resume(it) }
             ), ArchivePasswordDialogFragment.getTitle(context),
             ArchivePasswordDialogFragment.getMessage(file, context)
         )

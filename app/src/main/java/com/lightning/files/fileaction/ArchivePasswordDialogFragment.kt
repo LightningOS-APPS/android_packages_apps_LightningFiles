@@ -66,6 +66,10 @@ class ArchivePasswordDialogFragment : AppCompatDialogFragment() {
             .apply {
                 binding = ArchivePasswordDialogBinding.inflate(context.layoutInflater)
                 binding.passwordEdit.hideTextInputLayoutErrorOnTextChange(binding.passwordLayout)
+                if (args.isIncorrect && savedInstanceState == null) {
+                    binding.passwordLayout.error =
+                        getString(R.string.file_action_archive_password_error_incorrect)
+                }
                 binding.passwordEdit.setOnEditorConfirmActionListener { onOk() }
                 if (savedInstanceState != null) {
                     val state = savedInstanceState.getState<State>()
@@ -142,6 +146,7 @@ class ArchivePasswordDialogFragment : AppCompatDialogFragment() {
     @Parcelize
     class Args(
         val path: @WriteWith<ParcelableParceler> Path,
+        val isIncorrect: Boolean = false,
         val listener: @WriteWith<ListenerParceler>()
         (Boolean) -> Unit
     ) : ParcelableArgs {

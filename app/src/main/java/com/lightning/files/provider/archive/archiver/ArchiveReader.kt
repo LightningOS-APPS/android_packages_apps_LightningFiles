@@ -493,7 +493,9 @@ object ArchiveReader {
             if (e is PasswordRequiredException ||
                 e is CorruptedInputException ||
                 e.message?.contains("password", ignoreCase = true) == true ||
-                e.message?.contains("encrypted", ignoreCase = true) == true
+                e.message?.contains("encrypted", ignoreCase = true) == true ||
+                e.message?.contains("CRC", ignoreCase = true) == true ||
+                e.message?.contains("corrupt", ignoreCase = true) == true
             ) {
                 NeedArchivePasswordException("Incorrect passphrase").apply { initCause(e) }
             } else {
@@ -503,7 +505,11 @@ object ArchiveReader {
         @Throws(IOException::class)
         override fun close() {
             try {
-                super.close()
+                try {
+                    super.close()
+                } catch (e: IOException) {
+                    throw mapSevenZReadException(e)
+                }
             } finally {
                 sevenZ.close()
             }
@@ -534,8 +540,23 @@ object ArchiveReader {
                 throw mapZipException(e)
             }
 
+        @Throws(IOException::class)
+        override fun close() {
+            try {
+                super.close()
+            } catch (e: IOException) {
+                throw mapZipException(e)
+            }
+        }
+
         private fun mapZipException(e: IOException): IOException =
-            if (e is ZipException && e.type == ZipException.Type.WRONG_PASSWORD ||
+            if (e is ZipException && (
+                    e.type == ZipException.Type.WRONG_PASSWORD ||
+                        e.type == ZipException.Type.CHECKSUM_MISMATCH ||
+                        e.message?.contains("password", ignoreCase = true) == true ||
+                        e.message?.contains("mac", ignoreCase = true) == true ||
+                        e.message?.contains("checksum", ignoreCase = true) == true
+                    ) ||
                 e.message?.contains("Wrong Password", ignoreCase = true) == true
             ) {
                 NeedArchivePasswordException("Incorrect passphrase").apply { initCause(e) }

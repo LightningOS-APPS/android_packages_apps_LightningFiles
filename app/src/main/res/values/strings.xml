@@ -450,6 +450,7 @@
     <string name="file_create_archive_progress_title_format">Compressing %1$s</string>
     <string name="file_create_archive_progress_preparing">Preparing…</string>
     <string name="file_create_archive_progress_background">Background</string>
+    <string name="file_action_archive_password_error_incorrect">Wrong password</string>
     <string name="settings_bottom_pill_frosted_glass_title">Frosted glass bottom bar</string>
     <string name="settings_bottom_pill_frosted_glass_summary">Apply a translucent frosted glass effect to the navigation pill</string>
 

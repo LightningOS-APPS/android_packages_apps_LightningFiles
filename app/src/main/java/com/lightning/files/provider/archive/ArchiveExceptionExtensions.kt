@@ -8,6 +8,7 @@ package com.lightning.files.provider.archive
 import android.system.OsConstants
 import java8.nio.file.FileSystemException
 import java8.nio.file.Path
+import com.lightning.files.provider.archive.archiver.NeedArchivePasswordException
 import com.lightning.files.provider.common.DelegateInputStream
 import me.zhanghai.android.libarchive.ArchiveException
 import java.io.IOException
@@ -38,6 +39,8 @@ class ArchiveExceptionInputStream(
     override fun read(): Int =
         try {
             super.read()
+        } catch (e: NeedArchivePasswordException) {
+            throw ArchivePasswordRequiredException(file, e.message)
         } catch (e: ArchiveException) {
             throw e.toFileSystemOrInterruptedIOException(file)
         }
@@ -46,6 +49,8 @@ class ArchiveExceptionInputStream(
     override fun read(b: ByteArray): Int =
         try {
             super.read(b)
+        } catch (e: NeedArchivePasswordException) {
+            throw ArchivePasswordRequiredException(file, e.message)
         } catch (e: ArchiveException) {
             throw e.toFileSystemOrInterruptedIOException(file)
         }
@@ -54,6 +59,8 @@ class ArchiveExceptionInputStream(
     override fun read(b: ByteArray, off: Int, len: Int): Int =
         try {
             super.read(b, off, len)
+        } catch (e: NeedArchivePasswordException) {
+            throw ArchivePasswordRequiredException(file, e.message)
         } catch (e: ArchiveException) {
             throw e.toFileSystemOrInterruptedIOException(file)
         }
@@ -61,6 +68,8 @@ class ArchiveExceptionInputStream(
     @Throws(IOException::class)
     override fun skip(n: Long): Long = try {
         super.skip(n)
+    } catch (e: NeedArchivePasswordException) {
+        throw ArchivePasswordRequiredException(file, e.message)
     } catch (e: ArchiveException) {
         throw e.toFileSystemOrInterruptedIOException(file)
     }
@@ -69,6 +78,8 @@ class ArchiveExceptionInputStream(
     override fun available(): Int =
         try {
             super.available()
+        } catch (e: NeedArchivePasswordException) {
+            throw ArchivePasswordRequiredException(file, e.message)
         } catch (e: ArchiveException) {
             throw e.toFileSystemOrInterruptedIOException(file)
         }
@@ -77,6 +88,8 @@ class ArchiveExceptionInputStream(
     override fun close() {
         try {
             super.close()
+        } catch (e: NeedArchivePasswordException) {
+            throw ArchivePasswordRequiredException(file, e.message)
         } catch (e: ArchiveException) {
             throw e.toFileSystemOrInterruptedIOException(file)
         }
@@ -86,6 +99,8 @@ class ArchiveExceptionInputStream(
     override fun reset() {
         try {
             super.reset()
+        } catch (e: NeedArchivePasswordException) {
+            throw ArchivePasswordRequiredException(file, e.message)
         } catch (e: ArchiveException) {
             throw e.toFileSystemOrInterruptedIOException(file)
         }
