@@ -152,7 +152,14 @@ object DriveFileSystemProvider : FileSystemProvider(), PathObservableProvider, S
             expectedMd5 = existing?.md5Checksum,
             parentId = parentEntity.fileId,
             fileName = fileName,
-            mimeType = "application/octet-stream"
+            mimeType = "application/octet-stream",
+            onCompleted = {
+                if (existing == null) {
+                    LocalWatchService.onEntryCreated(file)
+                } else {
+                    LocalWatchService.onEntryModified(file)
+                }
+            }
         )
     }
 
@@ -184,6 +191,7 @@ object DriveFileSystemProvider : FileSystemProvider(), PathObservableProvider, S
             ?: throw NoSuchFileException(dir.parent?.toString() ?: "/")
         val name = dir.fileName?.toString() ?: throw IOException("Missing folder name")
         client.createFolder(parent.fileId, name)
+        LocalWatchService.onEntryCreated(dir)
     }
 
     @Throws(IOException::class)
@@ -193,6 +201,7 @@ object DriveFileSystemProvider : FileSystemProvider(), PathObservableProvider, S
         val entity = client.resolveSegments(path.pathSegments)
             ?: throw NoSuchFileException(path.toString())
         client.deleteFile(entity.fileId)
+        LocalWatchService.onEntryDeleted(path)
     }
 
     @Throws(IOException::class)
@@ -217,6 +226,7 @@ object DriveFileSystemProvider : FileSystemProvider(), PathObservableProvider, S
             }
         }
         copyRecursive(client, srcEntity, targetParent.fileId, targetName)
+        LocalWatchService.onEntryCreated(target)
     }
 
     private fun copyRecursive(
@@ -258,6 +268,8 @@ object DriveFileSystemProvider : FileSystemProvider(), PathObservableProvider, S
             }
         }
         client.moveFile(srcEntity.fileId, srcEntity.parentId, targetParent.fileId, targetName)
+        LocalWatchService.onEntryDeleted(source)
+        LocalWatchService.onEntryCreated(target)
     }
 
     override fun isSameFile(path: Path, path2: Path): Boolean = path == path2

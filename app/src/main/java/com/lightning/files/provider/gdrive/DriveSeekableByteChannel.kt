@@ -89,7 +89,8 @@ internal class DriveWriteSeekableByteChannel(
     private val expectedMd5: String?,
     private val parentId: String,
     private val fileName: String,
-    private val mimeType: String
+    private val mimeType: String,
+    private val onCompleted: (() -> Unit)? = null
 ) : SeekableByteChannel {
     private val tempFile = File.createTempFile("gdrive_write_", ".tmp", context.cacheDir)
     private val raf = RandomAccessFile(tempFile, "rw")
@@ -146,6 +147,7 @@ internal class DriveWriteSeekableByteChannel(
                 )
                 tempFile.delete()
             }
+            onCompleted?.invoke()
         } catch (e: Exception) {
             tempFile.delete()
             throw e as? IOException ?: IOException("Drive upload failed", e)

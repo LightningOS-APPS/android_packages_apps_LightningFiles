@@ -13,6 +13,7 @@ import android.os.Parcel
 import android.os.Parcelable
 import com.lightning.files.provider.common.ByteString
 import com.lightning.files.provider.common.ByteStringBuilder
+import com.lightning.files.provider.common.LocalWatchService
 import com.lightning.files.provider.common.toByteString
 import java8.nio.file.FileStore
 import java8.nio.file.FileSystem
@@ -70,9 +71,7 @@ internal class DriveFileSystem(
         throw UnsupportedOperationException()
     }
 
-    override fun newWatchService(): WatchService {
-        throw UnsupportedOperationException()
-    }
+    override fun newWatchService(): WatchService = LocalWatchService()
 
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
