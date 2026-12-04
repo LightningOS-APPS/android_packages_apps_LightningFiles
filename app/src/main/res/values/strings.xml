@@ -740,7 +740,7 @@
 
     <string name="onedrive_client_id_hint">Application (client) ID</string>
     <string name="onedrive_open_entra">Open Microsoft Entra App Registrations</string>
-    <string name="onedrive_guide_body">1. Tap Open Microsoft Entra App Registrations below and select New registration.\n2. Choose Accounts in any organizational directory and personal Microsoft accounts.\n3. Under Redirect URI pick Public client/native (mobile and desktop) and enter http://127.0.0.1.\n4. Copy the Application (client) ID from Overview and paste it above.</string>
+    <string name="onedrive_guide_body">1. Microsoft now requires an Entra ID directory to register a new app (free personal accounts without a directory cannot create one directly).\n2. If you have an Entra ID tenant or Azure account tap Open Microsoft Entra App Registrations below and select New registration.\n3. Choose Accounts in any organizational directory and personal Microsoft accounts then add http://127.0.0.1 as a Mobile and desktop applications Redirect URI and paste the Application (client) ID above.</string>
     <string name="onedrive_sign_in_button">Sign in with Microsoft</string>
     <string name="onedrive_sign_in_success">Signed in to OneDrive</string>
     <string name="onedrive_sign_in_error">OneDrive sign in failed</string>
