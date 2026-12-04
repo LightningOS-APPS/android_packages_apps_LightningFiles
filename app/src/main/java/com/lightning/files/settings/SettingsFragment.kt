@@ -20,6 +20,7 @@ import androidx.fragment.app.FragmentTransaction
 import androidx.fragment.app.commit
 import com.lightning.files.R
 import com.lightning.files.databinding.SettingsFragmentBinding
+import com.lightning.files.util.getArgsOrNull
 import com.lightning.files.util.putArgs
 
 class SettingsFragment : Fragment(), SettingsPreferenceFragment.Host {
@@ -73,6 +74,22 @@ class SettingsFragment : Fragment(), SettingsPreferenceFragment.Host {
             )
             childFragmentManager.commit {
                 add(R.id.preferenceContainer, rootFragment)
+            }
+            val activityArgs = activity.intent.extras?.getArgsOrNull<SettingsActivity.Args>()
+            val categoryXmlRes = activityArgs?.openCategoryXmlRes ?: 0
+            if (categoryXmlRes != 0) {
+                val categoryTitle = activityArgs?.openCategoryTitle.orEmpty()
+                val categoryFragment = SettingsPreferenceFragment().putArgs(
+                    SettingsPreferenceFragment.Args(
+                        xmlRes = categoryXmlRes,
+                        title = categoryTitle,
+                        highlightPreferenceKey = activityArgs?.highlightPreferenceKey
+                    )
+                )
+                childFragmentManager.commit {
+                    replace(R.id.preferenceContainer, categoryFragment)
+                    addToBackStack(categoryTitle)
+                }
             }
         } else {
             currentSearchQuery = savedInstanceState.getString(STATE_SEARCH_QUERY, "")

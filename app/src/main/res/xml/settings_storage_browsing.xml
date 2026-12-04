@@ -30,6 +30,12 @@
         android:entryValues="@array/pref_entry_values_root_strategy"
         app:useSimpleSummaryProvider="true" />
 
+    <SwitchPreferenceCompat
+        android:key="@string/pref_key_mount_root_read_write"
+        android:title="@string/settings_mount_root_read_write_title"
+        android:summary="@string/settings_mount_root_read_write_summary"
+        android:defaultValue="@bool/pref_default_value_mount_root_read_write" />
+
     <rikka.preference.SimpleMenuPreference
         android:key="@string/pref_key_delete_action"
         android:title="@string/settings_delete_action_title"

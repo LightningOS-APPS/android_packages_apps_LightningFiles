@@ -208,6 +208,9 @@ class HomeFragment : Fragment() {
             onPrimaryClick = {
                 startActivitySafe(StorageAnalysisActivity::class.createIntent())
             },
+            onRootClick = {
+                host?.openBrowseAt(Paths.get("/"))
+            },
             onSecondaryVolumeClick = { volume ->
                 host?.openBrowseAt(Paths.get(volume.path))
             },
@@ -284,7 +287,9 @@ class HomeFragment : Fragment() {
         categoryCountsLiveData.observe(viewLifecycleOwner) { categoryAdapter.updateCounts(it) }
         Settings.STORAGES.observe(viewLifecycleOwner) { updateStorageCards() }
         RootAccessLiveData.observe(viewLifecycleOwner) { isRootAvailable ->
-            binding.quickRootButton.isVisible = isRootAvailable == true
+            val available = isRootAvailable == true
+            binding.quickRootButton.isVisible = available
+            storageCardAdapter.setRootAvailable(available)
         }
         Settings.PINNED_DIRECTORIES.observe(viewLifecycleOwner) { updatePinnedItems() }
         Settings.HOME_SHOW_RECENT_FILES.observe(viewLifecycleOwner) { showRecent ->
@@ -297,6 +302,7 @@ class HomeFragment : Fragment() {
 
     override fun onResume() {
         super.onResume()
+        RootAccessLiveData.refresh()
         refreshFromHost()
         val count = com.lightning.files.recyclebin.RecycleBinManager.countItems(requireContext())
         binding.quickRecycleBinButton.text = if (count > 0) {
@@ -520,15 +526,24 @@ class HomeFragment : Fragment() {
 
     private class StorageCardAdapter(
         private val onPrimaryClick: () -> Unit,
+        private val onRootClick: () -> Unit,
         private val onSecondaryVolumeClick: (VolumeStats) -> Unit,
         private val onSecondaryVolumeEject: (VolumeStats) -> Unit,
         private val onConfiguredStorageClick: (Storage) -> Unit
     ) : RecyclerView.Adapter<StorageCardAdapter.ViewHolder>() {
         private var items: List<StorageCardItem> = emptyList()
+        private var isRootAvailable: Boolean = false
 
         fun submitList(newItems: List<StorageCardItem>) {
             items = newItems
             notifyDataSetChanged()
+        }
+
+        fun setRootAvailable(available: Boolean) {
+            if (isRootAvailable != available) {
+                isRootAvailable = available
+                notifyDataSetChanged()
+            }
         }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder =
@@ -544,7 +559,21 @@ class HomeFragment : Fragment() {
             when (item) {
                 is StorageCardItem.Primary -> {
                     binding.storageTitleText.setText(R.string.home_storage_title)
+                    binding.rootButton.isVisible = isRootAvailable
+                    binding.rootButton.setOnClickListener {
+                        it.performTickHaptic()
+                        onRootClick()
+                    }
                     binding.ejectButton.isVisible = false
+                    androidx.core.widget.TextViewCompat.setTextAppearance(
+                        binding.storageUsedText,
+                        com.google.android.material.R.style.TextAppearance_Material3_HeadlineLarge
+                    )
+                    binding.storageUsedText.setTypeface(null, android.graphics.Typeface.BOLD)
+                    binding.storageUsedText.maxLines = 1
+                    binding.storageUsedText.ellipsize = android.text.TextUtils.TruncateAt.END
+                    binding.storageSummaryText.maxLines = 1
+                    binding.storageSummaryText.ellipsize = android.text.TextUtils.TruncateAt.END
                     val primary = item.volume
                     if (primary != null) {
                         val usedText = primary.usedBytes.asFileSize().formatHumanReadable(context)
@@ -576,7 +605,17 @@ class HomeFragment : Fragment() {
                 is StorageCardItem.SecondaryVolume -> {
                     val vol = item.volume
                     binding.storageTitleText.text = vol.name
+                    binding.rootButton.isVisible = false
                     binding.ejectButton.isVisible = vol.storageVolume != null
+                    androidx.core.widget.TextViewCompat.setTextAppearance(
+                        binding.storageUsedText,
+                        com.google.android.material.R.style.TextAppearance_Material3_HeadlineLarge
+                    )
+                    binding.storageUsedText.setTypeface(null, android.graphics.Typeface.BOLD)
+                    binding.storageUsedText.maxLines = 1
+                    binding.storageUsedText.ellipsize = android.text.TextUtils.TruncateAt.END
+                    binding.storageSummaryText.maxLines = 1
+                    binding.storageSummaryText.ellipsize = android.text.TextUtils.TruncateAt.END
                     binding.ejectButton.setOnClickListener {
                         it.performConfirmHaptic()
                         onSecondaryVolumeEject(vol)
@@ -609,11 +648,40 @@ class HomeFragment : Fragment() {
                 }
                 is StorageCardItem.ConfiguredStorage -> {
                     val storage = item.storage
-                    binding.storageTitleText.setText(R.string.tools_section_storages)
+                    binding.storageTitleText.text = when (storage) {
+                        is com.lightning.files.storage.GoogleDriveStorage ->
+                            context.getString(R.string.storage_add_storage_google_drive)
+                        is com.lightning.files.storage.DropboxStorage ->
+                            context.getString(R.string.storage_add_storage_dropbox)
+                        is com.lightning.files.storage.OneDriveStorage ->
+                            context.getString(R.string.storage_add_storage_onedrive)
+                        is com.lightning.files.storage.S3Storage ->
+                            context.getString(R.string.storage_add_storage_s3)
+                        else -> context.getString(R.string.tools_section_storages)
+                    }
+                    binding.rootButton.isVisible = false
                     binding.ejectButton.isVisible = false
+                    androidx.core.widget.TextViewCompat.setTextAppearance(
+                        binding.storageUsedText,
+                        com.google.android.material.R.style.TextAppearance_Material3_TitleLarge
+                    )
+                    binding.storageUsedText.setTypeface(null, android.graphics.Typeface.BOLD)
+                    binding.storageUsedText.maxLines = 1
+                    binding.storageUsedText.ellipsize = android.text.TextUtils.TruncateAt.END
                     binding.storageUsedText.text = storage.getName(context)
-                    binding.storageSummaryText.text =
-                        storage.linuxPath ?: storage.path?.toString().orEmpty()
+                    binding.storageSummaryText.maxLines = 1
+                    binding.storageSummaryText.ellipsize = android.text.TextUtils.TruncateAt.END
+                    binding.storageSummaryText.text = when (storage) {
+                        is com.lightning.files.storage.GoogleDriveStorage ->
+                            if (!storage.customName.isNullOrBlank()) {
+                                storage.email
+                            } else {
+                                context.getString(R.string.storage_add_storage_google_drive)
+                            }
+                        else -> storage.linuxPath ?: storage.description.ifBlank {
+                            storage.path?.toString().orEmpty()
+                        }
+                    }
                     binding.storageProgress.isVisible = false
                     binding.storageCard.setOnClickListener {
                         it.performTickHaptic()

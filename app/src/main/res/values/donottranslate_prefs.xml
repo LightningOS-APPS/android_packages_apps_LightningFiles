@@ -74,6 +74,8 @@
     <bool name="pref_default_value_bottom_pill_frosted_glass">false</bool>
     <string name="pref_key_root_strategy">key_root_strategy</string>
     <string name="pref_default_value_root_strategy">1</string>
+    <string name="pref_key_mount_root_read_write">key_mount_root_read_write</string>
+    <bool name="pref_default_value_mount_root_read_write">false</bool>
     <string-array name="pref_entry_values_root_strategy">
         <item>0</item>
         <item>1</item>

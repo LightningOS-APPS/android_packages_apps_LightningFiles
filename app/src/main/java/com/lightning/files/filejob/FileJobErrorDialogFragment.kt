@@ -24,12 +24,15 @@ import com.lightning.files.R
 import com.lightning.files.compat.requireViewByIdCompat
 import com.lightning.files.databinding.FileJobErrorDialogViewBinding
 import com.lightning.files.provider.common.PosixFileStore
+import com.lightning.files.settings.Settings
+import com.lightning.files.settings.SettingsActivity
 import com.lightning.files.util.ActionState
 import com.lightning.files.util.ParcelableArgs
 import com.lightning.files.util.ParcelableParceler
 import com.lightning.files.util.ParcelableState
 import com.lightning.files.util.RemoteCallback
 import com.lightning.files.util.args
+import com.lightning.files.util.createIntent
 import com.lightning.files.util.finish
 import com.lightning.files.util.getArgs
 import com.lightning.files.util.getState
@@ -40,6 +43,8 @@ import com.lightning.files.util.putArgs
 import com.lightning.files.util.putState
 import com.lightning.files.util.readParcelable
 import com.lightning.files.util.showToast
+import com.lightning.files.util.startActivitySafe
+import com.lightning.files.util.valueCompat
 import com.lightning.files.util.viewModels
 
 class FileJobErrorDialogFragment : AppCompatDialogFragment() {
@@ -57,17 +62,28 @@ class FileJobErrorDialogFragment : AppCompatDialogFragment() {
         outState.putState(State(binding.allCheck.isChecked))
     }
 
-    override fun onCreateDialog(savedInstanceState: Bundle?): Dialog =
-        MaterialAlertDialogBuilder(requireContext(), theme)
+    override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
+        val readOnlyStore = args.readOnlyFileStore
+        val mountRwEnabled = Settings.MOUNT_ROOT_READ_WRITE.valueCompat
+        val message = if (readOnlyStore != null && !mountRwEnabled) {
+            val prompt = getString(
+                R.string.file_job_remount_enable_setting_message,
+                readOnlyStore.name()
+            )
+            "${args.message}\n\n$prompt"
+        } else {
+            args.message
+        }
+        return MaterialAlertDialogBuilder(requireContext(), theme)
             .setTitle(args.title)
-            .setMessage(args.message)
+            .setMessage(message)
             .apply {
                 binding = FileJobErrorDialogViewBinding.inflate(context.layoutInflater)
-                val hasReadOnlyFileStore = args.readOnlyFileStore != null
+                val hasReadOnlyFileStore = readOnlyStore != null
                 binding.remountButton.isVisible = hasReadOnlyFileStore
                 if (hasReadOnlyFileStore) {
                     updateRemountButton()
-                    binding.remountButton.setOnClickListener { remount() }
+                    binding.remountButton.setOnClickListener { onRemountOrSettingsClick() }
                 }
                 binding.allSpace.isVisible = !hasReadOnlyFileStore && args.showAll
                 binding.allCheck.isVisible = args.showAll
@@ -86,6 +102,30 @@ class FileJobErrorDialogFragment : AppCompatDialogFragment() {
             .setNeutralButton(args.neutralButtonText, ::onDialogButtonClick)
             .create()
             .apply { setCanceledOnTouchOutside(false) }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (args.readOnlyFileStore != null) {
+            updateRemountButton()
+        }
+    }
+
+    private fun onRemountOrSettingsClick() {
+        if (!Settings.MOUNT_ROOT_READ_WRITE.valueCompat) {
+            startActivitySafe(
+                SettingsActivity::class.createIntent().putArgs(
+                    SettingsActivity.Args(
+                        openCategoryXmlRes = R.xml.settings_storage_browsing,
+                        openCategoryTitle = getString(R.string.settings_category_storage_browsing),
+                        highlightPreferenceKey = getString(R.string.pref_key_mount_root_read_write)
+                    )
+                )
+            )
+            return
+        }
+        remount()
+    }
 
     private fun remount() {
         if (!viewModel.remountState.value.isReady || !args.readOnlyFileStore!!.isReadOnly) {
@@ -108,6 +148,10 @@ class FileJobErrorDialogFragment : AppCompatDialogFragment() {
     }
 
     private fun updateRemountButton() {
+        if (!Settings.MOUNT_ROOT_READ_WRITE.valueCompat) {
+            binding.remountButton.setText(R.string.file_job_remount_open_settings)
+            return
+        }
         val textRes = when {
             viewModel.remountState.value.isRunning -> R.string.file_job_remount_loading_format
             args.readOnlyFileStore!!.isReadOnly -> R.string.file_job_remount_format

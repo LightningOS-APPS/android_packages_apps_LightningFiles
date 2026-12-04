@@ -6,15 +6,27 @@
 
 package com.lightning.files.settings
 
+import android.animation.ArgbEvaluator
+import android.animation.ValueAnimator
 import android.annotation.SuppressLint
+import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
+import android.view.View
 import androidx.annotation.XmlRes
+import androidx.lifecycle.lifecycleScope
 import androidx.preference.Preference
 import androidx.preference.PreferenceCategory
 import androidx.preference.PreferenceGroup
+import androidx.preference.PreferenceGroupAdapter
+import androidx.preference.SwitchPreferenceCompat
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.parcelize.Parcelize
 import com.lightning.files.R
+import com.lightning.files.provider.common.PosixFileStore
+import com.lightning.files.provider.common.getFileStore
 import com.lightning.files.theme.ThemeMode
 import com.lightning.files.theme.custom.CustomThemeHelper
 import com.lightning.files.theme.custom.ThemeColor
@@ -23,6 +35,9 @@ import com.lightning.files.theme.night.NightModeHelper
 import com.lightning.files.ui.PreferenceFragmentCompat
 import com.lightning.files.util.ParcelableArgs
 import com.lightning.files.util.args
+import com.lightning.files.util.getColorByAttr
+import com.lightning.files.util.showToast
+import java8.nio.file.Paths
 
 class SettingsPreferenceFragment : PreferenceFragmentCompat() {
     private val args by args<Args>()
@@ -49,6 +64,59 @@ class SettingsPreferenceFragment : PreferenceFragmentCompat() {
                     val activity = requireActivity() as SettingsActivity
                     activity.setApplicationLocalesPre33(locales)
                 }
+            }
+        }
+
+        findPreference<SwitchPreferenceCompat>(getString(R.string.pref_key_mount_root_read_write))
+            ?.setOnPreferenceChangeListener { _, newValue ->
+                if (newValue == true) {
+                    remountRootReadWrite()
+                }
+                true
+            }
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        val highlightKey = args.highlightPreferenceKey ?: return
+        val pref = findPreference<Preference>(highlightKey) ?: return
+        scrollToPreference(pref)
+        listView?.postDelayed({
+            val adapter = listView?.adapter as? PreferenceGroupAdapter ?: return@postDelayed
+            val position = adapter.getPreferenceAdapterPosition(pref)
+            if (position < 0) return@postDelayed
+            val holder = listView?.findViewHolderForAdapterPosition(position)
+            val targetView = holder?.itemView ?: return@postDelayed
+            val highlightColor = requireContext().getColorByAttr(
+                com.google.android.material.R.attr.colorSecondaryContainer
+            )
+            ValueAnimator.ofObject(ArgbEvaluator(), Color.TRANSPARENT, highlightColor, Color.TRANSPARENT)
+                .apply {
+                    duration = 1600
+                    repeatCount = 1
+                    addUpdateListener { anim ->
+                        targetView.setBackgroundColor(anim.animatedValue as Int)
+                    }
+                    start()
+                }
+        }, 250)
+    }
+
+    private fun remountRootReadWrite() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            val error = withContext(Dispatchers.IO) {
+                try {
+                    val fileStore = Paths.get("/").getFileStore() as? PosixFileStore
+                    if (fileStore != null && fileStore.isReadOnly) {
+                        fileStore.isReadOnly = false
+                    }
+                    null
+                } catch (e: Exception) {
+                    e
+                }
+            }
+            if (error != null && isAdded) {
+                showToast(getString(R.string.settings_mount_root_read_write_failed))
             }
         }
     }
@@ -173,7 +241,8 @@ class SettingsPreferenceFragment : PreferenceFragmentCompat() {
     class Args(
         @XmlRes val xmlRes: Int = R.xml.settings_root,
         val title: String? = null,
-        val searchQuery: String? = null
+        val searchQuery: String? = null,
+        val highlightPreferenceKey: String? = null
     ) : ParcelableArgs
 
     interface Host {

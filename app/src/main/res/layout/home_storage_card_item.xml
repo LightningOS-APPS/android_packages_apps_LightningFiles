@@ -47,6 +47,21 @@
                 android:textColor="?colorSecondary" />
 
             <TextView
+                android:id="@+id/rootButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/lightning_pill_container"
+                android:backgroundTint="?colorSecondaryContainer"
+                android:foreground="?selectableItemBackgroundBorderless"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="4dp"
+                android:text="@string/home_storage_root_pill"
+                android:textAppearance="?textAppearanceLabelSmall"
+                android:textColor="?colorOnSecondaryContainer"
+                android:visibility="gone" />
+
+            <TextView
                 android:id="@+id/ejectButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"

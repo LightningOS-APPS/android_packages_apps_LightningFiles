@@ -96,5 +96,10 @@ class SettingsActivity : AppActivity(), OnThemeChangedListener, OnNightModeChang
     }
 
     @Parcelize
-    class Args(val savedInstanceState: @WriteWith<BundleParceler> Bundle?) : ParcelableArgs
+    class Args(
+        val savedInstanceState: @WriteWith<BundleParceler> Bundle? = null,
+        val openCategoryXmlRes: Int = 0,
+        val openCategoryTitle: String? = null,
+        val highlightPreferenceKey: String? = null
+    ) : ParcelableArgs
 }

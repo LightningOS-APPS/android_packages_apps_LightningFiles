@@ -222,6 +222,8 @@
     <string name="file_job_remount_format">Remount “%1$s” as read-write</string>
     <string name="file_job_remount_loading_format">Remounting “%1$s” as read-write…</string>
     <string name="file_job_remount_success_format">“%1$s” has been remounted as read-write</string>
+    <string name="file_job_remount_enable_setting_message">Enable “Mount as read-write” in Settings to modify files on “%1$s”.</string>
+    <string name="file_job_remount_open_settings">Open Settings</string>
     <string name="file_job_action_all">Apply this action to all files</string>
 
     <string name="file_open_apk_message">This file is an Android package. Do you want to install it, or view its contents?</string>
@@ -1038,6 +1040,10 @@
     <string name="settings_bookmark_directory_list_title" translatable="false">@string/settings_bookmark_directories_title</string>
     <string name="settings_bookmark_directory_list_empty" translatable="false">@string/settings_bookmark_directories_summary_empty</string>
     <string name="settings_root_strategy_title">Root access mode</string>
+    <string name="settings_mount_root_read_write_title">Mount as read-write</string>
+    <string name="settings_mount_root_read_write_summary">Allow remounting read-only system partitions such as / as read-write when modifying files</string>
+    <string name="settings_mount_root_read_write_failed">Could not remount “/” as read-write</string>
+    <string name="home_storage_root_pill">Root /</string>
     <plurals name="settings_root_strategy_message_format">
         <item quantity="one">You have %1$,d file operation running and changing root access mode now may result in unexpected error. Are you sure you want to change it now?</item>
         <item quantity="other">You have %1$,d file operations running and changing root access mode now may result in unexpected error. Are you sure you want to change it now?</item>

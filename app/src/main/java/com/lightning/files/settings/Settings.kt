@@ -201,6 +201,12 @@ object Settings {
             RootStrategy::class.java
         )
 
+    val MOUNT_ROOT_READ_WRITE: SettingLiveData<Boolean> =
+        BooleanSettingLiveData(
+            R.string.pref_key_mount_root_read_write,
+            R.bool.pref_default_value_mount_root_read_write
+        )
+
     val ARCHIVE_FILE_NAME_ENCODING: SettingLiveData<String> =
         StringSettingLiveData(
             R.string.pref_key_archive_file_name_encoding,
