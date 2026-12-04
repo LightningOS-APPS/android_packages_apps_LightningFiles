@@ -68,6 +68,8 @@
     <string name="pref_key_pinned_directories">key_pinned_directories</string>
     <string name="pref_key_home_show_recent_files">key_home_show_recent_files</string>
     <bool name="pref_default_value_home_show_recent_files">true</bool>
+    <string name="pref_key_bottom_pill_frosted_glass">key_bottom_pill_frosted_glass</string>
+    <bool name="pref_default_value_bottom_pill_frosted_glass">false</bool>
     <string name="pref_key_root_strategy">key_root_strategy</string>
     <string name="pref_default_value_root_strategy">1</string>
     <string-array name="pref_entry_values_root_strategy">

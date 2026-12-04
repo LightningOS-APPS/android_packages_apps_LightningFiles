@@ -10,12 +10,24 @@
 package com.lightning.files.home
 
 import android.content.Intent
+import android.content.res.ColorStateList
+import android.content.res.Configuration
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.PorterDuff
+import android.graphics.RenderEffect
+import android.graphics.Shader
+import android.graphics.drawable.GradientDrawable
+import android.os.Build
 import android.os.Bundle
 import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.ViewTreeObserver
 import androidx.activity.OnBackPressedCallback
+import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.Insets
 import androidx.core.view.GravityCompat
 import androidx.core.view.ViewCompat
@@ -37,7 +49,10 @@ import com.lightning.files.navigation.NavigationFragment
 import com.lightning.files.settings.Settings
 import com.lightning.files.util.ParcelableArgs
 import com.lightning.files.util.args
+import com.lightning.files.util.dpToDimension
 import com.lightning.files.util.dpToDimensionPixelSize
+import com.lightning.files.util.getColorByAttr
+import com.lightning.files.util.getDimensionPixelSizeByAttr
 import com.lightning.files.util.putArgs
 import com.lightning.files.util.valueCompat
 
@@ -57,6 +72,14 @@ class MainFragment :
     private var returnEntryPath: Path? = null
     private var isBrowseActionModeActive: Boolean = false
     private var isUpdatingBottomNavSelection: Boolean = false
+    private var isFrostedGlassEnabled: Boolean = false
+    private var isCapturingBackdrop: Boolean = false
+    private var frostedBitmap: Bitmap? = null
+    private var frostedCanvas: Canvas? = null
+    private val frostedPreDrawListener = ViewTreeObserver.OnPreDrawListener {
+        updateFrostedBackdrop()
+        true
+    }
     private var pendingBrowsePath: Path? = null
     private var pendingExpandSearch: Boolean = false
     private val browseCurrentPathLiveData = MutableLiveData<Path>()
@@ -226,10 +249,22 @@ class MainFragment :
             backPressedCallback
         )
 
+        Settings.BOTTOM_PILL_FROSTED_GLASS.observe(viewLifecycleOwner) { frosted ->
+            applyBottomPillStyle(frosted == true)
+        }
+
         if (savedInstanceState == null && currentTabId != R.id.nav_home &&
             currentTabId != R.id.nav_browse) {
             switchToTab(currentTabId)
         }
+    }
+
+    override fun onDestroyView() {
+        binding.fragmentContainer.viewTreeObserver.removeOnPreDrawListener(frostedPreDrawListener)
+        frostedBitmap?.recycle()
+        frostedBitmap = null
+        frostedCanvas = null
+        super.onDestroyView()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -299,6 +334,129 @@ class MainFragment :
                 pendingExpandSearch = false
                 browseFragment?.expandSearchFromHost()
             }
+        }
+    }
+
+    private fun applyBottomPillStyle(frosted: Boolean) {
+        isFrostedGlassEnabled = frosted
+        val context = requireContext()
+        val card = binding.bottomNavPillCard
+        val backdrop = binding.bottomNavFrostedBackdrop
+        val observer = binding.fragmentContainer.viewTreeObserver
+        observer.removeOnPreDrawListener(frostedPreDrawListener)
+
+        if (frosted) {
+            val isNight = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+                Configuration.UI_MODE_NIGHT_YES
+            val surfaceLow =
+                context.getColorByAttr(com.google.android.material.R.attr.colorSurfaceContainerLow)
+            val surfaceHigh =
+                context.getColorByAttr(com.google.android.material.R.attr.colorSurfaceContainerHigh)
+            val primary = context.getColorByAttr(androidx.appcompat.R.attr.colorPrimary)
+            val primaryContainer =
+                context.getColorByAttr(com.google.android.material.R.attr.colorPrimaryContainer)
+
+            val baseGlass = ColorUtils.blendARGB(surfaceLow, surfaceHigh, 0.35f)
+            val glassTint = if (isNight) {
+                ColorUtils.setAlphaComponent(baseGlass, 196)
+            } else {
+                ColorUtils.setAlphaComponent(
+                    ColorUtils.blendARGB(baseGlass, Color.WHITE, 0.35f),
+                    206
+                )
+            }
+            backdrop.isVisible = true
+            backdrop.setColorFilter(glassTint, PorterDuff.Mode.SRC_OVER)
+            backdrop.foreground = GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(
+                    ColorUtils.setAlphaComponent(Color.WHITE, if (isNight) 22 else 72),
+                    Color.TRANSPARENT
+                )
+            )
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                backdrop.setRenderEffect(
+                    RenderEffect.createBlurEffect(36f, 36f, Shader.TileMode.CLAMP)
+                )
+            }
+            card.setCardBackgroundColor(ColorStateList.valueOf(Color.TRANSPARENT))
+            card.strokeColor = if (isNight) {
+                ColorUtils.setAlphaComponent(Color.WHITE, 46)
+            } else {
+                ColorUtils.setAlphaComponent(Color.WHITE, 190)
+            }
+            card.strokeWidth = context.dpToDimensionPixelSize(1)
+            card.cardElevation = context.dpToDimension(10)
+
+            val indicatorColor = if (isNight) {
+                ColorUtils.setAlphaComponent(
+                    ColorUtils.blendARGB(primaryContainer, primary, 0.18f),
+                    195
+                )
+            } else {
+                ColorUtils.setAlphaComponent(
+                    ColorUtils.blendARGB(primaryContainer, Color.WHITE, 0.28f),
+                    215
+                )
+            }
+            binding.bottomNavigation.itemActiveIndicatorColor =
+                ColorStateList.valueOf(indicatorColor)
+
+            observer.addOnPreDrawListener(frostedPreDrawListener)
+            card.post { updateFrostedBackdrop() }
+        } else {
+            backdrop.isVisible = false
+            backdrop.setImageBitmap(null)
+            backdrop.foreground = null
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                backdrop.setRenderEffect(null)
+            }
+            val surfaceLow =
+                context.getColorByAttr(com.google.android.material.R.attr.colorSurfaceContainerLow)
+            val primaryContainer =
+                context.getColorByAttr(com.google.android.material.R.attr.colorPrimaryContainer)
+            card.setCardBackgroundColor(ColorStateList.valueOf(surfaceLow))
+            card.strokeColor = context.getColorByAttr(R.attr.colorCardStroke)
+            card.strokeWidth = context.getDimensionPixelSizeByAttr(R.attr.cardStrokeWidth)
+            card.cardElevation = context.dpToDimension(6)
+            binding.bottomNavigation.itemActiveIndicatorColor =
+                ColorStateList.valueOf(primaryContainer)
+        }
+    }
+
+    private fun updateFrostedBackdrop() {
+        if (!isFrostedGlassEnabled || isCapturingBackdrop || !isAdded) return
+        val card = binding.bottomNavPillCard
+        val content = binding.fragmentContainer
+        if (!card.isVisible || card.width <= 0 || card.height <= 0 ||
+            content.width <= 0 || content.height <= 0
+        ) {
+            return
+        }
+        val scale = 0.14f
+        val targetWidth = (card.width * scale).toInt().coerceAtLeast(1)
+        val targetHeight = (card.height * scale).toInt().coerceAtLeast(1)
+        val bitmap = frostedBitmap?.takeIf {
+            !it.isRecycled && it.width == targetWidth && it.height == targetHeight
+        } ?: Bitmap.createBitmap(targetWidth, targetHeight, Bitmap.Config.ARGB_8888).also {
+            frostedBitmap?.recycle()
+            frostedBitmap = it
+            frostedCanvas = Canvas(it)
+        }
+        val canvas = frostedCanvas ?: return
+        isCapturingBackdrop = true
+        try {
+            val surfaceColor =
+                requireContext().getColorByAttr(com.google.android.material.R.attr.colorSurface)
+            canvas.drawColor(surfaceColor)
+            canvas.save()
+            canvas.scale(scale, scale)
+            canvas.translate(-card.x, -card.y)
+            runCatching { content.draw(canvas) }
+            canvas.restore()
+            binding.bottomNavFrostedBackdrop.setImageBitmap(bitmap)
+        } finally {
+            isCapturingBackdrop = false
         }
     }
 

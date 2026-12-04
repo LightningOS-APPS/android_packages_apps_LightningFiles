@@ -429,6 +429,8 @@
     <string name="settings_search_empty">No matching settings</string>
     <string name="settings_home_show_recent_files_title">Show recent files</string>
     <string name="settings_home_show_recent_files_summary">Display recently modified files on the Home dashboard</string>
+    <string name="settings_bottom_pill_frosted_glass_title">Frosted glass bottom bar</string>
+    <string name="settings_bottom_pill_frosted_glass_summary">Apply a translucent frosted glass effect to the navigation pill</string>
 
     <string name="file_item_description_separator">\u0020\u0020\u0020\u0020</string>
     <string name="file_item_directory_empty">Empty</string>

@@ -16,6 +16,7 @@ import com.lightning.files.app.application
 fun initializeCoil() {
     Coil.setImageLoader(
         ImageLoader.Builder(application)
+            .allowHardware(false)
             .components {
                 add(AppIconApplicationInfoKeyer())
                 add(AppIconApplicationInfoFetcherFactory(application))

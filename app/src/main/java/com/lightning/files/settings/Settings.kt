@@ -183,6 +183,12 @@ object Settings {
             R.bool.pref_default_value_home_show_recent_files
         )
 
+    val BOTTOM_PILL_FROSTED_GLASS: SettingLiveData<Boolean> =
+        BooleanSettingLiveData(
+            R.string.pref_key_bottom_pill_frosted_glass,
+            R.bool.pref_default_value_bottom_pill_frosted_glass
+        )
+
     val ROOT_STRATEGY: SettingLiveData<RootStrategy> =
         EnumSettingLiveData(
             R.string.pref_key_root_strategy, R.string.pref_default_value_root_strategy,

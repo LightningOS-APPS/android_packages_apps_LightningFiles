@@ -29,4 +29,10 @@
         android:entries="@array/settings_file_name_ellipsize_entries"
         android:entryValues="@array/pref_entry_values_file_name_ellipsize"
         app:useSimpleSummaryProvider="true" />
+
+    <SwitchPreferenceCompat
+        android:key="@string/pref_key_bottom_pill_frosted_glass"
+        android:title="@string/settings_bottom_pill_frosted_glass_title"
+        android:summary="@string/settings_bottom_pill_frosted_glass_summary"
+        android:defaultValue="@bool/pref_default_value_bottom_pill_frosted_glass" />
 </PreferenceScreen>

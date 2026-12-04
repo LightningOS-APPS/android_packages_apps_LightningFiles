@@ -44,18 +44,31 @@
                 app:strokeColor="?colorCardStroke"
                 app:strokeWidth="?cardStrokeWidth">
 
-                <com.google.android.material.bottomnavigation.BottomNavigationView
-                    android:id="@+id/bottomNavigation"
+                <FrameLayout
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:background="@android:color/transparent"
-                    android:minHeight="62dp"
-                    app:elevation="0dp"
-                    app:itemActiveIndicatorStyle="@style/Widget.Lightning.BottomNavigationView.ActiveIndicator"
-                    app:itemIconTint="@color/lightning_bottom_nav_item_color"
-                    app:itemTextColor="@color/lightning_bottom_nav_item_color"
-                    app:labelVisibilityMode="labeled"
-                    app:menu="@menu/main_bottom_navigation" />
+                    android:layout_height="wrap_content">
+
+                    <ImageView
+                        android:id="@+id/bottomNavFrostedBackdrop"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:contentDescription="@null"
+                        android:scaleType="fitXY"
+                        android:visibility="gone" />
+
+                    <com.google.android.material.bottomnavigation.BottomNavigationView
+                        android:id="@+id/bottomNavigation"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="@android:color/transparent"
+                        android:minHeight="62dp"
+                        app:elevation="0dp"
+                        app:itemActiveIndicatorStyle="@style/Widget.Lightning.BottomNavigationView.ActiveIndicator"
+                        app:itemIconTint="@color/lightning_bottom_nav_item_color"
+                        app:itemTextColor="@color/lightning_bottom_nav_item_color"
+                        app:labelVisibilityMode="labeled"
+                        app:menu="@menu/main_bottom_navigation" />
+                </FrameLayout>
             </com.google.android.material.card.MaterialCardView>
         </FrameLayout>
     </com.lightning.files.ui.IgnoreFitsSystemWindowsFullyDraggableDrawerContentLayout>
