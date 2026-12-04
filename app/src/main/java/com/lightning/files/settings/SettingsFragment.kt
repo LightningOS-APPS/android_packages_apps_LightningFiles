@@ -13,6 +13,8 @@ import android.view.ViewGroup
 import androidx.activity.OnBackPressedCallback
 import androidx.annotation.XmlRes
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.widget.SearchView
+import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentTransaction
 import androidx.fragment.app.commit
@@ -23,8 +25,16 @@ import com.lightning.files.util.putArgs
 class SettingsFragment : Fragment(), SettingsPreferenceFragment.Host {
     private lateinit var binding: SettingsFragmentBinding
 
+    private var currentSearchQuery: String = ""
+
     private val backPressedCallback = object : OnBackPressedCallback(true) {
         override fun handleOnBackPressed() {
+            if (currentSearchQuery.isNotBlank()) {
+                binding.searchView.setQuery("", false)
+                binding.searchView.clearFocus()
+                applySearchQuery("")
+                return
+            }
             if (childFragmentManager.backStackEntryCount > 0) {
                 childFragmentManager.popBackStack()
                 return
@@ -64,6 +74,8 @@ class SettingsFragment : Fragment(), SettingsPreferenceFragment.Host {
             childFragmentManager.commit {
                 add(R.id.preferenceContainer, rootFragment)
             }
+        } else {
+            currentSearchQuery = savedInstanceState.getString(STATE_SEARCH_QUERY, "")
         }
 
         childFragmentManager.addOnBackStackChangedListener {
@@ -71,10 +83,33 @@ class SettingsFragment : Fragment(), SettingsPreferenceFragment.Host {
         }
         updateToolbarTitle()
 
+        binding.searchView.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
+            override fun onQueryTextSubmit(query: String?): Boolean {
+                applySearchQuery(query.orEmpty())
+                binding.searchView.clearFocus()
+                return true
+            }
+
+            override fun onQueryTextChange(newText: String?): Boolean {
+                applySearchQuery(newText.orEmpty())
+                return true
+            }
+        })
+
+        if (currentSearchQuery.isNotBlank()) {
+            binding.searchView.setQuery(currentSearchQuery, false)
+            applySearchQuery(currentSearchQuery)
+        }
+
         requireActivity().onBackPressedDispatcher.addCallback(
             viewLifecycleOwner,
             backPressedCallback
         )
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(STATE_SEARCH_QUERY, currentSearchQuery)
     }
 
     override fun openCategory(@XmlRes xmlRes: Int, title: String) {
@@ -88,9 +123,34 @@ class SettingsFragment : Fragment(), SettingsPreferenceFragment.Host {
         }
     }
 
+    private fun applySearchQuery(rawQuery: String) {
+        val query = rawQuery.trim()
+        currentSearchQuery = query
+        if (query.isEmpty()) {
+            binding.searchContainer.isVisible = false
+            binding.preferenceContainer.isVisible = true
+            childFragmentManager.findFragmentById(R.id.searchContainer)?.let { existing ->
+                childFragmentManager.commit { remove(existing) }
+            }
+        } else {
+            binding.searchContainer.isVisible = true
+            binding.preferenceContainer.isVisible = false
+            val searchFragment = SettingsPreferenceFragment().putArgs(
+                SettingsPreferenceFragment.Args(searchQuery = query)
+            )
+            childFragmentManager.commit {
+                replace(R.id.searchContainer, searchFragment)
+            }
+        }
+    }
+
     private fun updateToolbarTitle() {
         val current = childFragmentManager.findFragmentById(R.id.preferenceContainer)
             as? SettingsPreferenceFragment
         binding.toolbar.title = current?.pageTitle ?: getString(R.string.settings_title)
+    }
+
+    companion object {
+        private const val STATE_SEARCH_QUERY = "search_query"
     }
 }

@@ -6,10 +6,13 @@
 
 package com.lightning.files.settings
 
+import android.annotation.SuppressLint
 import android.os.Build
 import android.os.Bundle
 import androidx.annotation.XmlRes
 import androidx.preference.Preference
+import androidx.preference.PreferenceCategory
+import androidx.preference.PreferenceGroup
 import kotlinx.parcelize.Parcelize
 import com.lightning.files.R
 import com.lightning.files.theme.ThemeMode
@@ -29,9 +32,14 @@ class SettingsPreferenceFragment : PreferenceFragmentCompat() {
         get() = args.title
 
     override fun onCreatePreferencesFix(savedInstanceState: Bundle?, rootKey: String?) {
-        addPreferencesFromResource(args.xmlRes)
-        if (args.xmlRes == R.xml.settings_root) {
-            bindRootCategoryClicks()
+        val query = args.searchQuery?.trim().orEmpty()
+        if (query.isNotEmpty()) {
+            buildSearchResultsScreen(query)
+        } else {
+            addPreferencesFromResource(args.xmlRes)
+            if (args.xmlRes == R.xml.settings_root) {
+                bindRootCategoryClicks()
+            }
         }
 
         localePreference = preferenceScreen.findPreference(getString(R.string.pref_key_locale))
@@ -56,6 +64,72 @@ class SettingsPreferenceFragment : PreferenceFragmentCompat() {
             findPreference<Preference>(key)?.setOnPreferenceClickListener { pref ->
                 (parentFragment as? Host)?.openCategory(xmlRes, pref.title?.toString().orEmpty())
                 true
+            }
+        }
+    }
+
+    @SuppressLint("RestrictedApi")
+    private fun buildSearchResultsScreen(query: String) {
+        val context = requireContext()
+        val screen = preferenceManager.createPreferenceScreen(context)
+        preferenceScreen = screen
+
+        val categories = listOf(
+            R.xml.settings_appearance to getString(R.string.settings_category_appearance),
+            R.xml.settings_home to getString(R.string.settings_category_home),
+            R.xml.settings_storage_browsing to getString(R.string.settings_category_storage_browsing),
+            R.xml.settings_files_previews to getString(R.string.settings_category_files_previews)
+        )
+
+        var totalMatches = 0
+        for ((xmlRes, categoryTitle) in categories) {
+            val inflated = preferenceManager.inflateFromResource(context, xmlRes, null)
+            val categoryMatches = mutableListOf<Pair<PreferenceGroup, Preference>>()
+            collectMatchingPreferences(inflated, categoryTitle, query, categoryMatches)
+            if (categoryMatches.isNotEmpty()) {
+                val categoryHeader = PreferenceCategory(context).apply {
+                    title = categoryTitle
+                }
+                screen.addPreference(categoryHeader)
+                for ((parentGroup, pref) in categoryMatches) {
+                    parentGroup.removePreference(pref)
+                    categoryHeader.addPreference(pref)
+                    totalMatches++
+                }
+            }
+        }
+
+        if (totalMatches == 0) {
+            screen.addPreference(
+                Preference(context).apply {
+                    title = getString(R.string.settings_search_empty)
+                    isSelectable = false
+                }
+            )
+        }
+    }
+
+    private fun collectMatchingPreferences(
+        group: PreferenceGroup,
+        categoryTitle: String,
+        query: String,
+        out: MutableList<Pair<PreferenceGroup, Preference>>
+    ) {
+        for (i in 0 until group.preferenceCount) {
+            val pref = group.getPreference(i)
+            if (!pref.isVisible) {
+                continue
+            }
+            if (pref is PreferenceGroup) {
+                collectMatchingPreferences(pref, categoryTitle, query, out)
+            } else {
+                val titleMatch = pref.title?.toString()?.contains(query, ignoreCase = true) == true
+                val summaryMatch =
+                    pref.summary?.toString()?.contains(query, ignoreCase = true) == true
+                val categoryMatch = categoryTitle.contains(query, ignoreCase = true)
+                if (titleMatch || summaryMatch || categoryMatch) {
+                    out += group to pref
+                }
             }
         }
     }
@@ -98,7 +172,8 @@ class SettingsPreferenceFragment : PreferenceFragmentCompat() {
     @Parcelize
     class Args(
         @XmlRes val xmlRes: Int = R.xml.settings_root,
-        val title: String? = null
+        val title: String? = null,
+        val searchQuery: String? = null
     ) : ParcelableArgs
 
     interface Host {
