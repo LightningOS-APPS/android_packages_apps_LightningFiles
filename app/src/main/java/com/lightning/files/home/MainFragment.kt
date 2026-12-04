@@ -176,6 +176,12 @@ class MainFragment :
 
         val pillInitialBottomMargin =
             (binding.bottomNavPillCard.layoutParams as ViewGroup.MarginLayoutParams).bottomMargin
+        if (resources.configuration.smallestScreenWidthDp >= 600) {
+            binding.bottomNavPillCard.updateLayoutParams<android.widget.FrameLayout.LayoutParams> {
+                width = requireContext().dpToDimensionPixelSize(460)
+                gravity = android.view.Gravity.BOTTOM or android.view.Gravity.CENTER_HORIZONTAL
+            }
+        }
         val pillMarginGap = requireContext().dpToDimensionPixelSize(12)
         ViewCompat.setOnApplyWindowInsetsListener(binding.bottomNavPillCard) { view, insets ->
             val sysBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())

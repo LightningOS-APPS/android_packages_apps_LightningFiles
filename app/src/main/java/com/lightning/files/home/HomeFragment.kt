@@ -244,17 +244,18 @@ class HomeFragment : Fragment() {
             updateRecentFilesDisplay()
         }
 
+        val gridSpanCount = resources.getInteger(R.integer.home_grid_span_count)
         categoryAdapter = CategoryGridAdapter { category ->
             startActivitySafe(CategoryBrowserActivity.createIntent(requireContext(), category))
         }
-        binding.categoriesRecyclerView.layoutManager = GridLayoutManager(context, 3)
+        binding.categoriesRecyclerView.layoutManager = GridLayoutManager(context, gridSpanCount)
         binding.categoriesRecyclerView.adapter = categoryAdapter
 
         pinnedAdapter = PinnedAdapter(
             onClick = { item -> host?.openBrowseAt(item.path) },
             onLongClick = { anchor, item -> showPinnedItemMenu(anchor, item) }
         )
-        binding.pinnedRecyclerView.layoutManager = GridLayoutManager(context, 3)
+        binding.pinnedRecyclerView.layoutManager = GridLayoutManager(context, gridSpanCount)
         binding.pinnedRecyclerView.adapter = pinnedAdapter
 
         recentAdapter = RecentAdapter(

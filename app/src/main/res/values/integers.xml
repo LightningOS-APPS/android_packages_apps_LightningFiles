@@ -18,4 +18,6 @@
 
     <!-- SevenZOutputFile requires SeekableByteChannel which requires Android N. -->
     <integer name="create_archive_type_seven_z_visibility">@integer/visibility_gone</integer>
+
+    <integer name="home_grid_span_count">3</integer>
 </resources>

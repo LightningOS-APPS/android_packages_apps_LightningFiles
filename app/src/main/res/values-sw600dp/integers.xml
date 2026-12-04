@@ -8,4 +8,5 @@
 <resources>
 
     <integer name="file_list_toolbar_scroll_flags">@integer/scrollFlags_noScroll</integer>
+    <integer name="home_grid_span_count">6</integer>
 </resources>
