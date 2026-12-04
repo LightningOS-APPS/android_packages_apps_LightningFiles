@@ -18,6 +18,7 @@
 
     <style name="Preference.MaterialFiles.Material3.SwitchPreferenceCompat" parent="Preference.SwitchPreferenceCompat.Material">
         <item name="android:widgetLayout">@layout/switch_preference_compat_widget_material3</item>
+        <item name="singleLineTitle">false</item>
     </style>
 
     <style name="Preference.Lightning.Category" parent="Preference.Category.Material">
@@ -159,6 +160,10 @@
         <item name="dividerVerticalPadding">@dimen/design_navigation_separator_vertical_padding</item>
     </style>
 
+    <style name="Widget.Lightning.BottomNavigationView.ActiveIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+        <item name="android:color">?colorPrimaryContainer</item>
+    </style>
+
     <style name="Widget.MaterialFiles.Material3.TabLayout" parent="Widget.Material3.TabLayout">
         <item name="android:background">@android:color/transparent</item>
         <item name="tabIndicatorColor">?colorPrimary</item>
@@ -174,10 +179,8 @@
         <item name="subtitleTextColor">?colorOnSurfaceVariant</item>
     </style>
 
-    <style name="TextAppearance.Lightning.Toolbar.Title" parent="TextAppearance.Material3.TitleMedium">
-        <item name="android:textSize">19sp</item>
-        <item name="fontFamily">@string/m3_ref_typeface_plain_medium</item>
-        <item name="android:fontFamily">@string/m3_ref_typeface_plain_medium</item>
+    <style name="TextAppearance.Lightning.Toolbar.Title" parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="android:textStyle">bold</item>
     </style>
 
     <style name="Widget.Lightning.SearchView" parent="Widget.AppCompat.SearchView.ActionBar">

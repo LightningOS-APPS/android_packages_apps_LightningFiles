@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!--
+  ~ Copyright (c) 2026 LightningOS
+  ~
+  ~ This program is free software: you can redistribute it and/or modify
+  ~ it under the terms of the GNU General Public License as published by
+  ~ the Free Software Foundation, either version 3 of the License, or
+  ~ (at your option) any later version.
+  -->
+
+<!-- Material 3 Expressive 4-lobed Cookie container -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M24,3.5 C30.5,3.5 34.2,4.8 38.7,9.3 C43.2,13.8 44.5,17.5 44.5,24 C44.5,30.5 43.2,34.2 38.7,38.7 C34.2,43.2 30.5,44.5 24,44.5 C17.5,44.5 13.8,43.2 9.3,38.7 C4.8,34.2 3.5,30.5 3.5,24 C3.5,17.5 4.8,13.8 9.3,9.3 C13.8,4.8 17.5,3.5 24,3.5 Z" />
+</vector>
