@@ -247,10 +247,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             binding.drawerLayout?.setDrawerLockMode(DrawerLayout.LOCK_MODE_LOCKED_CLOSED)
             binding.persistentDrawerLayout?.closeDrawer(GravityCompat.START)
             if (isEmbeddedPane) {
-                binding.toolbar.setTitle(R.string.launcher_app_name)
-                binding.toolbar.setTitleTextAppearance(
-                    activity, com.google.android.material.R.style.TextAppearance_Material3_TitleMedium
-                )
+                binding.toolbar.title = null
                 binding.breadcrumbLayout.isCompactMode = true
                 val breadcrumbPadH = activity.dpToDimensionPixelSize(8)
                 binding.breadcrumbLayout.setPaddingRelative(
@@ -259,14 +256,10 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                     breadcrumbPadH,
                     binding.breadcrumbLayout.paddingBottom
                 )
-                if (args.paneIndex == 0) {
-                    binding.toolbar.setNavigationIcon(R.drawable.menu_icon_control_normal_24dp)
-                    binding.toolbar.setNavigationOnClickListener {
-                        paneHost?.onPaneActivated(args.paneIndex)
-                        paneHost?.openNavigationDrawer()
-                    }
-                } else {
-                    binding.toolbar.navigationIcon = null
+                binding.toolbar.setNavigationIcon(R.drawable.menu_icon_control_normal_24dp)
+                binding.toolbar.setNavigationOnClickListener {
+                    paneHost?.onPaneActivated(args.paneIndex)
+                    paneHost?.openNavigationDrawer()
                 }
             } else {
                 binding.toolbar.setTitle(R.string.file_list_title)
