@@ -15,6 +15,7 @@ import com.lightning.files.provider.document.DocumentFileSystemProvider
 import com.lightning.files.provider.ftp.FtpFileSystemProvider
 import com.lightning.files.provider.ftp.FtpesFileSystemProvider
 import com.lightning.files.provider.ftp.FtpsFileSystemProvider
+import com.lightning.files.provider.gdrive.DriveFileSystemProvider
 import com.lightning.files.provider.linux.LinuxFileSystemProvider
 import com.lightning.files.provider.root.isRunningAsRoot
 import com.lightning.files.provider.sftp.SftpFileSystemProvider
@@ -46,6 +47,7 @@ object FileSystemProviders {
             FileSystemProvider.installProvider(SmbFileSystemProvider)
             FileSystemProvider.installProvider(WebDavFileSystemProvider)
             FileSystemProvider.installProvider(WebDavsFileSystemProvider)
+            FileSystemProvider.installProvider(DriveFileSystemProvider)
         }
         Files.installFileTypeDetector(AndroidFileTypeDetector)
     }
