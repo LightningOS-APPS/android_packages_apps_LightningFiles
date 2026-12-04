@@ -72,6 +72,7 @@ import com.lightning.files.file.fileProviderUri
 import com.lightning.files.file.isApk
 import com.lightning.files.file.isImage
 import com.lightning.files.filejob.FileJobService
+import com.lightning.files.filejob.SplitApkInstaller
 import com.lightning.files.filelist.FileSortOptions.By
 import com.lightning.files.filelist.FileSortOptions.Order
 import com.lightning.files.fileproperties.FilePropertiesDialogFragment
@@ -1375,6 +1376,10 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         }
         if (file.mimeType.isApk) {
             openApk(file)
+            return
+        }
+        if (!file.attributes.isDirectory && SplitApkInstaller.isSplitApkBundle(file.name)) {
+            SplitApkInstaller.install(file.path, requireContext())
             return
         }
         if (file.isListable) {

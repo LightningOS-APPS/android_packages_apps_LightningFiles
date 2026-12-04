@@ -428,6 +428,9 @@
             android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
 
         <receiver android:name="com.lightning.files.filejob.FileJobReceiver" />
+        <receiver
+            android:name="com.lightning.files.filejob.SplitApkInstallReceiver"
+            android:exported="false" />
 
         <receiver android:name="com.lightning.files.ftpserver.FtpServerReceiver" />
     </application>

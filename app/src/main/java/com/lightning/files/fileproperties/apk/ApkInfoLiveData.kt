@@ -5,7 +5,9 @@
 
 package com.lightning.files.fileproperties.apk
 
+import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
+import android.content.pm.Signature
 import android.os.AsyncTask
 import android.os.Build
 import java8.nio.file.Path
@@ -46,14 +48,7 @@ class ApkInfoLiveData(path: Path) : PathObserverLiveData<Stateful<ApkInfo>>(path
                     val applicationInfo = packageInfo?.applicationInfo
                         ?: throw IOException("ApplicationInfo is null")
                     val label = applicationInfo.loadLabel(packageManager).toString()
-                    val signingCertificates = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                        // PackageInfo.signatures returns only the oldest certificate if there are
-                        // past certificates on P and above for compatibility.
-                        packageInfo.signingInfo?.apkContentsSigners
-                    } else {
-                        @Suppress("DEPRECATION")
-                        packageInfo.signatures
-                    } ?: emptyArray()
+                    val signingCertificates = getSigningCertificates(packageInfo)
                     val signingCertificateDigests = signingCertificates
                         .map { it.toByteArray().sha1Digest().toHexString() }
                     val pastSigningCertificates =
@@ -74,8 +69,16 @@ class ApkInfoLiveData(path: Path) : PathObserverLiveData<Stateful<ApkInfo>>(path
                         } ?: emptyList()
                     val pastSigningCertificateDigests = pastSigningCertificates
                         .map { it.toByteArray().sha1Digest().toHexString() }
+                    val installedPackageInfo = runCatching {
+                        packageManager.getPackageInfo(packageInfo.packageName, packageInfoFlags)
+                    }.getOrNull()
+                    val installedSigningDigests = installedPackageInfo?.let { installed ->
+                        getSigningCertificates(installed)
+                            .map { it.toByteArray().sha1Digest().toHexString() }
+                    } ?: emptyList()
                     ApkInfo(
-                        packageInfo, label, signingCertificateDigests, pastSigningCertificateDigests
+                        packageInfo, label, signingCertificateDigests, pastSigningCertificateDigests,
+                        installedPackageInfo, installedSigningDigests
                     )
                 }
                 Success(apkInfo)
@@ -85,4 +88,12 @@ class ApkInfoLiveData(path: Path) : PathObserverLiveData<Stateful<ApkInfo>>(path
             postValue(value)
         }
     }
+
+    private fun getSigningCertificates(packageInfo: PackageInfo): Array<Signature> =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            packageInfo.signingInfo?.apkContentsSigners
+        } else {
+            @Suppress("DEPRECATION")
+            packageInfo.signatures
+        } ?: emptyArray()
 }

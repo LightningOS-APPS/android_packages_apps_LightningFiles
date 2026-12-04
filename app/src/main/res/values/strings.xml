@@ -236,6 +236,10 @@
     <string name="file_open_as_type_any">Other</string>
     <string name="file_install_apk_from_background_title_format">“%1$s” is ready to be installed</string>
     <string name="file_install_apk_from_background_text">Tap to install</string>
+    <string name="file_install_apk_bundle_preparing">Preparing split APK bundle…</string>
+    <string name="file_install_apk_bundle_no_apks">No APK files found in bundle</string>
+    <string name="file_install_apk_bundle_success">App installed</string>
+    <string name="file_install_apk_bundle_failed">Failed to install split APK bundle</string>
     <string name="file_open_from_background_title_format">“%1$s” is ready to be opened</string>
     <string name="file_open_from_background_text">Tap to open</string>
     <string name="file_name_error_empty">File name cannot be empty</string>
@@ -513,6 +517,13 @@
     <string name="file_properties_apk_package_name">Package name</string>
     <string name="file_properties_apk_version">Version</string>
     <string name="file_properties_apk_version_format">%1$s (%2$d)</string>
+    <string name="file_properties_apk_installed_version">Installed version</string>
+    <string name="file_properties_apk_installed_not_installed">Not installed</string>
+    <string name="file_properties_apk_installed_upgrade_format">%1$s (%2$d) · Upgrade</string>
+    <string name="file_properties_apk_installed_downgrade_format">%1$s (%2$d) · Downgrade</string>
+    <string name="file_properties_apk_installed_same_format">%1$s (%2$d) · Same version</string>
+    <string name="file_properties_apk_signature_match">Matches installed app</string>
+    <string name="file_properties_apk_signature_mismatch">Differs from installed app</string>
     <string name="file_properties_apk_min_sdk_version">Minimum system version</string>
     <string name="file_properties_apk_target_sdk_version">Target system version</string>
     <string name="file_properites_apk_sdk_version_format">%1$s (%2$s, %3$d)</string>

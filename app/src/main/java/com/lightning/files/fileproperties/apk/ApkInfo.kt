@@ -11,5 +11,7 @@ class ApkInfo(
     val packageInfo: PackageInfo,
     val label: String,
     val signingCertificateDigests: List<String>,
-    val pastSigningCertificateDigests: List<String>
+    val pastSigningCertificateDigests: List<String>,
+    val installedPackageInfo: PackageInfo?,
+    val installedSigningDigests: List<String>
 )

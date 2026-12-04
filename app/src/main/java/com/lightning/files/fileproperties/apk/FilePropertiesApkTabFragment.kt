@@ -49,6 +49,20 @@ class FilePropertiesApkTabFragment : FilePropertiesTabFragment() {
                     packageInfo.longVersionCodeCompat
                 )
             )
+            val installed = apkInfo.installedPackageInfo
+            val installedText = if (installed != null) {
+                val newCode = packageInfo.longVersionCodeCompat
+                val oldCode = installed.longVersionCodeCompat
+                val formatRes = when {
+                    newCode > oldCode -> R.string.file_properties_apk_installed_upgrade_format
+                    newCode < oldCode -> R.string.file_properties_apk_installed_downgrade_format
+                    else -> R.string.file_properties_apk_installed_same_format
+                }
+                getString(formatRes, installed.versionName, oldCode)
+            } else {
+                getString(R.string.file_properties_apk_installed_not_installed)
+            }
+            addItemView(R.string.file_properties_apk_installed_version, installedText)
             val applicationInfo = packageInfo.applicationInfo!!
             // PackageParser didn't return minSdkVersion before N, so it's hard to implement a
             // compat version.
@@ -82,14 +96,28 @@ class FilePropertiesApkTabFragment : FilePropertiesTabFragment() {
                     }
                 }
             )
-            addItemView(
-                R.string.file_properties_apk_signature_digests,
-                if (apkInfo.signingCertificateDigests.isNotEmpty()) {
-                    apkInfo.signingCertificateDigests.joinToString("\n")
-                } else {
-                    getString(R.string.file_properties_apk_signature_digests_empty)
-                }
-            )
+            val signaturesText = if (apkInfo.signingCertificateDigests.isNotEmpty()) {
+                buildList {
+                    if (installed != null && apkInfo.installedSigningDigests.isNotEmpty()) {
+                        val matches = apkInfo.signingCertificateDigests.any {
+                            it in apkInfo.installedSigningDigests
+                        }
+                        add(
+                            getString(
+                                if (matches) {
+                                    R.string.file_properties_apk_signature_match
+                                } else {
+                                    R.string.file_properties_apk_signature_mismatch
+                                }
+                            )
+                        )
+                    }
+                    addAll(apkInfo.signingCertificateDigests)
+                }.joinToString("\n")
+            } else {
+                getString(R.string.file_properties_apk_signature_digests_empty)
+            }
+            addItemView(R.string.file_properties_apk_signature_digests, signaturesText)
             if (apkInfo.pastSigningCertificateDigests.isNotEmpty()) {
                 addItemView(
                     R.string.file_properties_apk_past_signature_digests,
