@@ -110,7 +110,21 @@ class EditWebDavServerFragment : Fragment() {
             updateNamePlaceholder()
         }
         binding.usernameEdit.hideTextInputLayoutErrorOnTextChange(binding.usernameLayout)
-        binding.usernameEdit.doAfterTextChanged { updateNamePlaceholder() }
+        binding.usernameEdit.doAfterTextChanged {
+            if (activePreset == WebDavCloudPreset.NEXTCLOUD) {
+                val user = binding.usernameEdit.text?.toString()?.trim().orEmpty()
+                val nextPath = if (user.isNotEmpty()) {
+                    "/remote.php/dav/files/$user/"
+                } else {
+                    "/remote.php/dav/files/"
+                }
+                if (binding.pathEdit.text?.toString() != nextPath) {
+                    binding.pathEdit.setText(nextPath)
+                }
+            }
+            updateNamePlaceholder()
+        }
+        setupPresetChips()
         binding.saveOrConnectAndAddButton.setText(
             if (args.server != null) {
                 R.string.save
@@ -161,12 +175,102 @@ class EditWebDavServerFragment : Fragment() {
                 binding.pathEdit.setText(server.relativePath)
                 binding.nameEdit.setText(server.customName)
             } else {
+                val preset = args.preset
                 val host = args.host
-                if (host != null) {
+                if (preset != null) {
+                    applyPreset(preset)
+                } else if (host != null) {
                     binding.hostEdit.setText(host)
                 }
             }
         }
+    }
+
+    private var activePreset: WebDavCloudPreset? = null
+
+    private fun setupPresetChips() {
+        val isEditing = args.server != null
+        binding.presetLabel.isVisible = !isEditing
+        binding.presetChipGroup.isVisible = !isEditing
+        if (isEditing) {
+            binding.presetGuideCard.isVisible = false
+            return
+        }
+        binding.presetChipGroup.setOnCheckedStateChangeListener { _, checkedIds ->
+            val checkedId = checkedIds.firstOrNull() ?: return@setOnCheckedStateChangeListener
+            val preset = when (checkedId) {
+                R.id.presetKoofrChip -> WebDavCloudPreset.KOOFR
+                R.id.presetNextcloudChip -> WebDavCloudPreset.NEXTCLOUD
+                R.id.presetPcloudUsChip -> WebDavCloudPreset.PCLOUD_US
+                R.id.presetPcloudEuChip -> WebDavCloudPreset.PCLOUD_EU
+                else -> null
+            }
+            applyPreset(preset, fromChip = true)
+        }
+    }
+
+    private fun applyPreset(preset: WebDavCloudPreset?, fromChip: Boolean = false) {
+        activePreset = preset
+        if (!fromChip) {
+            val chipId = when (preset) {
+                WebDavCloudPreset.KOOFR -> R.id.presetKoofrChip
+                WebDavCloudPreset.NEXTCLOUD -> R.id.presetNextcloudChip
+                WebDavCloudPreset.PCLOUD_US -> R.id.presetPcloudUsChip
+                WebDavCloudPreset.PCLOUD_EU -> R.id.presetPcloudEuChip
+                null -> R.id.presetCustomChip
+            }
+            binding.presetChipGroup.check(chipId)
+        }
+        when (preset) {
+            WebDavCloudPreset.KOOFR -> {
+                protocol = Protocol.DAVS
+                authenticationType = AuthenticationType.PASSWORD
+                binding.hostEdit.setText("app.koofr.net")
+                binding.portEdit.setText("")
+                binding.pathEdit.setText("/dav/Koofr")
+                binding.nameEdit.setText(R.string.webdav_preset_koofr)
+                binding.presetGuideText.setText(R.string.webdav_preset_guide_koofr)
+                binding.presetGuideCard.isVisible = true
+            }
+            WebDavCloudPreset.NEXTCLOUD -> {
+                protocol = Protocol.DAVS
+                authenticationType = AuthenticationType.PASSWORD
+                binding.hostEdit.setText("")
+                binding.portEdit.setText("")
+                val user = binding.usernameEdit.text?.toString()?.trim().orEmpty()
+                binding.pathEdit.setText(
+                    if (user.isNotEmpty()) "/remote.php/dav/files/$user/" else "/remote.php/dav/files/"
+                )
+                binding.nameEdit.setText("Nextcloud")
+                binding.presetGuideText.setText(R.string.webdav_preset_guide_nextcloud)
+                binding.presetGuideCard.isVisible = true
+            }
+            WebDavCloudPreset.PCLOUD_US -> {
+                protocol = Protocol.DAVS
+                authenticationType = AuthenticationType.PASSWORD
+                binding.hostEdit.setText("webdav.pcloud.com")
+                binding.portEdit.setText("")
+                binding.pathEdit.setText("/")
+                binding.nameEdit.setText(R.string.webdav_preset_pcloud_us)
+                binding.presetGuideText.setText(R.string.webdav_preset_guide_pcloud_us)
+                binding.presetGuideCard.isVisible = true
+            }
+            WebDavCloudPreset.PCLOUD_EU -> {
+                protocol = Protocol.DAVS
+                authenticationType = AuthenticationType.PASSWORD
+                binding.hostEdit.setText("ewebdav.pcloud.com")
+                binding.portEdit.setText("")
+                binding.pathEdit.setText("/")
+                binding.nameEdit.setText(R.string.webdav_preset_pcloud_eu)
+                binding.presetGuideText.setText(R.string.webdav_preset_guide_pcloud_eu)
+                binding.presetGuideCard.isVisible = true
+            }
+            null -> {
+                binding.presetGuideCard.isVisible = false
+            }
+        }
+        updateNamePlaceholder()
+        updatePortPlaceholder()
     }
 
     private fun updateNamePlaceholder() {
@@ -334,8 +438,16 @@ class EditWebDavServerFragment : Fragment() {
     @Parcelize
     class Args(
         val server: WebDavServer? = null,
-        val host: String? = null
+        val host: String? = null,
+        val preset: WebDavCloudPreset? = null
     ) : ParcelableArgs
+
+    enum class WebDavCloudPreset {
+        KOOFR,
+        NEXTCLOUD,
+        PCLOUD_US,
+        PCLOUD_EU
+    }
 
     private enum class AuthenticationType {
         PASSWORD,

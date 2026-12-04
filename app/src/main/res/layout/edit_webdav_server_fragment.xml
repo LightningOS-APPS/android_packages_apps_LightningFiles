@@ -60,6 +60,101 @@
                     android:animateLayoutChanges="true"
                     android:orientation="vertical">
 
+                    <TextView
+                        android:id="@+id/presetLabel"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/webdav_preset_label"
+                        android:textAppearance="?textAppearanceLabelMedium"
+                        android:textColor="?colorPrimary" />
+
+                    <HorizontalScrollView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:layout_marginBottom="8dp"
+                        android:scrollbars="none">
+
+                        <com.google.android.material.chip.ChipGroup
+                            android:id="@+id/presetChipGroup"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            app:singleLine="true"
+                            app:singleSelection="true">
+
+                            <com.google.android.material.chip.Chip
+                                android:id="@+id/presetCustomChip"
+                                style="@style/Widget.Material3.Chip.Filter"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:checked="true"
+                                android:text="@string/webdav_preset_custom" />
+
+                            <com.google.android.material.chip.Chip
+                                android:id="@+id/presetKoofrChip"
+                                style="@style/Widget.Material3.Chip.Filter"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/webdav_preset_koofr" />
+
+                            <com.google.android.material.chip.Chip
+                                android:id="@+id/presetNextcloudChip"
+                                style="@style/Widget.Material3.Chip.Filter"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/webdav_preset_nextcloud" />
+
+                            <com.google.android.material.chip.Chip
+                                android:id="@+id/presetPcloudUsChip"
+                                style="@style/Widget.Material3.Chip.Filter"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/webdav_preset_pcloud_us" />
+
+                            <com.google.android.material.chip.Chip
+                                android:id="@+id/presetPcloudEuChip"
+                                style="@style/Widget.Material3.Chip.Filter"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/webdav_preset_pcloud_eu" />
+                        </com.google.android.material.chip.ChipGroup>
+                    </HorizontalScrollView>
+
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/presetGuideCard"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="12dp"
+                        android:visibility="gone"
+                        app:cardBackgroundColor="?colorSurfaceContainerHigh"
+                        app:cardCornerRadius="16dp"
+                        app:cardElevation="0dp"
+                        app:strokeColor="?colorCardStroke"
+                        app:strokeWidth="?cardStrokeWidth">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:padding="12dp">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/webdav_preset_guide_title"
+                                android:textAppearance="?textAppearanceLabelLarge"
+                                android:textColor="?colorPrimary" />
+
+                            <TextView
+                                android:id="@+id/presetGuideText"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:textAppearance="?textAppearanceBodySmall"
+                                android:textColor="?colorOnSurfaceVariant" />
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
+
                     <com.google.android.material.textfield.TextInputLayout
                         android:id="@+id/hostLayout"
                         android:layout_width="match_parent"

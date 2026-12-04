@@ -688,6 +688,68 @@
     <string name="gdrive_sign_in_button">Sign in with Google</string>
     <string name="gdrive_sign_in_success">Signed in to Google Drive</string>
     <string name="gdrive_sign_in_error">Google Drive sign in failed</string>
+
+    <string name="cloud_more_storage_title">Cloud storage</string>
+    <string name="storage_add_storage_more_cloud">More (Cloud storage)</string>
+    <string name="storage_add_storage_webdav_cloud">WebDAV Cloud (Koofr, Nextcloud, pCloud)</string>
+    <string name="storage_add_storage_s3">S3 Compatible Storage</string>
+    <string name="storage_add_storage_dropbox">Dropbox</string>
+    <string name="storage_add_storage_onedrive">Microsoft OneDrive</string>
+
+    <string name="webdav_preset_label">Cloud presets</string>
+    <string name="webdav_preset_custom">Custom</string>
+    <string name="webdav_preset_koofr">Koofr</string>
+    <string name="webdav_preset_nextcloud">Nextcloud / ownCloud</string>
+    <string name="webdav_preset_pcloud_us">pCloud US</string>
+    <string name="webdav_preset_pcloud_eu">pCloud EU</string>
+    <string name="webdav_preset_guide_title">Setup Guide</string>
+    <string name="webdav_preset_guide_koofr">1. Sign in to Koofr on the web and open Account settings then Passwords.\n2. Generate a new app specific password for Lightning Files.\n3. Enter your Koofr account email as Username and paste that app password below.</string>
+    <string name="webdav_preset_guide_nextcloud">1. Enter your Nextcloud or ownCloud server domain in Host (for example cloud.example.com).\n2. Enter your username and the path will update automatically to /remote.php/dav/files/username/.\n3. If two factor login is enabled create an App password in Personal Settings then Security and paste it as Password.</string>
+    <string name="webdav_preset_guide_pcloud_us">1. Use webdav.pcloud.com for US region accounts.\n2. Enter your pCloud email and password.\n3. Note that pCloud WebDAV requires two factor authentication to be disabled or an app password if supported on your account.</string>
+    <string name="webdav_preset_guide_pcloud_eu">1. Use ewebdav.pcloud.com for EU region accounts.\n2. Enter your pCloud email and password.\n3. Note that pCloud WebDAV requires two factor authentication to be disabled or an app password if supported on your account.</string>
+
+    <string name="s3_preset_r2">Cloudflare R2</string>
+    <string name="s3_preset_b2">Backblaze B2</string>
+    <string name="s3_preset_aws">AWS S3</string>
+    <string name="s3_preset_wasabi">Wasabi</string>
+    <string name="s3_preset_do">DigitalOcean Spaces</string>
+    <string name="s3_preset_minio">MinIO / Custom</string>
+    <string name="s3_endpoint_hint">Endpoint URL (https://...)</string>
+    <string name="s3_region_hint">Region</string>
+    <string name="s3_bucket_hint">Bucket name</string>
+    <string name="s3_access_key_hint">Access Key ID</string>
+    <string name="s3_secret_key_hint">Secret Access Key</string>
+    <string name="s3_connect_button">Connect</string>
+    <string name="s3_connected">Connected to S3 bucket</string>
+    <string name="s3_connect_failed">Failed to connect to S3 bucket</string>
+    <string name="s3_guide_r2">1. Open Cloudflare Dashboard then R2 then Manage R2 API Tokens and create an Object Read and Write token.\n2. Copy your Account ID from the R2 overview and replace account_id in the Endpoint URL above.\n3. Keep Region set to auto and enter your Bucket name then Access Key ID and Secret Access Key.</string>
+    <string name="s3_guide_b2">1. Open Backblaze B2 Buckets and copy the Endpoint shown on your bucket (for example s3.us-west-004.backblazeb2.com).\n2. Enter the matching region from that endpoint (for example us-west-004) and your Bucket name.\n3. Open App Keys and create a new Application Key then paste keyID as Access Key ID and applicationKey as Secret Access Key.</string>
+    <string name="s3_guide_aws">1. Open AWS IAM Console then Users and create an Access Key for your user with S3 permissions.\n2. Set Endpoint URL to https://s3.your_region.amazonaws.com and Region to match your bucket region (for example us-east-1).\n3. Enter your Bucket name plus Access Key ID and Secret Access Key.</string>
+    <string name="s3_guide_wasabi">1. Open Wasabi Console then Access Keys and create a new Access Key.\n2. Set Endpoint URL and Region to match your bucket location (for example https://s3.us-east-1.wasabisys.com and us-east-1).\n3. Enter your Bucket name plus Access Key ID and Secret Access Key.</string>
+    <string name="s3_guide_do">1. Open DigitalOcean API then Spaces Keys and generate a new Spaces key pair.\n2. Set Endpoint URL to https://region.digitaloceanspaces.com and Region to your Space region (for example nyc3 or sgp1).\n3. Enter your Space name as Bucket name along with the key and secret.</string>
+    <string name="s3_guide_minio">1. Enter your MinIO or S3 compatible server HTTPS URL in Endpoint URL.\n2. Keep Region as us-east-1 unless your server requires a custom region.\n3. Enter your Bucket name plus Service Account Access Key and Secret Key.</string>
+
+    <string name="dropbox_app_key_hint">Dropbox App Key</string>
+    <string name="dropbox_open_console">Open Dropbox App Console</string>
+    <string name="dropbox_guide_body">1. Tap Open Dropbox App Console below and choose Create app.\n2. Pick Scoped access then Full Dropbox and give your app any name.\n3. Under Permissions enable files.content.read plus files.content.write plus files.metadata.read plus files.metadata.write and account_info.read then click Submit.\n4. Under Settings add http://127.0.0.1 as a Redirect URI then copy your App key and paste it above.</string>
+    <string name="dropbox_sign_in_button">Sign in with Dropbox</string>
+    <string name="dropbox_sign_in_success">Signed in to Dropbox</string>
+    <string name="dropbox_sign_in_error">Dropbox sign in failed</string>
+
+    <string name="onedrive_client_id_hint">Application (client) ID</string>
+    <string name="onedrive_open_entra">Open Microsoft Entra App Registrations</string>
+    <string name="onedrive_guide_body">1. Tap Open Microsoft Entra App Registrations below and select New registration.\n2. Choose Accounts in any organizational directory and personal Microsoft accounts.\n3. Under Redirect URI pick Public client/native (mobile and desktop) and enter http://127.0.0.1.\n4. Copy the Application (client) ID from Overview and paste it above.</string>
+    <string name="onedrive_sign_in_button">Sign in with Microsoft</string>
+    <string name="onedrive_sign_in_success">Signed in to OneDrive</string>
+    <string name="onedrive_sign_in_error">OneDrive sign in failed</string>
+
+    <string name="cloud_backup_menu_item">Encrypted Cloud Backup</string>
+    <string name="cloud_backup_passphrase_hint">Backup passphrase (6+ chars)</string>
+    <string name="cloud_backup_include_tokens">Include active OAuth refresh tokens (opt in)</string>
+    <string name="cloud_backup_export">Export</string>
+    <string name="cloud_backup_import">Import</string>
+    <string name="cloud_backup_export_success">Encrypted cloud backup exported</string>
+    <string name="cloud_backup_import_success">Cloud accounts imported</string>
     <string name="storage_edit_device_storage_title">Edit device storage</string>
     <string name="storage_edit_device_storage_name">Name</string>
     <string name="storage_edit_device_storage_path">Path</string>
