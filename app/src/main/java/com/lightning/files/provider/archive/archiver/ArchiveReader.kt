@@ -5,10 +5,9 @@
 
 package com.lightning.files.provider.archive.archiver
 
+import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.preference.PreferenceManager
-import java8.nio.channels.SeekableByteChannel
-import java8.nio.charset.StandardCharsets
-import java8.nio.file.Path
 import com.lightning.files.R
 import com.lightning.files.provider.common.DelegateForceableSeekableByteChannel
 import com.lightning.files.provider.common.DelegateInputStream
@@ -22,10 +21,24 @@ import com.lightning.files.provider.root.isRunningAsRoot
 import com.lightning.files.provider.root.rootContext
 import com.lightning.files.settings.Settings
 import com.lightning.files.util.valueCompat
+import java8.nio.channels.SeekableByteChannel
+import java8.nio.charset.StandardCharsets
+import java8.nio.file.Path
+import java8.nio.file.attribute.FileTime
+import me.zhanghai.android.libarchive.ArchiveException
+import net.lingala.zip4j.exception.ZipException
+import net.lingala.zip4j.io.inputstream.ZipInputStream
+import org.apache.commons.compress.PasswordRequiredException
+import org.apache.commons.compress.archivers.sevenz.SevenZFile
+import org.apache.commons.compress.archivers.sevenz.SevenZMethod
+import org.tukaani.xz.CorruptedInputException
 import java.io.Closeable
 import java.io.IOException
 import java.io.InputStream
+import java.nio.ByteBuffer
 import java.nio.charset.Charset
+
+class NeedArchivePasswordException(message: String?) : IOException(message)
 
 object ArchiveReader {
     @Throws(IOException::class)
@@ -88,8 +101,18 @@ object ArchiveReader {
         )
     }
 
+    private fun isSevenZFile(file: Path): Boolean =
+        file.toString().endsWith(".7z", ignoreCase = true) &&
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.N
+
+    private fun isZipFile(file: Path): Boolean =
+        file.toString().endsWith(".zip", ignoreCase = true)
+
     @Throws(IOException::class)
     private fun readEntries(file: Path, passwords: List<String>): List<ReadArchive.Entry> {
+        if (isSevenZFile(file)) {
+            return readSevenZEntries(file, passwords)
+        }
         val charset = archiveFileNameCharset
         val (archive, closeable) = openArchive(file, passwords)
         return closeable.use {
@@ -103,26 +126,234 @@ object ArchiveReader {
 
     @Throws(IOException::class)
     fun newInputStream(file: Path, passwords: List<String>, entry: ReadArchive.Entry): InputStream? {
+        if (isSevenZFile(file)) {
+            return openSevenZEntryInputStream(file, passwords, entry)
+        }
         val charset = archiveFileNameCharset
-        val (archive, closeable) = openArchive(file, passwords)
+        val (archive, closeable) = try {
+            openArchive(file, passwords)
+        } catch (e: ArchiveException) {
+            if (isZipFile(file) && isEncryptionError(e)) {
+                return openZip4jEntryInputStream(file, passwords, entry)
+            }
+            throw e
+        }
         var successful = false
         return try {
             while (true) {
-                val currentEntry = archive.readEntry(charset) ?: break
+                val currentEntry = try {
+                    archive.readEntry(charset)
+                } catch (e: ArchiveException) {
+                    if (isZipFile(file) && isEncryptionError(e)) {
+                        closeable.close()
+                        return openZip4jEntryInputStream(file, passwords, entry)
+                    }
+                    throw e
+                } ?: break
                 if (currentEntry.name != entry.name) {
                     continue
+                }
+                if (currentEntry.isEncrypted && isZipFile(file)) {
+                    if (passwords.isEmpty()) {
+                        throw NeedArchivePasswordException("Passphrase required for this entry")
+                    }
+                    closeable.close()
+                    return openZip4jEntryInputStream(file, passwords, entry)
                 }
                 successful = true
                 break
             }
             if (successful) {
-                CloseableInputStream(archive.newDataInputStream(), closeable)
+                val libArchiveStream = try {
+                    archive.newDataInputStream()
+                } catch (e: ArchiveException) {
+                    if (isZipFile(file) && isEncryptionError(e)) {
+                        closeable.close()
+                        return openZip4jEntryInputStream(file, passwords, entry)
+                    }
+                    throw e
+                }
+                CloseableInputStream(libArchiveStream, closeable)
             } else {
                 null
             }
         } finally {
             if (!successful) {
                 closeable.close()
+            }
+        }
+    }
+
+    private fun isEncryptionError(e: ArchiveException): Boolean {
+        val msg = e.message ?: return false
+        return msg.contains("encrypted", ignoreCase = true) ||
+            msg.contains("passphrase", ignoreCase = true)
+    }
+
+    @RequiresApi(Build.VERSION_CODES.N)
+    @Throws(IOException::class)
+    private fun readSevenZEntries(file: Path, passwords: List<String>): List<ReadArchive.Entry> {
+        val channel = CacheSizeSeekableByteChannel(file.newByteChannel())
+        val passwordChars = passwords.lastOrNull()?.toCharArray()
+        val sevenZ = try {
+            SevenZFile.builder()
+                .setSeekableByteChannel(Java8ToJavaSeekableByteChannel(channel))
+                .apply {
+                    if (passwordChars != null) {
+                        setPassword(passwordChars)
+                    }
+                }
+                .get()
+        } catch (e: PasswordRequiredException) {
+            channel.close()
+            throw NeedArchivePasswordException("Passphrase required for this archive").apply {
+                initCause(e)
+            }
+        } catch (e: IOException) {
+            channel.close()
+            if (e.message?.contains("password", ignoreCase = true) == true ||
+                e.message?.contains("encrypted", ignoreCase = true) == true
+            ) {
+                throw NeedArchivePasswordException(e.message).apply { initCause(e) }
+            }
+            throw e
+        }
+        return sevenZ.use {
+            buildList {
+                for (entry in sevenZ.entries) {
+                    val isEncrypted = entry.contentMethods?.any {
+                        it.method == SevenZMethod.AES256SHA256
+                    } == true
+                    val lastModifiedTime = if (entry.hasLastModifiedDate) {
+                        FileTime.fromMillis(entry.lastModifiedTime.toMillis())
+                    } else {
+                        null
+                    }
+                    val lastAccessTime = if (entry.hasAccessDate) {
+                        FileTime.fromMillis(entry.accessTime.toMillis())
+                    } else {
+                        null
+                    }
+                    val creationTime = if (entry.hasCreationDate) {
+                        FileTime.fromMillis(entry.creationTime.toMillis())
+                    } else {
+                        null
+                    }
+                    val type = if (entry.isDirectory) {
+                        PosixFileType.DIRECTORY
+                    } else {
+                        PosixFileType.REGULAR_FILE
+                    }
+                    val mode = if (entry.isDirectory) {
+                        PosixFileMode.DIRECTORY_DEFAULT
+                    } else {
+                        PosixFileMode.FILE_DEFAULT
+                    }
+                    this += ReadArchive.Entry(
+                        entry.name, isEncrypted, lastModifiedTime, lastAccessTime, creationTime,
+                        type, entry.size, null, null, mode, null
+                    )
+                }
+            }
+        }
+    }
+
+    @RequiresApi(Build.VERSION_CODES.N)
+    @Throws(IOException::class)
+    private fun openSevenZEntryInputStream(
+        file: Path,
+        passwords: List<String>,
+        entry: ReadArchive.Entry
+    ): InputStream? {
+        val channel = CacheSizeSeekableByteChannel(file.newByteChannel())
+        val passwordChars = passwords.lastOrNull()?.toCharArray()
+        val sevenZ = try {
+            SevenZFile.builder()
+                .setSeekableByteChannel(Java8ToJavaSeekableByteChannel(channel))
+                .apply {
+                    if (passwordChars != null) {
+                        setPassword(passwordChars)
+                    }
+                }
+                .get()
+        } catch (e: PasswordRequiredException) {
+            channel.close()
+            throw NeedArchivePasswordException("Passphrase required for this entry").apply {
+                initCause(e)
+            }
+        } catch (e: IOException) {
+            channel.close()
+            throw e
+        }
+        var successful = false
+        return try {
+            var matchedEntry: org.apache.commons.compress.archivers.sevenz.SevenZArchiveEntry? = null
+            while (true) {
+                val current = sevenZ.nextEntry ?: break
+                if (current.name == entry.name) {
+                    matchedEntry = current
+                    break
+                }
+            }
+            if (matchedEntry == null) {
+                return null
+            }
+            val isEncrypted = matchedEntry.contentMethods?.any {
+                it.method == SevenZMethod.AES256SHA256
+            } == true
+            if (isEncrypted && passwords.isEmpty()) {
+                throw NeedArchivePasswordException("Passphrase required for this entry")
+            }
+            val stream = sevenZ.getInputStream(matchedEntry)
+            successful = true
+            SevenZEntryInputStream(stream, sevenZ)
+        } catch (e: PasswordRequiredException) {
+            throw NeedArchivePasswordException("Passphrase required for this entry").apply {
+                initCause(e)
+            }
+        } finally {
+            if (!successful) {
+                sevenZ.close()
+            }
+        }
+    }
+
+    @Throws(IOException::class)
+    private fun openZip4jEntryInputStream(
+        file: Path,
+        passwords: List<String>,
+        entry: ReadArchive.Entry
+    ): InputStream? {
+        if (passwords.isEmpty()) {
+            throw NeedArchivePasswordException("Passphrase required for this entry")
+        }
+        val rawStream = file.newInputStream()
+        val zipStream = ZipInputStream(rawStream, passwords.last().toCharArray())
+        var successful = false
+        return try {
+            var found = false
+            while (true) {
+                val header = zipStream.nextEntry ?: break
+                if (header.fileName == entry.name || header.fileName.trimEnd('/') == entry.name) {
+                    found = true
+                    break
+                }
+            }
+            if (!found) {
+                return null
+            }
+            successful = true
+            Zip4jEntryInputStream(zipStream)
+        } catch (e: ZipException) {
+            if (e.type == ZipException.Type.WRONG_PASSWORD ||
+                e.message?.contains("password", ignoreCase = true) == true
+            ) {
+                throw NeedArchivePasswordException("Incorrect passphrase").apply { initCause(e) }
+            }
+            throw e
+        } finally {
+            if (!successful) {
+                zipStream.close()
             }
         }
     }
@@ -230,5 +461,108 @@ object ArchiveReader {
 
             closeable.close()
         }
+    }
+
+    @RequiresApi(Build.VERSION_CODES.N)
+    private class SevenZEntryInputStream(
+        inputStream: InputStream,
+        private val sevenZ: SevenZFile
+    ) : DelegateInputStream(inputStream) {
+        override fun read(): Int =
+            try {
+                super.read()
+            } catch (e: IOException) {
+                throw mapSevenZReadException(e)
+            }
+
+        override fun read(b: ByteArray): Int =
+            try {
+                super.read(b)
+            } catch (e: IOException) {
+                throw mapSevenZReadException(e)
+            }
+
+        override fun read(b: ByteArray, off: Int, len: Int): Int =
+            try {
+                super.read(b, off, len)
+            } catch (e: IOException) {
+                throw mapSevenZReadException(e)
+            }
+
+        private fun mapSevenZReadException(e: IOException): IOException =
+            if (e is PasswordRequiredException ||
+                e is CorruptedInputException ||
+                e.message?.contains("password", ignoreCase = true) == true ||
+                e.message?.contains("encrypted", ignoreCase = true) == true
+            ) {
+                NeedArchivePasswordException("Incorrect passphrase").apply { initCause(e) }
+            } else {
+                e
+            }
+
+        @Throws(IOException::class)
+        override fun close() {
+            try {
+                super.close()
+            } finally {
+                sevenZ.close()
+            }
+        }
+    }
+
+    private class Zip4jEntryInputStream(
+        inputStream: InputStream
+    ) : DelegateInputStream(inputStream) {
+        override fun read(): Int =
+            try {
+                super.read()
+            } catch (e: IOException) {
+                throw mapZipException(e)
+            }
+
+        override fun read(b: ByteArray): Int =
+            try {
+                super.read(b)
+            } catch (e: IOException) {
+                throw mapZipException(e)
+            }
+
+        override fun read(b: ByteArray, off: Int, len: Int): Int =
+            try {
+                super.read(b, off, len)
+            } catch (e: IOException) {
+                throw mapZipException(e)
+            }
+
+        private fun mapZipException(e: IOException): IOException =
+            if (e is ZipException && e.type == ZipException.Type.WRONG_PASSWORD ||
+                e.message?.contains("Wrong Password", ignoreCase = true) == true
+            ) {
+                NeedArchivePasswordException("Incorrect passphrase").apply { initCause(e) }
+            } else {
+                e
+            }
+    }
+
+    @RequiresApi(Build.VERSION_CODES.N)
+    private class Java8ToJavaSeekableByteChannel(
+        private val delegate: SeekableByteChannel
+    ) : java.nio.channels.SeekableByteChannel {
+        override fun read(dst: ByteBuffer): Int = delegate.read(dst)
+        override fun write(src: ByteBuffer): Int = delegate.write(src)
+        override fun position(): Long = delegate.position()
+        override fun position(newPosition: Long): java.nio.channels.SeekableByteChannel {
+            delegate.position(newPosition)
+            return this
+        }
+
+        override fun size(): Long = delegate.size()
+        override fun truncate(size: Long): java.nio.channels.SeekableByteChannel {
+            delegate.truncate(size)
+            return this
+        }
+
+        override fun isOpen(): Boolean = delegate.isOpen
+        override fun close() = delegate.close()
     }
 }

@@ -23,7 +23,9 @@ fun ArchiveException.toFileSystemOrInterruptedIOException(file: Path): IOExcepti
         code == OsConstants.EINTR -> InterruptedIOException(message)
         // See also libarchive/archive_read_support_format_zip.c .
         code == ARCHIVE_ERRNO_MISC && (
-            message == "Incorrect passphrase" || message == "Passphrase required for this entry"
+            message == "Incorrect passphrase" ||
+                message == "Passphrase required for this entry" ||
+                message?.contains("encrypted", ignoreCase = true) == true
         ) -> ArchivePasswordRequiredException(file, message)
         else -> FileSystemException(file.toString(), null, message)
     }.apply { initCause(this@toFileSystemOrInterruptedIOException) }

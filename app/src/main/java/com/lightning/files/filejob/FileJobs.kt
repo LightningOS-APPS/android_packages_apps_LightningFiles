@@ -613,37 +613,67 @@ class ArchiveFileJob(
     private val archiveFile: Path,
     private val format: Int,
     private val filter: Int,
-    private val password: String?
+    private val password: String?,
+    private val compressionLevel: Int = 5
 ) : FileJob() {
     @Throws(IOException::class)
     override fun run() {
-        val scanInfo = scan(sources, R.plurals.file_job_archive_scan_notification_title_format)
-        val channel = archiveFile.newByteChannel(
-            StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE
+        val archiveName = archiveFile.fileName?.toString().orEmpty()
+        FileJobService.postArchiveProgress(
+            ArchiveProgressState(
+                jobId = id,
+                archiveName = archiveName,
+                currentFileName = "",
+                transferredCount = 0,
+                totalCount = 0,
+                transferredSize = 0L,
+                totalSize = 0L,
+                isIndeterminate = true
+            )
         )
-        var successful = false
         try {
-            channel.use {
-                ArchiveWriter(channel, format, filter, password).use { writer ->
-                    val transferInfo = TransferInfo(scanInfo, archiveFile)
-                    for (source in sources) {
-                        val target = getTargetFileName(source)
-                        archiveRecursively(source, writer, target, transferInfo)
-                        throwIfInterrupted()
+            val scanInfo = scan(sources, R.plurals.file_job_archive_scan_notification_title_format)
+            val channel = archiveFile.newByteChannel(
+                StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE
+            )
+            var successful = false
+            try {
+                channel.use {
+                    ArchiveWriter(channel, format, filter, password, compressionLevel).use { writer ->
+                        val transferInfo = TransferInfo(scanInfo, archiveFile)
+                        for (source in sources) {
+                            val target = getTargetFileName(source)
+                            archiveRecursively(source, writer, target, transferInfo)
+                            throwIfInterrupted()
+                        }
+                    }
+                }
+                successful = true
+            } finally {
+                if (!successful) {
+                    try {
+                        archiveFile.deleteIfExists()
+                    } catch (e: IOException) {
+                        e.printStackTrace()
+                    } catch (e: UnsupportedOperationException) {
+                        e.printStackTrace()
                     }
                 }
             }
-            successful = true
         } finally {
-            if (!successful) {
-                try {
-                    archiveFile.deleteIfExists()
-                } catch (e: IOException) {
-                    e.printStackTrace()
-                } catch (e: UnsupportedOperationException) {
-                    e.printStackTrace()
-                }
-            }
+            FileJobService.postArchiveProgress(
+                ArchiveProgressState(
+                    jobId = id,
+                    archiveName = archiveName,
+                    currentFileName = "",
+                    transferredCount = 0,
+                    totalCount = 0,
+                    transferredSize = 0L,
+                    totalSize = 0L,
+                    isIndeterminate = false,
+                    isFinished = true
+                )
+            )
         }
     }
 
@@ -727,6 +757,18 @@ private fun FileJob.postArchiveNotification(transferInfo: TransferInfo, currentF
     postTransferSizeNotification(
         transferInfo, currentFile, R.string.file_job_archive_notification_title_one_format,
         R.plurals.file_job_archive_notification_title_multiple_format
+    )
+    FileJobService.postArchiveProgress(
+        ArchiveProgressState(
+            jobId = id,
+            archiveName = FileJobService.archiveProgressLiveData.value?.archiveName.orEmpty(),
+            currentFileName = getFileName(currentFile),
+            transferredCount = transferInfo.transferredFileCount,
+            totalCount = transferInfo.fileCount,
+            transferredSize = transferInfo.transferredSize,
+            totalSize = transferInfo.size,
+            isIndeterminate = transferInfo.size <= 0L
+        )
     )
 }
 

@@ -10,6 +10,8 @@ import android.content.Context
 import android.content.Intent
 import android.os.IBinder
 import androidx.annotation.MainThread
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.MutableLiveData
 import java8.nio.file.Path
 import com.lightning.files.file.MimeType
 import com.lightning.files.provider.common.PosixFileModeBit
@@ -97,6 +99,13 @@ class FileJobService : Service() {
 
         private val pendingJobs = mutableListOf<FileJob>()
 
+        private val _archiveProgressLiveData = MutableLiveData<ArchiveProgressState?>(null)
+        val archiveProgressLiveData: LiveData<ArchiveProgressState?> = _archiveProgressLiveData
+
+        internal fun postArchiveProgress(state: ArchiveProgressState?) {
+            _archiveProgressLiveData.postValue(state)
+        }
+
         val runningJobCount: Int
             @MainThread
             get() = instance?.jobCount ?: 0
@@ -118,9 +127,12 @@ class FileJobService : Service() {
             format: Int,
             filter: Int,
             password: String?,
+            compressionLevel: Int = 5,
             context: Context
-        ) {
-            startJob(ArchiveFileJob(sources, archiveFile, format, filter, password), context)
+        ): Int {
+            val job = ArchiveFileJob(sources, archiveFile, format, filter, password, compressionLevel)
+            startJob(job, context)
+            return job.id
         }
 
         fun copy(sources: List<Path>, targetDirectory: Path, context: Context) {
@@ -206,3 +218,15 @@ class FileJobService : Service() {
         }
     }
 }
+
+data class ArchiveProgressState(
+    val jobId: Int,
+    val archiveName: String,
+    val currentFileName: String,
+    val transferredCount: Int,
+    val totalCount: Int,
+    val transferredSize: Long,
+    val totalSize: Long,
+    val isIndeterminate: Boolean,
+    val isFinished: Boolean = false
+)

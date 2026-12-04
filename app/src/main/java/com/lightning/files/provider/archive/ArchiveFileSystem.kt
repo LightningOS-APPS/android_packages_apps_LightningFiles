@@ -19,6 +19,7 @@ import java8.nio.file.WatchService
 import java8.nio.file.attribute.UserPrincipalLookupService
 import java8.nio.file.spi.FileSystemProvider
 import com.lightning.files.provider.archive.archiver.ArchiveReader
+import com.lightning.files.provider.archive.archiver.NeedArchivePasswordException
 import com.lightning.files.provider.archive.archiver.ReadArchive
 import com.lightning.files.provider.common.ByteString
 import com.lightning.files.provider.common.ByteStringBuilder
@@ -82,6 +83,8 @@ internal class ArchiveFileSystem(
             }
             val inputStream = try {
                 ArchiveReader.newInputStream(archiveFile, passwords, entry)
+            } catch (e: NeedArchivePasswordException) {
+                throw ArchivePasswordRequiredException(file, e.message)
             } catch (e: ArchiveException) {
                 throw e.toFileSystemOrInterruptedIOException(file)
             } ?: throw NoSuchFileException(file.toString())
@@ -136,6 +139,8 @@ internal class ArchiveFileSystem(
         if (isRefreshNeeded) {
             val entriesAndTree = try {
                 ArchiveReader.readEntries(archiveFile, passwords, rootDirectory)
+            } catch (e: NeedArchivePasswordException) {
+                throw ArchivePasswordRequiredException(file, e.message)
             } catch (e: ArchiveException) {
                 throw e.toFileSystemOrInterruptedIOException(file)
             }

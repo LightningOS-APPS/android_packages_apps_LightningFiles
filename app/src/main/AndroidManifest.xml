@@ -70,6 +70,7 @@
             android:exported="true"
             android:label="@string/launcher_app_name"
             android:visibleToInstantApps="true"
+            android:windowSoftInputMode="adjustNothing"
             tools:ignore="UnusedAttribute">
             <intent-filter android:label="@string/launcher_app_name">
                 <action android:name="android.intent.action.MAIN" />

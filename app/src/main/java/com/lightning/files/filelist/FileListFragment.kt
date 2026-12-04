@@ -66,6 +66,7 @@ import com.lightning.files.databinding.FileListFragmentIncludeBinding
 import com.lightning.files.databinding.FileListFragmentSpeedDialIncludeBinding
 import com.lightning.files.file.FileItem
 import com.lightning.files.file.MimeType
+import com.lightning.files.file.asFileSize
 import com.lightning.files.file.asMimeTypeOrNull
 import com.lightning.files.file.extension
 import com.lightning.files.file.fileProviderUri
@@ -1172,13 +1173,99 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         name: String,
         format: Int,
         filter: Int,
-        password: String?
+        password: String?,
+        compressionLevel: Int
     ) {
         val archiveFile = viewModel.currentPath.resolve(name)
-        FileJobService.archive(
-            makePathListForJob(files), archiveFile, format, filter, password, requireContext()
+        val jobId = FileJobService.archive(
+            makePathListForJob(files), archiveFile, format, filter, password, compressionLevel,
+            requireContext()
         )
         viewModel.selectFiles(files, false)
+        showArchiveProgressDialog(jobId, name)
+    }
+
+    private fun showArchiveProgressDialog(jobId: Int, archiveName: String) {
+        val context = requireContext()
+        val padH = context.dpToDimensionPixelSize(24)
+        val padV = context.dpToDimensionPixelSize(12)
+        val container = android.widget.LinearLayout(context).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            setPadding(padH, padV, padH, padV)
+        }
+        val statusText = android.widget.TextView(context).apply {
+            setText(R.string.file_create_archive_progress_preparing)
+            maxLines = 2
+            ellipsize = android.text.TextUtils.TruncateAt.MIDDLE
+        }
+        val progressBar = com.google.android.material.progressindicator.LinearProgressIndicator(context).apply {
+            isIndeterminate = true
+            max = 100
+        }
+        val progressLayoutParams = android.widget.LinearLayout.LayoutParams(
+            android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+            android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+        ).apply {
+            topMargin = context.dpToDimensionPixelSize(12)
+        }
+        val detailText = android.widget.TextView(context).apply {
+            val lp = android.widget.LinearLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply {
+                topMargin = context.dpToDimensionPixelSize(8)
+            }
+            layoutParams = lp
+        }
+        container.addView(statusText)
+        container.addView(progressBar, progressLayoutParams)
+        container.addView(detailText)
+
+        val dialog = com.google.android.material.dialog.MaterialAlertDialogBuilder(context)
+            .setTitle(getString(R.string.file_create_archive_progress_title_format, archiveName))
+            .setView(container)
+            .setCancelable(false)
+            .setPositiveButton(R.string.file_create_archive_progress_background) { d, _ ->
+                d.dismiss()
+            }
+            .setNegativeButton(android.R.string.cancel) { d, _ ->
+                FileJobService.cancelJob(jobId)
+                d.dismiss()
+            }
+            .show()
+
+        lateinit var observer: androidx.lifecycle.Observer<com.lightning.files.filejob.ArchiveProgressState?>
+        observer = androidx.lifecycle.Observer { state ->
+            if (state == null || state.jobId != jobId) {
+                return@Observer
+            }
+            if (state.isFinished) {
+                FileJobService.archiveProgressLiveData.removeObserver(observer)
+                if (dialog.isShowing) {
+                    dialog.dismiss()
+                }
+                return@Observer
+            }
+            if (state.isIndeterminate || state.totalSize <= 0L) {
+                progressBar.isIndeterminate = true
+                statusText.text = state.currentFileName.ifEmpty {
+                    getString(R.string.file_create_archive_progress_preparing)
+                }
+                detailText.text = ""
+            } else {
+                progressBar.isIndeterminate = false
+                val percent = ((state.transferredSize * 100L) / state.totalSize).toInt().coerceIn(0, 100)
+                progressBar.setProgressCompat(percent, true)
+                statusText.text = state.currentFileName
+                val transferredStr = state.transferredSize.asFileSize().formatHumanReadable(context)
+                val totalStr = state.totalSize.asFileSize().formatHumanReadable(context)
+                detailText.text = "${state.transferredCount} / ${state.totalCount} · $transferredStr / $totalStr ($percent%)"
+            }
+        }
+        FileJobService.archiveProgressLiveData.observe(viewLifecycleOwner, observer)
+        dialog.setOnDismissListener {
+            FileJobService.archiveProgressLiveData.removeObserver(observer)
+        }
     }
 
     private fun shareFiles(files: FileItemSet) {

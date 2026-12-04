@@ -9,11 +9,13 @@ import android.app.Dialog
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
+import android.widget.ArrayAdapter
 import android.widget.EditText
 import android.widget.RadioGroup
 import androidx.annotation.StringRes
 import androidx.core.view.isGone
 import androidx.fragment.app.Fragment
+import com.google.android.material.textfield.MaterialAutoCompleteTextView
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
 import kotlinx.parcelize.Parcelize
@@ -55,8 +57,32 @@ class CreateArchiveDialogFragment : FileNameDialogFragment() {
         }
         binding.typeGroup.setOnCheckedChangeListener { _, _ -> updatePasswordLayoutVisibility() }
         updatePasswordLayoutVisibility()
+
+        val levelLabels = COMPRESSION_LEVEL_RES_IDS.map { getString(it) }
+        val levelAdapter = ArrayAdapter(
+            requireContext(),
+            android.R.layout.simple_list_item_1,
+            levelLabels
+        )
+        binding.compressionLevelAutoComplete.setAdapter(levelAdapter)
+        selectedCompressionLevelIndex = savedInstanceState?.getInt(
+            STATE_COMPRESSION_LEVEL_INDEX, DEFAULT_COMPRESSION_LEVEL_INDEX
+        ) ?: DEFAULT_COMPRESSION_LEVEL_INDEX
+        binding.compressionLevelAutoComplete.setText(
+            levelLabels[selectedCompressionLevelIndex], false
+        )
+        binding.compressionLevelAutoComplete.setOnItemClickListener { _, _, position, _ ->
+            selectedCompressionLevelIndex = position
+        }
         return dialog
     }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putInt(STATE_COMPRESSION_LEVEL_INDEX, selectedCompressionLevelIndex)
+    }
+
+    private var selectedCompressionLevelIndex: Int = DEFAULT_COMPRESSION_LEVEL_INDEX
 
     @StringRes
     override val titleRes: Int = R.string.file_create_archive_title
@@ -77,8 +103,8 @@ class CreateArchiveDialogFragment : FileNameDialogFragment() {
 
     private val isPasswordSupported: Boolean
         get() = when (val checkedId = binding.typeGroup.checkedRadioButtonId) {
-            R.id.zipRadio -> true
-            R.id.tarXzRadio, R.id.sevenZRadio -> false
+            R.id.zipRadio, R.id.sevenZRadio -> true
+            R.id.tarXzRadio -> false
             else -> throw AssertionError(checkedId)
         }
 
@@ -98,10 +124,29 @@ class CreateArchiveDialogFragment : FileNameDialogFragment() {
         } else {
             null
         }
-        listener.archive(args.files, name, format, filter, password)
+        val levelLabels = COMPRESSION_LEVEL_RES_IDS.map { getString(it) }
+        val textIndex = levelLabels.indexOf(
+            binding.compressionLevelAutoComplete.text?.toString()
+        )
+        val resolvedIndex = if (textIndex >= 0) textIndex else selectedCompressionLevelIndex
+        val compressionLevel = COMPRESSION_LEVEL_VALUES.getOrElse(resolvedIndex) {
+            COMPRESSION_LEVEL_VALUES[DEFAULT_COMPRESSION_LEVEL_INDEX]
+        }
+        listener.archive(args.files, name, format, filter, password, compressionLevel)
     }
 
     companion object {
+        private const val STATE_COMPRESSION_LEVEL_INDEX = "compression_level_index"
+        private const val DEFAULT_COMPRESSION_LEVEL_INDEX = 2
+        private val COMPRESSION_LEVEL_RES_IDS = intArrayOf(
+            R.string.file_create_archive_compression_store,
+            R.string.file_create_archive_compression_fast,
+            R.string.file_create_archive_compression_normal,
+            R.string.file_create_archive_compression_maximum,
+            R.string.file_create_archive_compression_ultra
+        )
+        private val COMPRESSION_LEVEL_VALUES = intArrayOf(0, 1, 5, 7, 9)
+
         fun show(files: FileItemSet, fragment: Fragment) {
             CreateArchiveDialogFragment().putArgs(Args(files)).show(fragment)
         }
@@ -115,6 +160,7 @@ class CreateArchiveDialogFragment : FileNameDialogFragment() {
         nameLayout: TextInputLayout,
         nameEdit: EditText,
         val typeGroup: RadioGroup,
+        val compressionLevelAutoComplete: MaterialAutoCompleteTextView,
         val passwordLayout: TextInputLayout,
         val passwordEdit: TextInputEditText
     ) : NameDialogFragment.Binding(root, nameLayout, nameEdit) {
@@ -125,13 +171,21 @@ class CreateArchiveDialogFragment : FileNameDialogFragment() {
                 val nameBinding = NameDialogNameIncludeBinding.bind(bindingRoot)
                 return Binding(
                     bindingRoot, nameBinding.nameLayout, nameBinding.nameEdit, binding.typeGroup,
-                    binding.passwordLayout, binding.passwordEdit
+                    binding.compressionLevelAutoComplete, binding.passwordLayout,
+                    binding.passwordEdit
                 )
             }
         }
     }
 
     interface Listener : FileNameDialogFragment.Listener {
-        fun archive(files: FileItemSet, name: String, format: Int, filter: Int, password: String?)
+        fun archive(
+            files: FileItemSet,
+            name: String,
+            format: Int,
+            filter: Int,
+            password: String?,
+            compressionLevel: Int
+        )
     }
 }
