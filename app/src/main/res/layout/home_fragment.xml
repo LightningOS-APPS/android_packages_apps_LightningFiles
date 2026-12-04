@@ -25,21 +25,22 @@
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:paddingHorizontal="16dp"
-        android:paddingTop="12dp"
+        android:paddingTop="0dp"
         android:paddingBottom="24dp">
 
         <!-- Expressive Home Header -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:minHeight="64dp"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingBottom="16dp">
+            android:paddingBottom="8dp">
 
             <ImageButton
                 android:id="@+id/menuButton"
                 android:layout_width="44dp"
-                android:layout_height="44dp"
+                android:layout_height="48dp"
                 android:background="?selectableItemBackgroundBorderless"
                 android:contentDescription="@string/open_navigation_drawer"
                 android:src="@drawable/menu_icon_control_normal_24dp"
@@ -55,6 +56,8 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1"
                     android:text="@string/app_name"
                     android:textAppearance="?textAppearanceHeadlineSmall"
                     android:textColor="?colorOnSurface"
@@ -65,6 +68,8 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="1dp"
+                    android:ellipsize="end"
+                    android:maxLines="1"
                     android:textAppearance="?textAppearanceBodySmall"
                     android:textColor="?colorOnSurfaceVariant" />
             </LinearLayout>
@@ -72,20 +77,20 @@
             <ImageButton
                 android:id="@+id/searchButton"
                 android:layout_width="44dp"
-                android:layout_height="44dp"
+                android:layout_height="48dp"
                 android:background="?selectableItemBackgroundBorderless"
                 android:contentDescription="@string/search"
                 android:src="@drawable/search_icon_control_normal_24dp"
-                app:tint="?colorOnSurfaceVariant" />
+                app:tint="?colorOnSurface" />
 
             <ImageButton
                 android:id="@+id/moreButton"
                 android:layout_width="44dp"
-                android:layout_height="44dp"
+                android:layout_height="48dp"
                 android:background="?selectableItemBackgroundBorderless"
                 android:contentDescription="@string/navigation_settings"
                 android:src="@drawable/more_vertical_icon_white_24dp"
-                app:tint="?colorOnSurfaceVariant" />
+                app:tint="?colorOnSurface" />
         </LinearLayout>
 
         <!-- Swipeable Storage Hero Cards -->

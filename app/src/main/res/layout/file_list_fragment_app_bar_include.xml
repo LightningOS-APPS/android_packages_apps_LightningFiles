@@ -27,14 +27,15 @@
             <com.lightning.files.ui.CrossfadeSubtitleToolbar
                 android:id="@+id/toolbar"
                 android:layout_width="match_parent"
-                android:layout_height="?actionBarSize"
-                android:paddingStart="4dp"
-                android:paddingEnd="4dp"
+                android:layout_height="wrap_content"
+                android:minHeight="64dp"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
                 app:contentInsetStartWithNavigation="0dp"
                 app:navigationIcon="@drawable/menu_icon_control_normal_24dp"
                 app:navigationContentDescription="@string/open_navigation_drawer"
                 app:popupTheme="?actionBarPopupTheme"
-                app:subtitleTextAppearance="@style/TextAppearance.AppCompat.Widget.ActionBar.Subtitle.Small"
+                app:subtitleTextAppearance="?textAppearanceBodySmall"
                 app:titleMarginStart="4dp"
                 app:titleTextAppearance="@style/TextAppearance.Lightning.Toolbar.Title" />
 
