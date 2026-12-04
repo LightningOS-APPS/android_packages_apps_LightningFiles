@@ -111,4 +111,12 @@
         <item>720</item>
         <item>-1</item>
     </string-array>
+    <string name="pref_key_text_editor_line_numbers">key_text_editor_line_numbers</string>
+    <bool name="pref_default_value_text_editor_line_numbers">true</bool>
+    <string name="pref_key_text_editor_word_wrap">key_text_editor_word_wrap</string>
+    <bool name="pref_default_value_text_editor_word_wrap">false</bool>
+    <string name="pref_key_text_editor_monospace">key_text_editor_monospace</string>
+    <bool name="pref_default_value_text_editor_monospace">true</bool>
+    <string name="pref_key_text_editor_font_size">key_text_editor_font_size</string>
+    <integer name="pref_default_value_text_editor_font_size">14</integer>
 </resources>

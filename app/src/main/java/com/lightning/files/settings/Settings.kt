@@ -236,4 +236,28 @@ object Settings {
             R.string.pref_key_recycle_bin_retention_hours,
             R.string.pref_default_value_recycle_bin_retention_hours
         )
+
+    val TEXT_EDITOR_LINE_NUMBERS: SettingLiveData<Boolean> =
+        BooleanSettingLiveData(
+            R.string.pref_key_text_editor_line_numbers,
+            R.bool.pref_default_value_text_editor_line_numbers
+        )
+
+    val TEXT_EDITOR_WORD_WRAP: SettingLiveData<Boolean> =
+        BooleanSettingLiveData(
+            R.string.pref_key_text_editor_word_wrap,
+            R.bool.pref_default_value_text_editor_word_wrap
+        )
+
+    val TEXT_EDITOR_MONOSPACE: SettingLiveData<Boolean> =
+        BooleanSettingLiveData(
+            R.string.pref_key_text_editor_monospace,
+            R.bool.pref_default_value_text_editor_monospace
+        )
+
+    val TEXT_EDITOR_FONT_SIZE: SettingLiveData<Int> =
+        IntegerSettingLiveData(
+            R.string.pref_key_text_editor_font_size,
+            R.integer.pref_default_value_text_editor_font_size
+        )
 }
