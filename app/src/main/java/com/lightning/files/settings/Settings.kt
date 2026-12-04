@@ -16,6 +16,7 @@ import com.lightning.files.filelist.FileSortOptions
 import com.lightning.files.filelist.FileViewType
 import com.lightning.files.filelist.OpenApkDefaultAction
 import com.lightning.files.navigation.BookmarkDirectory
+import com.lightning.files.navigation.getExternalStorageDirectory
 import com.lightning.files.navigation.StandardDirectorySettings
 import com.lightning.files.provider.root.RootStrategy
 import com.lightning.files.storage.FileSystemRoot
@@ -123,11 +124,6 @@ object Settings {
             R.string.pref_key_black_night_mode, R.bool.pref_default_value_black_night_mode
         )
 
-    val FILE_LIST_ANIMATION: SettingLiveData<Boolean> =
-        BooleanSettingLiveData(
-            R.string.pref_key_file_list_animation, R.bool.pref_default_value_file_list_animation
-        )
-
     val FILE_NAME_ELLIPSIZE: SettingLiveData<TextUtils.TruncateAt> =
         EnumSettingLiveData(
             R.string.pref_key_file_name_ellipsize, R.string.pref_default_value_file_name_ellipsize,
@@ -152,6 +148,39 @@ object Settings {
                     )
                 )
             )
+        )
+
+    val PINNED_DIRECTORIES: SettingLiveData<List<BookmarkDirectory>> =
+        ParcelValueSettingLiveData(
+            R.string.pref_key_pinned_directories,
+            listOf(
+                BookmarkDirectory(
+                    application.getString(R.string.navigation_standard_directory_downloads),
+                    Paths.get(getExternalStorageDirectory(Environment.DIRECTORY_DOWNLOADS))
+                ),
+                BookmarkDirectory(
+                    application.getString(R.string.navigation_standard_directory_dcim),
+                    Paths.get(getExternalStorageDirectory(Environment.DIRECTORY_DCIM))
+                ),
+                BookmarkDirectory(
+                    application.getString(R.string.navigation_standard_directory_pictures),
+                    Paths.get(getExternalStorageDirectory(Environment.DIRECTORY_PICTURES))
+                ),
+                BookmarkDirectory(
+                    application.getString(R.string.navigation_standard_directory_music),
+                    Paths.get(getExternalStorageDirectory(Environment.DIRECTORY_MUSIC))
+                ),
+                BookmarkDirectory(
+                    application.getString(R.string.navigation_standard_directory_documents),
+                    Paths.get(getExternalStorageDirectory(Environment.DIRECTORY_DOCUMENTS))
+                )
+            )
+        )
+
+    val HOME_SHOW_RECENT_FILES: SettingLiveData<Boolean> =
+        BooleanSettingLiveData(
+            R.string.pref_key_home_show_recent_files,
+            R.bool.pref_default_value_home_show_recent_files
         )
 
     val ROOT_STRATEGY: SettingLiveData<RootStrategy> =

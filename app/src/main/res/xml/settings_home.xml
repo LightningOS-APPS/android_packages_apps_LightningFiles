@@ -12,6 +12,12 @@
 <PreferenceScreen
     xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <SwitchPreferenceCompat
+        android:key="@string/pref_key_home_show_recent_files"
+        android:title="@string/settings_home_show_recent_files_title"
+        android:summary="@string/settings_home_show_recent_files_summary"
+        android:defaultValue="@bool/pref_default_value_home_show_recent_files" />
+
     <com.lightning.files.settings.StandardDirectoriesPreference
         android:title="@string/settings_standard_directories_title"
         android:summary="@string/settings_standard_directories_summary_empty" />

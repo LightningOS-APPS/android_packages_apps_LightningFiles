@@ -359,7 +359,7 @@
     <string name="storage_eject">Eject</string>
     <string name="storage_ejecting_format">Ejecting %1$s…</string>
     <string name="storage_mounted">Mounted</string>
-    <string name="storage_eject_open_settings">Opening system storage settings to safely eject</string>
+    <string name="storage_eject_open_settings">Tap Eject in Storage settings</string>
     <string name="home_pinned_title">Pinned</string>
     <string name="home_pinned_clear_all">Clear all</string>
     <string name="home_pinned_action_open_dual_panel">Open in dual panel</string>
