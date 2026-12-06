@@ -105,6 +105,25 @@ class DropboxClient(
         return JSONObject(resp.bodyString)
     }
 
+    fun getStorageQuota(): Pair<Long, Long>? =
+        try {
+            val resp = authorizedExecute(
+                url = "$API_BASE/users/get_space_usage",
+                bodyBytes = null,
+                contentType = null
+            )
+            if (!resp.isSuccessful) {
+                null
+            } else {
+                val json = JSONObject(resp.bodyString)
+                val used = json.optLong("used", 0L)
+                val total = json.optJSONObject("allocation")?.optLong("allocated", 0L) ?: 0L
+                used to total
+            }
+        } catch (_: Exception) {
+            null
+        }
+
     @Throws(IOException::class)
     fun resolveSegments(segments: List<String>): CloudFileEntity? {
         if (segments.isEmpty()) {

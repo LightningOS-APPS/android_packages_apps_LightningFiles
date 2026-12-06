@@ -100,6 +100,25 @@ class OneDriveClient(
             URLEncoder.encode(seg, "UTF-8").replace("+", "%20")
         }
 
+    fun getStorageQuota(): Pair<Long, Long>? =
+        try {
+            val resp = authorizedExecute(
+                url = "$GRAPH_BASE/me/drive?\$select=quota",
+                method = "GET"
+            )
+            if (!resp.isSuccessful) {
+                null
+            } else {
+                val json = JSONObject(resp.bodyString)
+                val quota = json.optJSONObject("quota")
+                val used = quota?.optLong("used", 0L) ?: 0L
+                val total = quota?.optLong("total", 0L) ?: 0L
+                used to total
+            }
+        } catch (_: Exception) {
+            null
+        }
+
     @Throws(IOException::class)
     fun resolveSegments(segments: List<String>): CloudFileEntity? {
         if (segments.isEmpty()) {

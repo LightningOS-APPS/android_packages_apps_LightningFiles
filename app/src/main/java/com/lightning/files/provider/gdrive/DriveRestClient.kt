@@ -269,6 +269,24 @@ class DriveRestClient(
     }
 
     @Throws(IOException::class)
+    fun getStorageQuota(): Pair<Long, Long>? {
+        val conn = openAuthorizedConnection(
+            "https://www.googleapis.com/drive/v3/about?fields=storageQuota(limit,usage)"
+        )
+        return try {
+            if (conn.responseCode !in 200..299) return null
+            val json = JSONObject(readConnectionBody(conn))
+            val quota = json.optJSONObject("storageQuota") ?: return null
+            val used = quota.optString("usage").toLongOrNull() ?: 0L
+            val total = quota.optString("limit").toLongOrNull() ?: 0L
+            used to total
+        } catch (_: Exception) {
+            null
+        } finally {
+            conn.disconnect()
+        }
+    }
+
     fun getFileMetadata(fileId: String): DriveFileEntity {
         val fields = URLEncoder.encode(
             "id,name,mimeType,size,modifiedTime,md5Checksum,parents,trashed",

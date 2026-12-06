@@ -24,6 +24,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -32,6 +33,9 @@ import coil.dispose
 import coil.load
 import java8.nio.file.Path
 import java8.nio.file.Paths
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import com.lightning.files.R
 import com.lightning.files.about.AboutActivity
 import com.lightning.files.app.clipboardManager
@@ -61,8 +65,12 @@ import com.lightning.files.provider.root.RootAccessLiveData
 import com.lightning.files.settings.Settings
 import com.lightning.files.settings.SettingsActivity
 import com.lightning.files.storage.AddStorageDialogActivity
+import com.lightning.files.storage.CloudQuotaHelper
 import com.lightning.files.storage.DocumentTree
+import com.lightning.files.storage.DropboxStorage
 import com.lightning.files.storage.FileSystemRoot
+import com.lightning.files.storage.GoogleDriveStorage
+import com.lightning.files.storage.OneDriveStorage
 import com.lightning.files.storage.PrimaryStorageVolume
 import com.lightning.files.storage.Storage
 import com.lightning.files.storage.StorageVolumeEjectHelper
@@ -371,6 +379,32 @@ class HomeFragment : Fragment() {
 
         storageCardAdapter.submitList(cards)
         updateStorageDots(binding.storageViewPager.currentItem.coerceIn(0, (cards.size - 1).coerceAtLeast(0)))
+
+        val cloudStorages = configuredStorages.filter {
+            it is GoogleDriveStorage || it is DropboxStorage || it is OneDriveStorage
+        }
+        if (cloudStorages.isNotEmpty()) {
+            val ctx = requireContext().applicationContext
+            val cached = mutableMapOf<Long, Pair<Long, Long>>()
+            for (storage in cloudStorages) {
+                CloudQuotaHelper.getCachedQuota(ctx, storage.id)?.let { cached[storage.id] = it }
+            }
+            if (cached.isNotEmpty()) {
+                storageCardAdapter.updateCloudQuotas(cached)
+            }
+            viewLifecycleOwner.lifecycleScope.launch {
+                val updated = withContext(Dispatchers.IO) {
+                    buildMap {
+                        for (storage in cloudStorages) {
+                            CloudQuotaHelper.getOrFetchQuota(ctx, storage)?.let { put(storage.id, it) }
+                        }
+                    }
+                }
+                if (isAdded && updated.isNotEmpty()) {
+                    storageCardAdapter.updateCloudQuotas(updated)
+                }
+            }
+        }
     }
 
     private fun updateStorageDots(selectedIndex: Int) {
@@ -534,10 +568,25 @@ class HomeFragment : Fragment() {
     ) : RecyclerView.Adapter<StorageCardAdapter.ViewHolder>() {
         private var items: List<StorageCardItem> = emptyList()
         private var isRootAvailable: Boolean = false
+        private val cloudQuotas = mutableMapOf<Long, Pair<Long, Long>>()
 
         fun submitList(newItems: List<StorageCardItem>) {
             items = newItems
             notifyDataSetChanged()
+        }
+
+        fun updateCloudQuotas(quotas: Map<Long, Pair<Long, Long>>) {
+            if (quotas.isEmpty()) return
+            var changed = false
+            for ((id, quota) in quotas) {
+                if (cloudQuotas[id] != quota) {
+                    cloudQuotas[id] = quota
+                    changed = true
+                }
+            }
+            if (changed) {
+                notifyDataSetChanged()
+            }
         }
 
         fun setRootAvailable(available: Boolean) {
@@ -662,28 +711,63 @@ class HomeFragment : Fragment() {
                     }
                     binding.rootButton.isVisible = false
                     binding.ejectButton.isVisible = false
-                    androidx.core.widget.TextViewCompat.setTextAppearance(
-                        binding.storageUsedText,
-                        com.google.android.material.R.style.TextAppearance_Material3_TitleLarge
-                    )
-                    binding.storageUsedText.setTypeface(null, android.graphics.Typeface.BOLD)
-                    binding.storageUsedText.maxLines = 1
-                    binding.storageUsedText.ellipsize = android.text.TextUtils.TruncateAt.END
-                    binding.storageUsedText.text = storage.getName(context)
-                    binding.storageSummaryText.maxLines = 1
-                    binding.storageSummaryText.ellipsize = android.text.TextUtils.TruncateAt.END
-                    binding.storageSummaryText.text = when (storage) {
-                        is com.lightning.files.storage.GoogleDriveStorage ->
-                            if (!storage.customName.isNullOrBlank()) {
-                                storage.email
-                            } else {
-                                context.getString(R.string.storage_add_storage_google_drive)
-                            }
-                        else -> storage.linuxPath ?: storage.description.ifBlank {
-                            storage.path?.toString().orEmpty()
+                    val quota = cloudQuotas[storage.id]
+                    if (quota != null && quota.second > 0L) {
+                        val (usedBytes, totalBytes) = quota
+                        val freeBytes = (totalBytes - usedBytes).coerceAtLeast(0L)
+                        val usedText = usedBytes.asFileSize().formatHumanReadable(context)
+                        val totalText = totalBytes.asFileSize().formatHumanReadable(context)
+                        val freeText = freeBytes.asFileSize().formatHumanReadable(context)
+                        val percent = ((usedBytes * 100.0) / totalBytes).toInt().coerceIn(0, 100)
+                        androidx.core.widget.TextViewCompat.setTextAppearance(
+                            binding.storageUsedText,
+                            com.google.android.material.R.style.TextAppearance_Material3_HeadlineLarge
+                        )
+                        binding.storageUsedText.setTypeface(null, android.graphics.Typeface.BOLD)
+                        binding.storageUsedText.maxLines = 1
+                        binding.storageUsedText.ellipsize = android.text.TextUtils.TruncateAt.END
+                        binding.storageUsedText.text =
+                            context.getString(R.string.home_storage_used_format, usedText)
+                        binding.storageSummaryText.maxLines = 1
+                        binding.storageSummaryText.ellipsize = android.text.TextUtils.TruncateAt.END
+                        binding.storageSummaryText.text = when (storage) {
+                            is GoogleDriveStorage -> "of $totalText · ${storage.email}"
+                            else -> context.getString(
+                                R.string.home_storage_summary_format, totalText, freeText
+                            )
                         }
+                        binding.storageProgress.isVisible = true
+                        ObjectAnimator.ofInt(
+                            binding.storageProgress, "progress", percent
+                        ).apply {
+                            duration = 400
+                            interpolator = DecelerateInterpolator()
+                            start()
+                        }
+                    } else {
+                        androidx.core.widget.TextViewCompat.setTextAppearance(
+                            binding.storageUsedText,
+                            com.google.android.material.R.style.TextAppearance_Material3_TitleLarge
+                        )
+                        binding.storageUsedText.setTypeface(null, android.graphics.Typeface.BOLD)
+                        binding.storageUsedText.maxLines = 1
+                        binding.storageUsedText.ellipsize = android.text.TextUtils.TruncateAt.END
+                        binding.storageUsedText.text = storage.getName(context)
+                        binding.storageSummaryText.maxLines = 1
+                        binding.storageSummaryText.ellipsize = android.text.TextUtils.TruncateAt.END
+                        binding.storageSummaryText.text = when (storage) {
+                            is GoogleDriveStorage ->
+                                if (!storage.customName.isNullOrBlank()) {
+                                    storage.email
+                                } else {
+                                    context.getString(R.string.storage_add_storage_google_drive)
+                                }
+                            else -> storage.linuxPath ?: storage.description.ifBlank {
+                                storage.path?.toString().orEmpty()
+                            }
+                        }
+                        binding.storageProgress.isVisible = false
                     }
-                    binding.storageProgress.isVisible = false
                     binding.storageCard.setOnClickListener {
                         it.performTickHaptic()
                         onConfiguredStorageClick(storage)
