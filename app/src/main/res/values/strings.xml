@@ -1172,4 +1172,7 @@
         <item>30 days</item>
         <item>Never</item>
     </string-array>
+
+    <string name="widget_name">Lightning Files</string>
+    <string name="widget_description">Swipeable storage card showing usage across device, USB and cloud storages</string>
 </resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="widget_background">#FDFBF7</color>
+    <color name="widget_tile_background">#F2ECE4</color>
+    <color name="widget_accent_container">#FFE0B2</color>
+    <color name="widget_accent">#A05D00</color>
+    <color name="widget_on_surface">#1D1B18</color>
+    <color name="widget_on_surface_variant">#5C564E</color>
+    <color name="widget_progress_track">#E3DCD2</color>
+</resources>

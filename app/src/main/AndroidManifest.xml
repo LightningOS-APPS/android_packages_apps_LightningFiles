@@ -464,5 +464,19 @@
             android:exported="false" />
 
         <receiver android:name="com.lightning.files.ftpserver.FtpServerReceiver" />
+
+        <receiver
+            android:name="com.lightning.files.widget.LightningFilesWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.lightning.files.widget.ACTION_PREV" />
+                <action android:name="com.lightning.files.widget.ACTION_NEXT" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/lightning_files_widget_info" />
+        </receiver>
     </application>
 </manifest>
