@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!--
+  ~ Copyright (c) 2026 LightningOS
+  ~
+  ~ This program is free software: you can redistribute it and/or modify
+  ~ it under the terms of the GNU General Public License as published by
+  ~ the Free Software Foundation, either version 3 of the License, or
+  ~ (at your option) any later version.
+  -->
+
+<vector
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24"
+    android:tint="?attr/colorControlNormal">
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M21.94,3.26c-0.25,-0.21 -0.6,-0.25 -0.92,-0.12L2.63,10.52c-0.55,0.22 -0.52,1.01 0.05,1.19l4.53,1.42 1.72,5.32c0.14,0.44 0.72,0.56 1.03,0.22l2.44,-2.66 4.71,3.47c0.45,0.33 1.09,0.08 1.21,-0.46l3.82,-14.95c0.09,-0.35 -0.02,-0.71 -0.2,-0.81zM9.41,13.52l8.53,-5.45 -6.58,6.71 -0.26,2.85 -1.35,-4.06 -0.34,-0.05z" />
+</vector>

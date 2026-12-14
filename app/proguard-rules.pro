@@ -67,3 +67,6 @@
     public <init>(android.content.Context, androidx.work.WorkerParameters);
 }
 -keep class androidx.work.** { *; }
+
+# TDLib JNI reflection
+-keep class org.drinkless.tdlib.** { *; }

@@ -720,6 +720,19 @@
     <string name="storage_add_storage_s3">S3 Compatible Storage</string>
     <string name="storage_add_storage_dropbox">Dropbox</string>
     <string name="storage_add_storage_onedrive">Microsoft OneDrive</string>
+    <string name="storage_add_storage_telegram">Telegram Drive</string>
+    <string name="telegram_api_id_hint">Telegram API ID</string>
+    <string name="telegram_api_hash_hint">Telegram API Hash</string>
+    <string name="telegram_phone_hint">Phone number (with country code)</string>
+    <string name="telegram_code_hint">Verification code</string>
+    <string name="telegram_password_hint">2FA password</string>
+    <string name="telegram_send_code">Send code</string>
+    <string name="telegram_verify_code">Verify code</string>
+    <string name="telegram_verify_password">Verify password</string>
+    <string name="telegram_open_portal">Open my.telegram.org</string>
+    <string name="telegram_guide_body">1. Sign in at my.telegram.org and open API development tools.\n2. Create an app (any title/short name) to get your api_id and api_hash.\n3. Enter them here with your phone number.\n4. Files are stored in a private \"LightningFiles Drive\" channel (1.9 GB/chunk, auto-split for larger files).\n\nWarning: Telegram enforces strict anti-flood rate limits (FLOOD_WAIT). Rapid bulk uploads/downloads or heavy automated transfers can trigger temporary cooldowns or account restrictions/bans under Telegram\'s Terms of Service. Use for personal backups rather than high-volume automation.</string>
+    <string name="telegram_sign_in_success">Telegram Drive connected</string>
+    <string name="telegram_sign_in_error">Telegram sign-in failed</string>
 
     <string name="webdav_preset_label">Cloud presets</string>
     <string name="webdav_preset_custom">Custom</string>

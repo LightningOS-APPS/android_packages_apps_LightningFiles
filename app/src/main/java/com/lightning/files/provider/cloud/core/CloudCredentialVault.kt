@@ -43,7 +43,8 @@ enum class CloudProviderType {
     S3,
     DROPBOX,
     ONEDRIVE,
-    WEBDAV_PRESET
+    WEBDAV_PRESET,
+    TELEGRAM
 }
 
 data class CloudAccountRecord(

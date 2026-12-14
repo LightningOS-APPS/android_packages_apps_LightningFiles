@@ -109,15 +109,51 @@ class LightningFilesWidgetProvider : AppWidgetProvider() {
                     if (delta != 0) {
                         prefs.edit().putInt("$KEY_PAGE_PREFIX$widgetId", newIndex).apply()
                     }
+                    val card = cards[newIndex]
+                    val cachedQuota = (card as? CardModel.Configured)?.storage?.let { storage ->
+                        CloudQuotaHelper.getCachedQuota(context, storage.id)
+                    }
                     val views = buildRemoteViews(
                         context,
                         widgetId,
-                        cards[newIndex],
+                        card,
                         newIndex,
                         totalCount,
-                        isRootAvailable
+                        isRootAvailable,
+                        cachedQuota
                     )
                     appWidgetManager.updateAppWidget(widgetId, views)
+
+                    if (card is CardModel.Configured &&
+                        CloudQuotaHelper.isQuotaSupported(card.storage) &&
+                        CloudQuotaHelper.isQuotaStale(context, card.storage.id)
+                    ) {
+                        val appContext = context.applicationContext
+                        val targetStorage = card.storage
+                        quotaExecutor.execute {
+                            val freshQuota = CloudQuotaHelper.getOrFetchQuota(appContext, targetStorage)
+                                ?: return@execute
+                            val currentPrefs = appContext.getSharedPreferences(
+                                PREFS_NAME, Context.MODE_PRIVATE
+                            )
+                            val currentIndex = ((currentPrefs.getInt(
+                                "$KEY_PAGE_PREFIX$widgetId", 0
+                            ) % totalCount) + totalCount) % totalCount
+                            if (currentIndex == newIndex) {
+                                val updatedViews = buildRemoteViews(
+                                    appContext,
+                                    widgetId,
+                                    card,
+                                    newIndex,
+                                    totalCount,
+                                    isRootAvailable,
+                                    freshQuota
+                                )
+                                AppWidgetManager.getInstance(appContext)
+                                    .updateAppWidget(widgetId, updatedViews)
+                            }
+                        }
+                    }
                 }
             } finally {
                 pendingResult.finish()
@@ -201,7 +237,8 @@ class LightningFilesWidgetProvider : AppWidgetProvider() {
         card: CardModel,
         index: Int,
         totalCount: Int,
-        isRootAvailable: Boolean
+        isRootAvailable: Boolean,
+        cloudQuota: Pair<Long, Long>? = null
     ): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.lightning_files_widget)
         val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
@@ -319,11 +356,13 @@ class LightningFilesWidgetProvider : AppWidgetProvider() {
                     is DropboxStorage -> context.getString(R.string.storage_add_storage_dropbox)
                     is OneDriveStorage -> context.getString(R.string.storage_add_storage_onedrive)
                     is S3Storage -> context.getString(R.string.storage_add_storage_s3)
+                    is com.lightning.files.storage.TelegramStorage ->
+                        context.getString(R.string.storage_add_storage_telegram)
                     else -> context.getString(R.string.tools_section_storages)
                 }
                 views.setTextViewText(R.id.widgetStorageTitleText, providerLabel)
                 views.setViewVisibility(R.id.widgetRootPill, View.GONE)
-                val quota = CloudQuotaHelper.getOrFetchQuota(context, storage)
+                val quota = cloudQuota
                 if (quota != null && (quota.first > 0L || quota.second > 0L)) {
                     val (usedBytes, totalBytes) = quota
                     val usedText = usedBytes.asFileSize().formatHumanReadable(context)
@@ -399,5 +438,6 @@ class LightningFilesWidgetProvider : AppWidgetProvider() {
         private const val ACTION_PREV = "com.lightning.files.widget.ACTION_PREV"
         private const val ACTION_NEXT = "com.lightning.files.widget.ACTION_NEXT"
         private val executor = Executors.newSingleThreadExecutor()
+        private val quotaExecutor = Executors.newCachedThreadPool()
     }
 }

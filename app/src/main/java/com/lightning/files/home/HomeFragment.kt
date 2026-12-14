@@ -707,6 +707,8 @@ class HomeFragment : Fragment() {
                             context.getString(R.string.storage_add_storage_onedrive)
                         is com.lightning.files.storage.S3Storage ->
                             context.getString(R.string.storage_add_storage_s3)
+                        is com.lightning.files.storage.TelegramStorage ->
+                            context.getString(R.string.storage_add_storage_telegram)
                         else -> context.getString(R.string.tools_section_storages)
                     }
                     binding.rootButton.isVisible = false

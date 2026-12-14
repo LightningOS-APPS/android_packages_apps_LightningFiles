@@ -306,4 +306,11 @@
         <copyright>Copyright 2011 The Guava Authors</copyright>
         <license>Apache Software License 2.0</license>
     </notice>
+
+    <notice>
+        <name>TDLib (Telegram Database Library)</name>
+        <url>https://github.com/tdlib/td</url>
+        <copyright>Copyright 2014-2026 Aliaksei Levin, Arseny Smirnov</copyright>
+        <license>Boost Software License 1.0</license>
+    </notice>
 </notices>

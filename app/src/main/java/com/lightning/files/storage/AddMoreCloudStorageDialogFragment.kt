@@ -35,6 +35,8 @@ class AddMoreCloudStorageDialogFragment : AppCompatDialogFragment() {
                 AddDropboxActivity::class.createIntent().putArgs(AddDropboxDialogFragment.Args()),
             R.string.storage_add_storage_onedrive to
                 AddOneDriveActivity::class.createIntent().putArgs(AddOneDriveDialogFragment.Args()),
+            R.string.storage_add_storage_telegram to
+                AddTelegramActivity::class.createIntent().putArgs(AddTelegramDialogFragment.Args()),
             R.string.cloud_backup_menu_item to null
         )
         val labels = options.map { getString(it.first) }.toTypedArray<CharSequence>()

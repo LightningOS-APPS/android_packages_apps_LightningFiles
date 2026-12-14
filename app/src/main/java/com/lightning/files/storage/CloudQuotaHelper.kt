@@ -25,6 +25,18 @@ object CloudQuotaHelper {
         return if (used >= 0L && total >= 0L) used to total else null
     }
 
+    fun isQuotaStale(context: Context, storageId: Long): Boolean {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val cachedAt = prefs.getLong("quota_${storageId}_ts", 0L)
+        val cachedUsed = prefs.getLong("quota_${storageId}_used", -1L)
+        val cachedTotal = prefs.getLong("quota_${storageId}_total", -1L)
+        return cachedUsed < 0L || cachedTotal < 0L ||
+            (System.currentTimeMillis() - cachedAt) >= CACHE_TTL_MS
+    }
+
+    fun isQuotaSupported(storage: Storage): Boolean =
+        storage is GoogleDriveStorage || storage is DropboxStorage || storage is OneDriveStorage
+
     fun getOrFetchQuota(context: Context, storage: Storage): Pair<Long, Long>? {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         val keyPrefix = "quota_${storage.id}_"

@@ -23,6 +23,7 @@ import com.lightning.files.provider.root.isRunningAsRoot
 import com.lightning.files.provider.s3.S3FileSystemProvider
 import com.lightning.files.provider.sftp.SftpFileSystemProvider
 import com.lightning.files.provider.smb.SmbFileSystemProvider
+import com.lightning.files.provider.telegram.TelegramFileSystemProvider
 import com.lightning.files.provider.webdav.WebDavFileSystemProvider
 import com.lightning.files.provider.webdav.WebDavsFileSystemProvider
 
@@ -54,6 +55,7 @@ object FileSystemProviders {
             FileSystemProvider.installProvider(S3FileSystemProvider)
             FileSystemProvider.installProvider(DropboxFileSystemProvider)
             FileSystemProvider.installProvider(OneDriveFileSystemProvider)
+            FileSystemProvider.installProvider(TelegramFileSystemProvider)
         }
         Files.installFileTypeDetector(AndroidFileTypeDetector)
     }

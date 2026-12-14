@@ -170,6 +170,9 @@ class CloudBackupDialogFragment : AppCompatDialogFragment() {
                         CloudProviderType.ONEDRIVE -> OneDriveStorage(
                             null, rec.email.ifBlank { rec.displayName }, rec.accountUuid, rec.email
                         )
+                        CloudProviderType.TELEGRAM -> TelegramStorage(
+                            null, rec.displayName, rec.accountUuid, rec.displayName.ifBlank { rec.email }
+                        )
                         CloudProviderType.WEBDAV_PRESET -> null
                     }
                     if (storage != null) Storages.addOrReplace(storage)
