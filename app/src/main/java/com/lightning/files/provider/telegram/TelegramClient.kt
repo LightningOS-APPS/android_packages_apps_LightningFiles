@@ -112,7 +112,9 @@ class TelegramTdSession private constructor(
                 pendingSends.remove(obj.oldMessageId)?.complete(obj.message)
             }
             is TdApi.UpdateMessageSendFailed -> {
-                val err = IOException("Telegram send failed (${obj.error.code}): ${obj.error.message}")
+                val err = TelegramUploadGuard.toAntiBanExceptionIfFlood(
+                    context, accountUuid, obj.error.code, obj.error.message
+                ) ?: IOException("Telegram send failed (${obj.error.code}): ${obj.error.message}")
                 pendingSends.remove(obj.oldMessageId)?.completeExceptionally(err)
             }
         }
@@ -122,9 +124,10 @@ class TelegramTdSession private constructor(
         val deferred = CompletableDeferred<T>()
         client.send(function) { result ->
             if (result is TdApi.Error) {
-                deferred.completeExceptionally(
-                    IOException("Telegram error (${result.code}): ${result.message}")
-                )
+                val err = TelegramUploadGuard.toAntiBanExceptionIfFlood(
+                    context, accountUuid, result.code, result.message
+                ) ?: IOException("Telegram error (${result.code}): ${result.message}")
+                deferred.completeExceptionally(err)
             } else {
                 @Suppress("UNCHECKED_CAST")
                 deferred.complete(result as T)
@@ -399,6 +402,7 @@ class TelegramClient(
     }
 
     fun uploadFile(segments: List<String>, tempFile: File, size: Long): CloudFileEntity {
+        TelegramUploadGuard.checkBeforeUpload(context, accountUuid, size)
         val targetPath = segmentsToPath(segments)
         val (session, chatId) = ensureSessionAndChat()
         val fileName = segments.lastOrNull() ?: "file"
@@ -466,6 +470,7 @@ class TelegramClient(
             manifest.entries[targetPath] = entry
             deleteUnreferencedMessages(session, chatId, manifest, oldIds)
             saveManifest(manifest)
+            TelegramUploadGuard.recordUpload(context, accountUuid, size)
             entry.toEntity(accountUuid)
         }
     }
