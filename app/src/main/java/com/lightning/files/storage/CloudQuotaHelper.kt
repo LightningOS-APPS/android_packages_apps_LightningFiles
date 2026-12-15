@@ -13,6 +13,7 @@ import android.content.Context
 import com.lightning.files.provider.dropbox.DropboxClient
 import com.lightning.files.provider.gdrive.DriveRestClient
 import com.lightning.files.provider.onedrive.OneDriveClient
+import com.lightning.files.provider.telegram.TelegramClient
 
 object CloudQuotaHelper {
     private const val PREFS_NAME = "cloud_storage_quota_prefs"
@@ -35,7 +36,10 @@ object CloudQuotaHelper {
     }
 
     fun isQuotaSupported(storage: Storage): Boolean =
-        storage is GoogleDriveStorage || storage is DropboxStorage || storage is OneDriveStorage
+        storage is GoogleDriveStorage ||
+            storage is DropboxStorage ||
+            storage is OneDriveStorage ||
+            storage is TelegramStorage
 
     fun getOrFetchQuota(context: Context, storage: Storage): Pair<Long, Long>? {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -44,13 +48,16 @@ object CloudQuotaHelper {
         val cachedUsed = prefs.getLong("${keyPrefix}used", -1L)
         val cachedTotal = prefs.getLong("${keyPrefix}total", -1L)
         val now = System.currentTimeMillis()
-        if (cachedUsed >= 0L && cachedTotal >= 0L && (now - cachedAt) < CACHE_TTL_MS) {
+        if (storage !is TelegramStorage &&
+            cachedUsed >= 0L && cachedTotal >= 0L && (now - cachedAt) < CACHE_TTL_MS
+        ) {
             return cachedUsed to cachedTotal
         }
         val fetched = when (storage) {
             is GoogleDriveStorage -> DriveRestClient(context, storage.accountUuid).getStorageQuota()
             is DropboxStorage -> DropboxClient(context, storage.accountUuid).getStorageQuota()
             is OneDriveStorage -> OneDriveClient(context, storage.accountUuid).getStorageQuota()
+            is TelegramStorage -> TelegramClient(context, storage.accountUuid).getUsedBytes() to 0L
             else -> null
         }
         if (fetched != null) {

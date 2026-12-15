@@ -381,7 +381,7 @@ class HomeFragment : Fragment() {
         updateStorageDots(binding.storageViewPager.currentItem.coerceIn(0, (cards.size - 1).coerceAtLeast(0)))
 
         val cloudStorages = configuredStorages.filter {
-            it is GoogleDriveStorage || it is DropboxStorage || it is OneDriveStorage
+            CloudQuotaHelper.isQuotaSupported(it)
         }
         if (cloudStorages.isNotEmpty()) {
             val ctx = requireContext().applicationContext
@@ -714,13 +714,9 @@ class HomeFragment : Fragment() {
                     binding.rootButton.isVisible = false
                     binding.ejectButton.isVisible = false
                     val quota = cloudQuotas[storage.id]
-                    if (quota != null && quota.second > 0L) {
+                    if (quota != null && (quota.second > 0L || storage is com.lightning.files.storage.TelegramStorage)) {
                         val (usedBytes, totalBytes) = quota
-                        val freeBytes = (totalBytes - usedBytes).coerceAtLeast(0L)
                         val usedText = usedBytes.asFileSize().formatHumanReadable(context)
-                        val totalText = totalBytes.asFileSize().formatHumanReadable(context)
-                        val freeText = freeBytes.asFileSize().formatHumanReadable(context)
-                        val percent = ((usedBytes * 100.0) / totalBytes).toInt().coerceIn(0, 100)
                         androidx.core.widget.TextViewCompat.setTextAppearance(
                             binding.storageUsedText,
                             com.google.android.material.R.style.TextAppearance_Material3_HeadlineLarge
@@ -732,19 +728,31 @@ class HomeFragment : Fragment() {
                             context.getString(R.string.home_storage_used_format, usedText)
                         binding.storageSummaryText.maxLines = 1
                         binding.storageSummaryText.ellipsize = android.text.TextUtils.TruncateAt.END
-                        binding.storageSummaryText.text = when (storage) {
-                            is GoogleDriveStorage -> "of $totalText · ${storage.email}"
-                            else -> context.getString(
-                                R.string.home_storage_summary_format, totalText, freeText
-                            )
-                        }
-                        binding.storageProgress.isVisible = true
-                        ObjectAnimator.ofInt(
-                            binding.storageProgress, "progress", percent
-                        ).apply {
-                            duration = 400
-                            interpolator = DecelerateInterpolator()
-                            start()
+                        if (totalBytes > 0L) {
+                            val freeBytes = (totalBytes - usedBytes).coerceAtLeast(0L)
+                            val totalText = totalBytes.asFileSize().formatHumanReadable(context)
+                            val freeText = freeBytes.asFileSize().formatHumanReadable(context)
+                            val percent = ((usedBytes * 100.0) / totalBytes).toInt().coerceIn(0, 100)
+                            binding.storageSummaryText.text = when (storage) {
+                                is GoogleDriveStorage -> "of $totalText · ${storage.email}"
+                                else -> context.getString(
+                                    R.string.home_storage_summary_format, totalText, freeText
+                                )
+                            }
+                            binding.storageProgress.isVisible = true
+                            ObjectAnimator.ofInt(
+                                binding.storageProgress, "progress", percent
+                            ).apply {
+                                duration = 400
+                                interpolator = DecelerateInterpolator()
+                                start()
+                            }
+                        } else {
+                            val label = (storage as? com.lightning.files.storage.TelegramStorage)
+                                ?.accountLabel?.takeIf { it.isNotBlank() }
+                            binding.storageSummaryText.text =
+                                if (label != null) "$label · Unlimited" else "Unlimited"
+                            binding.storageProgress.isVisible = false
                         }
                     } else {
                         androidx.core.widget.TextViewCompat.setTextAppearance(
@@ -764,6 +772,7 @@ class HomeFragment : Fragment() {
                                 } else {
                                     context.getString(R.string.storage_add_storage_google_drive)
                                 }
+                            is com.lightning.files.storage.TelegramStorage -> "Unlimited"
                             else -> storage.linuxPath ?: storage.description.ifBlank {
                                 storage.path?.toString().orEmpty()
                             }

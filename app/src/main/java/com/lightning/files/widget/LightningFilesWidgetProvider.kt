@@ -363,7 +363,7 @@ class LightningFilesWidgetProvider : AppWidgetProvider() {
                 views.setTextViewText(R.id.widgetStorageTitleText, providerLabel)
                 views.setViewVisibility(R.id.widgetRootPill, View.GONE)
                 val quota = cloudQuota
-                if (quota != null && (quota.first > 0L || quota.second > 0L)) {
+                if (quota != null && (storage is com.lightning.files.storage.TelegramStorage || quota.first > 0L || quota.second > 0L)) {
                     val (usedBytes, totalBytes) = quota
                     val usedText = usedBytes.asFileSize().formatHumanReadable(context)
                     views.setTextViewText(
@@ -387,10 +387,12 @@ class LightningFilesWidgetProvider : AppWidgetProvider() {
                         views.setViewVisibility(R.id.widgetStorageProgress, View.VISIBLE)
                         views.setProgressBar(R.id.widgetStorageProgress, 100, percent, false)
                     } else {
-                        val accountHint = if (storage is GoogleDriveStorage) {
-                            storage.email
-                        } else {
-                            context.getString(R.string.tools_section_storages)
+                        val accountHint = when (storage) {
+                            is GoogleDriveStorage -> storage.email
+                            is com.lightning.files.storage.TelegramStorage ->
+                                storage.accountLabel.takeIf { it.isNotBlank() }
+                                    ?.let { "$it · Unlimited" } ?: "Unlimited"
+                            else -> context.getString(R.string.tools_section_storages)
                         }
                         views.setTextViewText(R.id.widgetStorageSummaryText, accountHint)
                         views.setViewVisibility(R.id.widgetStorageProgress, View.GONE)
@@ -403,6 +405,7 @@ class LightningFilesWidgetProvider : AppWidgetProvider() {
                     }
                     val summary = when (storage) {
                         is GoogleDriveStorage -> storage.email
+                        is com.lightning.files.storage.TelegramStorage -> "Unlimited"
                         is DropboxStorage, is OneDriveStorage, is S3Storage ->
                             context.getString(R.string.tools_section_storages)
                         else -> storage.linuxPath ?: storage.description.ifBlank {
