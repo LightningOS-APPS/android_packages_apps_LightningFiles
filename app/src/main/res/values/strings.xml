@@ -172,6 +172,19 @@
     </plurals>
     <string name="file_job_transfer_count_notification_text_multiple_format">%1$,d / %2$,d</string>
     <string name="file_job_write_notification_title_format">Writing “%1$s”</string>
+    <string name="file_job_copy_complete_one_format">Copied “%1$s” to “%2$s”</string>
+    <plurals name="file_job_copy_complete_multiple_format">
+        <item quantity="one">Copied %1$,d item to “%2$s”</item>
+        <item quantity="other">Copied %1$,d items to “%2$s”</item>
+    </plurals>
+    <string name="file_job_move_complete_one_format">Moved “%1$s” to “%2$s”</string>
+    <plurals name="file_job_move_complete_multiple_format">
+        <item quantity="one">Moved %1$,d item to “%2$s”</item>
+        <item quantity="other">Moved %1$,d items to “%2$s”</item>
+    </plurals>
+    <string name="file_job_complete_notification_text">Transfer complete</string>
+    <string name="telegram_splitting_notification_title">Splitting “%1$s” for Telegram</string>
+    <string name="telegram_splitting_notification_text">Part %1$d/%2$d · %3$s / %4$s</string>
     <string name="file_job_create_error_title">Error while creating</string>
     <string name="file_job_create_error_message_format">There was an error creating “%1$s”.\n%2$s</string>
     <string name="file_job_cannot_copy_into_itself_title">Cannot copy a folder into itself</string>

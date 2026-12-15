@@ -11,7 +11,12 @@ package com.lightning.files.provider.telegram
 
 import android.content.Context
 import android.os.Build
+import android.text.format.Formatter
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
 import com.lightning.files.BuildConfig
+import com.lightning.files.R
+import com.lightning.files.filejob.fileJobNotificationTemplate
 import com.lightning.files.provider.cloud.core.CloudAccountRecord
 import com.lightning.files.provider.cloud.core.CloudCacheDatabase
 import com.lightning.files.provider.cloud.core.CloudCredentialVault
@@ -54,6 +59,22 @@ data class TelegramDriveManifest(
     val entries: MutableMap<String, TelegramManifestEntry> = linkedMapOf()
 )
 
+internal object TelegramUploadProgressBus {
+    private val listeners = ThreadLocal<((Long) -> Unit)?>()
+
+    fun setListener(listener: (uploadedBytes: Long) -> Unit) {
+        listeners.set(listener)
+    }
+
+    fun clearListener() {
+        listeners.remove()
+    }
+
+    fun report(uploadedBytes: Long) {
+        listeners.get()?.invoke(uploadedBytes)
+    }
+}
+
 class TelegramTdSession private constructor(
     private val context: Context,
     val accountUuid: String,
@@ -68,6 +89,7 @@ class TelegramTdSession private constructor(
     val authState: StateFlow<TdApi.AuthorizationState?> = _authState
 
     private val pendingSends = ConcurrentHashMap<Long, CompletableDeferred<TdApi.Message>>()
+    private val uploadProgressCallbacks = ConcurrentHashMap<Int, (Long) -> Unit>()
 
     @Volatile
     private var parametersSent = false
@@ -117,6 +139,12 @@ class TelegramTdSession private constructor(
                 ) ?: IOException("Telegram send failed (${obj.error.code}): ${obj.error.message}")
                 pendingSends.remove(obj.oldMessageId)?.completeExceptionally(err)
             }
+            is TdApi.UpdateFile -> {
+                val f = obj.file
+                if (f.remote.isUploadingActive || f.remote.isUploadingCompleted) {
+                    uploadProgressCallbacks[f.id]?.invoke(f.remote.uploadedSize)
+                }
+            }
         }
     }
 
@@ -142,7 +170,8 @@ class TelegramTdSession private constructor(
     suspend fun sendDocumentAndWait(
         chatId: Long,
         file: File,
-        caption: String = ""
+        caption: String = "",
+        onUploadProgress: ((Long) -> Unit)? = null
     ): TdApi.Message {
         val inputFile = TdApi.InputFileLocal(file.absolutePath)
         val formattedCaption = if (caption.isNotEmpty()) TdApi.FormattedText(caption, emptyArray()) else null
@@ -154,17 +183,31 @@ class TelegramTdSession private constructor(
 
         val localMsg = send(req)
         if (localMsg.sendingState == null) {
+            onUploadProgress?.invoke(file.length())
             return localMsg
+        }
+        val fileId = (localMsg.content as? TdApi.MessageDocument)?.document?.document?.id ?: 0
+        if (fileId != 0 && onUploadProgress != null) {
+            uploadProgressCallbacks[fileId] = onUploadProgress
         }
         val deferred = CompletableDeferred<TdApi.Message>()
         pendingSends[localMsg.id] = deferred
-        // Re-check in case UpdateMessageSendSucceeded raced before put
-        val check = runCatching { send(TdApi.GetMessage(chatId, localMsg.id)) }.getOrNull()
-        if (check != null && check.sendingState == null && check.id != localMsg.id) {
-            pendingSends.remove(localMsg.id)
-            return check
+        try {
+            // Re-check in case UpdateMessageSendSucceeded raced before put
+            val check = runCatching { send(TdApi.GetMessage(chatId, localMsg.id)) }.getOrNull()
+            if (check != null && check.sendingState == null && check.id != localMsg.id) {
+                pendingSends.remove(localMsg.id)
+                onUploadProgress?.invoke(file.length())
+                return check
+            }
+            return withTimeout(UPLOAD_TIMEOUT_MS) { deferred.await() }.also {
+                onUploadProgress?.invoke(file.length())
+            }
+        } finally {
+            if (fileId != 0) {
+                uploadProgressCallbacks.remove(fileId)
+            }
         }
-        return withTimeout(UPLOAD_TIMEOUT_MS) { deferred.await() }
     }
 
     suspend fun awaitReady(timeoutMs: Long = 30_000L) {
@@ -414,24 +457,36 @@ class TelegramClient(
             val uploadCopy = File(baseDir, "up_${System.nanoTime()}_$fileName")
             try {
                 tempFile.copyTo(uploadCopy, overwrite = true)
-                val sent = runBlocking { session.sendDocumentAndWait(chatId, uploadCopy) }
+                val sent = runBlocking {
+                    session.sendDocumentAndWait(chatId, uploadCopy) { chunkUploaded ->
+                        TelegramUploadProgressBus.report(chunkUploaded.coerceAtMost(size))
+                    }
+                }
                 messageIds += sent.id
                 chunkSizes += size
             } finally {
                 uploadCopy.delete()
             }
         } else if (size > MAX_CHUNK_BYTES) {
-            val buffer = ByteArray(1024 * 1024)
-            FileInputStream(tempFile).use { input ->
-                var remaining = size
-                var partIndex = 1
-                while (remaining > 0L) {
-                    val partSize = minOf(remaining, MAX_CHUNK_BYTES)
-                    val partFile = File(
-                        baseDir,
-                        "up_${System.nanoTime()}_${fileName}.part%03d".format(partIndex++)
-                    )
-                    try {
+            val totalParts = ((size + MAX_CHUNK_BYTES - 1L) / MAX_CHUNK_BYTES).toInt()
+            val partFiles = mutableListOf<File>()
+            val notifManager = NotificationManagerCompat.from(context)
+            val splitChannelId = fileJobNotificationTemplate.channelTemplate.id
+            val totalStr = Formatter.formatShortFileSize(context, size)
+            try {
+                val buffer = ByteArray(1024 * 1024)
+                FileInputStream(tempFile).use { input ->
+                    var remaining = size
+                    var splitTotal = 0L
+                    var partIndex = 1
+                    var lastSplitNotifyMs = 0L
+                    while (remaining > 0L) {
+                        val partSize = minOf(remaining, MAX_CHUNK_BYTES)
+                        val partFile = File(
+                            baseDir,
+                            "up_${System.nanoTime()}_${fileName}.part%03d".format(partIndex)
+                        )
+                        partFiles += partFile
                         FileOutputStream(partFile).use { out ->
                             var written = 0L
                             while (written < partSize) {
@@ -440,15 +495,59 @@ class TelegramClient(
                                 if (read <= 0) break
                                 out.write(buffer, 0, read)
                                 written += read
+                                splitTotal += read
+                                val nowMs = System.currentTimeMillis()
+                                if (nowMs - lastSplitNotifyMs >= 250L || splitTotal >= size) {
+                                    lastSplitNotifyMs = nowMs
+                                    val splitStr = Formatter.formatShortFileSize(context, splitTotal)
+                                    val pct = ((splitTotal * 100L) / size).toInt().coerceIn(0, 100)
+                                    val notif = NotificationCompat.Builder(context, splitChannelId)
+                                        .setSmallIcon(R.drawable.notification_icon)
+                                        .setContentTitle(
+                                            context.getString(R.string.telegram_splitting_notification_title, fileName)
+                                        )
+                                        .setContentText(
+                                            context.getString(
+                                                R.string.telegram_splitting_notification_text,
+                                                partIndex,
+                                                totalParts,
+                                                splitStr,
+                                                totalStr
+                                            )
+                                        )
+                                        .setOngoing(true)
+                                        .setOnlyAlertOnce(true)
+                                        .setProgress(100, pct, false)
+                                        .build()
+                                    runCatching { notifManager.notify(SPLIT_NOTIFICATION_ID, notif) }
+                                }
                             }
                         }
-                        val sent = runBlocking { session.sendDocumentAndWait(chatId, partFile) }
-                        messageIds += sent.id
-                        chunkSizes += partFile.length()
                         remaining -= partFile.length()
-                    } finally {
-                        partFile.delete()
+                        partIndex++
                     }
+                }
+                runCatching { notifManager.cancel(SPLIT_NOTIFICATION_ID) }
+
+                var uploadedBefore = 0L
+                for (partFile in partFiles) {
+                    val partLen = partFile.length()
+                    val baseOffset = uploadedBefore
+                    val sent = runBlocking {
+                        session.sendDocumentAndWait(chatId, partFile) { chunkUploaded ->
+                            TelegramUploadProgressBus.report(
+                                (baseOffset + chunkUploaded).coerceAtMost(size)
+                            )
+                        }
+                    }
+                    messageIds += sent.id
+                    chunkSizes += partLen
+                    uploadedBefore += partLen
+                }
+            } finally {
+                runCatching { notifManager.cancel(SPLIT_NOTIFICATION_ID) }
+                for (pf in partFiles) {
+                    runCatching { pf.delete() }
                 }
             }
         }
@@ -737,5 +836,6 @@ class TelegramClient(
         private const val DRIVE_CHANNEL_TITLE = "LightningFiles Drive"
         private const val INDEX_FILE_NAME = "lightning_drive_index.json"
         private const val MAX_CHUNK_BYTES = 1_900_000_000L
+        private const val SPLIT_NOTIFICATION_ID = 98421
     }
 }

@@ -86,6 +86,8 @@ import com.lightning.files.provider.common.setSeLinuxContext
 import com.lightning.files.provider.common.toByteString
 import com.lightning.files.provider.common.toModeString
 import com.lightning.files.provider.linux.isLinuxPath
+import com.lightning.files.provider.telegram.TelegramFileSystemProvider
+import com.lightning.files.provider.telegram.TelegramUploadProgressBus
 import com.lightning.files.util.asFileName
 import com.lightning.files.util.createInstallPackageIntent
 import com.lightning.files.util.createIntent
@@ -387,6 +389,43 @@ private fun FileJob.postTransferSizeNotification(
     postNotification(title, text, null, null, max, progress, false, true)
 }
 
+private fun FileJob.postTransferCompleteNotification(
+    transferInfo: TransferInfo,
+    firstSource: Path,
+    isMove: Boolean
+) {
+    val target = transferInfo.target ?: return
+    val fileCount = transferInfo.transferredFileCount
+    val title = if (fileCount == 1) {
+        val titleRes = if (isMove) {
+            R.string.file_job_move_complete_one_format
+        } else {
+            R.string.file_job_copy_complete_one_format
+        }
+        getString(titleRes, getFileName(firstSource), getFileName(target))
+    } else {
+        val titlePlural = if (isMove) {
+            R.plurals.file_job_move_complete_multiple_format
+        } else {
+            R.plurals.file_job_copy_complete_multiple_format
+        }
+        getQuantityString(titlePlural, fileCount, fileCount, getFileName(target))
+    }
+    val notification = androidx.core.app.NotificationCompat.Builder(
+        service,
+        fileJobNotificationTemplate.channelTemplate.id
+    )
+        .setSmallIcon(R.drawable.notification_icon)
+        .setContentTitle(title)
+        .setContentText(getString(R.string.file_job_complete_notification_text))
+        .setOngoing(false)
+        .setAutoCancel(true)
+        .build()
+    runCatching {
+        androidx.core.app.NotificationManagerCompat.from(service).notify(id + 100_000, notification)
+    }
+}
+
 private fun FileJob.postTransferCountNotification(
     transferInfo: TransferInfo,
     currentPath: Path,
@@ -467,6 +506,10 @@ private class TransferInfo(scanInfo: ScanInfo, val target: Path?) {
 
     fun addToTransferredSize(size: Long) {
         transferredSize += size
+    }
+
+    fun setTransferredSize(size: Long) {
+        transferredSize = size
     }
 
     fun shouldPostNotification(): Boolean {
@@ -809,6 +852,9 @@ class CopyFileJob(private val sources: List<Path>, private val targetDirectory: 
                 }
                 copyRecursively(source, target, isExtract, transferInfo, actionAllInfo)
                 throwIfInterrupted()
+            }
+            if (!isExtract && transferInfo.transferredFileCount > 0 && sources.isNotEmpty()) {
+                postTransferCompleteNotification(transferInfo, sources.first(), isMove = false)
             }
         } finally {
             if (isExtract) {
@@ -1209,6 +1255,9 @@ class MoveFileJob(private val sources: List<Path>, private val targetDirectory: 
             moveRecursively(source, target, transferInfo, actionAllInfo)
             throwIfInterrupted()
         }
+        if (sourcesToMove.isNotEmpty() && transferInfo.transferredFileCount > 0) {
+            postTransferCompleteNotification(transferInfo, sourcesToMove.first(), isMove = true)
+        }
     }
 
     @Throws(IOException::class)
@@ -1395,6 +1444,8 @@ private fun FileJob.copyOrMove(
     var target = target
     var replaceExisting = false
     var retry: Boolean
+    val isTelegramTarget = target.fileSystem.provider() === TelegramFileSystemProvider
+    val baseTransferredSize = transferInfo.transferredSize
     do {
         retry = false
         val options = mutableListOf<CopyOption>().apply {
@@ -1406,16 +1457,38 @@ private fun FileJob.copyOrMove(
                 this += StandardCopyOption.REPLACE_EXISTING
             }
             this += ProgressCopyOption(PROGRESS_INTERVAL_MILLIS) {
-                transferInfo.addToTransferredSize(it)
-                postCopyMoveNotification(transferInfo, source, type)
+                if (!isTelegramTarget) {
+                    transferInfo.addToTransferredSize(it)
+                    postCopyMoveNotification(transferInfo, source, type)
+                }
             }
         }.toTypedArray()
         try {
+            if (isTelegramTarget) {
+                TelegramUploadProgressBus.setListener { uploadedBytes ->
+                    transferInfo.setTransferredSize(baseTransferredSize + uploadedBytes)
+                    postCopyMoveNotification(transferInfo, source, type)
+                }
+            }
             postCopyMoveNotification(transferInfo, source, type)
-            if (useCopy) {
-                source.copyTo(target, *options)
-            } else {
-                source.moveTo(target, *options)
+            try {
+                if (useCopy) {
+                    source.copyTo(target, *options)
+                } else {
+                    source.moveTo(target, *options)
+                }
+            } finally {
+                if (isTelegramTarget) {
+                    TelegramUploadProgressBus.clearListener()
+                }
+            }
+            if (isTelegramTarget) {
+                val sourceSize = runCatching {
+                    source.readAttributes(BasicFileAttributes::class.java, LinkOption.NOFOLLOW_LINKS).size()
+                }.getOrDefault(0L)
+                if (transferInfo.transferredSize < baseTransferredSize + sourceSize) {
+                    transferInfo.setTransferredSize(baseTransferredSize + sourceSize)
+                }
             }
             transferInfo.incrementTransferredFileCount()
             postCopyMoveNotification(transferInfo, source, type)
