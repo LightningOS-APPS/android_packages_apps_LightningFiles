@@ -32,6 +32,16 @@ private val extensionToMimeTypeOverrideMap = mapOf(
     // Fixes
     "csv" to "text/csv", // Was "text/comma-separated-values"
     "sh" to "application/x-sh", // Was "text/x-sh"
+    // Documents & Office
+    "pdf" to "application/pdf",
+    "doc" to "application/msword",
+    "docx" to "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "odt" to "application/vnd.oasis.opendocument.text",
+    "rtf" to "application/rtf",
+    "xls" to "application/vnd.ms-excel",
+    "xlsx" to "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    "xlsm" to "application/vnd.ms-excel.sheet.macroEnabled.12",
+    "pptx" to "application/vnd.openxmlformats-officedocument.presentationml.presentation",
     // Addition
     "bz" to "application/x-bzip",
     "bz2" to "application/x-bzip2",

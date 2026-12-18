@@ -747,6 +747,24 @@
     <string name="telegram_sign_in_success">Telegram Drive connected</string>
     <string name="telegram_sign_in_error">Telegram sign-in failed</string>
 
+    <string name="doc_viewer_title">Document Viewer</string>
+    <string name="doc_viewer_text_size">Text size</string>
+    <string name="doc_viewer_open_with">Open with another app</string>
+    <string name="doc_viewer_jump_page">Go to page</string>
+    <string name="doc_viewer_jump_slide">Go to slide</string>
+    <string name="doc_viewer_load_error">Unable to open document</string>
+    <string name="doc_viewer_edit_cell">Edit cell</string>
+    <string name="doc_viewer_edit_paragraph">Edit text</string>
+    <string name="doc_viewer_edit_notes">Edit speaker notes</string>
+    <string name="doc_viewer_add_row">Add row</string>
+    <string name="doc_viewer_add_paragraph">Add paragraph</string>
+    <string name="doc_viewer_saved">Document saved</string>
+    <string name="doc_viewer_save_failed">Failed to save document</string>
+    <string name="doc_viewer_unsaved_title">Unsaved changes</string>
+    <string name="doc_viewer_unsaved_message">Save your changes before closing?</string>
+    <string name="doc_viewer_discard">Discard</string>
+    <string name="doc_viewer_theme_colors">Match theme text color</string>
+
     <string name="webdav_preset_label">Cloud presets</string>
     <string name="webdav_preset_custom">Custom</string>
     <string name="webdav_preset_koofr">Koofr</string>
