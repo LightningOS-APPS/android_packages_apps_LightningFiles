@@ -308,6 +308,12 @@ class MainFragment :
                 if (tabId != R.id.nav_browse) {
             returnTabId = null
             returnEntryPath = null
+            val ctx = context
+            if (ctx != null && browse != null &&
+                PrivateFolderManager.isPrivateFolder(ctx, browse.currentPathOrNull)
+            ) {
+                browse.navigateToRootFromHost(Settings.FILE_LIST_DEFAULT_DIRECTORY.valueCompat)
+            }
         }
         if (tabId == R.id.nav_browse) {
                     val created = FileListFragment().putArgs(
@@ -330,6 +336,12 @@ class MainFragment :
         if (tabId != R.id.nav_browse) {
             returnTabId = null
             returnEntryPath = null
+            val ctx = context
+            if (ctx != null && browse != null &&
+                PrivateFolderManager.isPrivateFolder(ctx, browse.currentPathOrNull)
+            ) {
+                browse.navigateToRootFromHost(Settings.FILE_LIST_DEFAULT_DIRECTORY.valueCompat)
+            }
         }
         if (tabId == R.id.nav_browse) {
             pendingBrowsePath?.let { path ->
