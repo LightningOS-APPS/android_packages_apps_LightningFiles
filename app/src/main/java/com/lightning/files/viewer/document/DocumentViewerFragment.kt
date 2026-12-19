@@ -341,7 +341,26 @@ class DocumentViewerFragment : Fragment() {
         updatePagePill(1, renderer.pageCount)
         binding.recyclerView.addOnScrollListener(object : RecyclerView.OnScrollListener() {
             override fun onScrolled(rv: RecyclerView, dx: Int, dy: Int) {
-                val pos = layoutManager.findFirstVisibleItemPosition()
+                val pos = if (!rv.canScrollVertically(1)) {
+                    renderer.pageCount - 1
+                } else {
+                    val first = layoutManager.findFirstVisibleItemPosition()
+                    val last = layoutManager.findLastVisibleItemPosition()
+                    if (first < 0) return
+                    var bestPos = first
+                    var bestVisible = -1
+                    for (i in first..last) {
+                        val child = layoutManager.findViewByPosition(i) ?: continue
+                        val top = maxOf(0, child.top)
+                        val bottom = minOf(rv.height, child.bottom)
+                        val visible = (bottom - top).coerceAtLeast(0)
+                        if (visible > bestVisible) {
+                            bestVisible = visible
+                            bestPos = i
+                        }
+                    }
+                    bestPos
+                }
                 if (pos >= 0) updatePagePill(pos + 1, renderer.pageCount)
             }
         })
