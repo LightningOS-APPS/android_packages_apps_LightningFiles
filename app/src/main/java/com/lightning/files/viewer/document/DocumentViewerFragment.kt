@@ -28,8 +28,11 @@ import android.text.style.StyleSpan
 import android.text.style.UnderlineSpan
 import android.util.LruCache
 import android.util.TypedValue
+import android.view.GestureDetector
 import android.view.Gravity
 import android.view.LayoutInflater
+import android.view.MotionEvent
+import android.view.ScaleGestureDetector
 import android.view.View
 import android.view.ViewGroup
 import android.widget.HorizontalScrollView
@@ -336,6 +339,7 @@ class DocumentViewerFragment : Fragment() {
         val layoutManager = LinearLayoutManager(requireContext())
         binding.recyclerView.layoutManager = layoutManager
         binding.recyclerView.adapter = PdfPageAdapter(renderer)
+        attachPdfZoomListener(binding.recyclerView)
 
         binding.pagePillCard.isVisible = renderer.pageCount > 0
         updatePagePill(1, renderer.pageCount)
@@ -368,6 +372,80 @@ class DocumentViewerFragment : Fragment() {
             showJumpDialog(renderer.pageCount, getString(R.string.doc_viewer_jump_page)) { page ->
                 binding.recyclerView.scrollToPosition((page - 1).coerceIn(0, renderer.pageCount - 1))
             }
+        }
+    }
+
+    private fun attachPdfZoomListener(rv: RecyclerView) {
+        var scale = 1f
+        var lastX = 0f
+        var panX = 0f
+        var isPanning = false
+
+        fun applyTransform() {
+            rv.pivotX = rv.width / 2f
+            rv.pivotY = rv.height / 2f
+            rv.scaleX = scale
+            rv.scaleY = scale
+            val maxPanX = (rv.width * (scale - 1f)) / 2f
+            panX = panX.coerceIn(-maxPanX, maxPanX)
+            rv.translationX = panX
+        }
+
+        val scaleDetector = ScaleGestureDetector(rv.context, object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
+            override fun onScaleBegin(detector: ScaleGestureDetector): Boolean {
+                rv.setLayerType(View.LAYER_TYPE_HARDWARE, null)
+                return true
+            }
+
+            override fun onScale(detector: ScaleGestureDetector): Boolean {
+                scale = (scale * detector.scaleFactor).coerceIn(1f, 5f)
+                applyTransform()
+                return true
+            }
+
+            override fun onScaleEnd(detector: ScaleGestureDetector) {
+                rv.setLayerType(View.LAYER_TYPE_NONE, null)
+                rv.invalidate()
+            }
+        })
+
+        val gestureDetector = GestureDetector(rv.context, object : GestureDetector.SimpleOnGestureListener() {
+            override fun onDoubleTap(e: MotionEvent): Boolean {
+                scale = if (scale > 1.2f) 1f else 2.5f
+                if (scale <= 1f) panX = 0f
+                applyTransform()
+                return true
+            }
+        })
+
+        rv.setOnTouchListener { _, event ->
+            val parentEvent = MotionEvent.obtain(event)
+            parentEvent.transform(rv.matrix)
+            gestureDetector.onTouchEvent(parentEvent)
+            scaleDetector.onTouchEvent(parentEvent)
+            parentEvent.recycle()
+            if (scaleDetector.isInProgress) {
+                isPanning = false
+                return@setOnTouchListener true
+            }
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    lastX = event.rawX
+                    isPanning = scale > 1f
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    if (isPanning && scale > 1f && event.pointerCount == 1) {
+                        val dx = event.rawX - lastX
+                        lastX = event.rawX
+                        panX += dx
+                        applyTransform()
+                    }
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    isPanning = false
+                }
+            }
+            false
         }
     }
 
@@ -679,7 +757,7 @@ class DocumentViewerFragment : Fragment() {
             override fun sizeOf(key: Int, value: Bitmap): Int = value.byteCount
         }
 
-        class VH(val photoView: PhotoView, val container: MaterialCardView) : RecyclerView.ViewHolder(container)
+        class VH(val imageView: ImageView, val container: MaterialCardView) : RecyclerView.ViewHolder(container)
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH {
             val ctx = parent.context
@@ -696,16 +774,16 @@ class DocumentViewerFragment : Fragment() {
                 cardElevation = 2 * dp
                 setCardBackgroundColor(Color.WHITE)
             }
-            val pv = PhotoView(ctx).apply {
+            val iv = ImageView(ctx).apply {
                 layoutParams = ViewGroup.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT
                 )
                 adjustViewBounds = true
-                maximumScale = 5f
+                scaleType = ImageView.ScaleType.FIT_CENTER
             }
-            card.addView(pv)
-            return VH(pv, card)
+            card.addView(iv)
+            return VH(iv, card)
         }
 
         override fun getItemCount(): Int = renderer.pageCount
@@ -713,7 +791,7 @@ class DocumentViewerFragment : Fragment() {
         override fun onBindViewHolder(holder: VH, position: Int) {
             val cached = cache.get(position)
             if (cached != null && !cached.isRecycled) {
-                holder.photoView.setImageBitmap(cached)
+                holder.imageView.setImageBitmap(cached)
                 return
             }
             val widthPx = holder.itemView.context.resources.displayMetrics.widthPixels.coerceAtLeast(720)
@@ -729,7 +807,7 @@ class DocumentViewerFragment : Fragment() {
                 }
             }
             cache.put(position, bmp)
-            holder.photoView.setImageBitmap(bmp)
+            holder.imageView.setImageBitmap(bmp)
         }
     }
 
