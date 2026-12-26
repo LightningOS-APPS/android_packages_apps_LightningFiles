@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_version" translatable="false">v1.2</string>
+    <string name="app_provider_authority" translatable="false">com.lightning.files.app_provider</string>
+    <string name="file_provider_authority" translatable="false">com.lightning.files.file_provider</string>
+</resources>

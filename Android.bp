@@ -1,0 +1,558 @@
+//
+// Copyright (C) 2026 LightningOS
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+
+prebuilt_etc {
+    name: "privapp_allowlist_com.lightning.files",
+    src: "privapp_allowlist_com.lightning.files.xml",
+    system_ext_specific: true,
+    sub_dir: "permissions",
+    filename_from_src: true,
+}
+
+cc_library_shared {
+    name: "liblightning_files_hiddenapi",
+    stem: "libhiddenapi",
+    srcs: ["app/src/main/jni/hiddenapi.c"],
+    cflags: [
+        "-Wall",
+        "-Werror",
+    ],
+    header_libs: ["jni_headers"],
+    stl: "none",
+    sdk_version: "current",
+}
+
+cc_library_shared {
+    name: "liblightning_files_syscall",
+    stem: "libsyscall",
+    srcs: ["app/src/main/jni/syscall.c"],
+    cflags: [
+        "-Wall",
+        "-Werror",
+    ],
+    header_libs: ["jni_headers"],
+    shared_libs: ["liblog"],
+    stl: "none",
+    sdk_version: "current",
+}
+
+java_import {
+    name: "lightning_files_dep_com.github.bitfireAT.dav4jvm-02fe1a95e6b86e323bec3784d7d2fe2d4081dde6",
+    jars: ["libs/com.github.bitfireAT.dav4jvm-02fe1a95e6b86e323bec3784d7d2fe2d4081dde6.jar"],
+    sdk_version: "current",
+}
+
+java_import {
+    name: "lightning_files_dep_com.google.crypto.tink.tink-android-1.16.0",
+    jars: ["libs/com.google.crypto.tink.tink-android-1.16.0.jar"],
+    sdk_version: "current",
+}
+
+java_import {
+    name: "lightning_files_dep_com.hierynomus.asn-one-0.6.0",
+    jars: ["libs/com.hierynomus.asn-one-0.6.0.jar"],
+    sdk_version: "current",
+}
+
+java_import {
+    name: "lightning_files_dep_com.hierynomus.smbj-0.11.5",
+    jars: ["libs/com.hierynomus.smbj-0.11.5.jar"],
+    sdk_version: "current",
+}
+
+java_import {
+    name: "lightning_files_dep_com.hierynomus.sshj-0.40.0",
+    jars: ["libs/com.hierynomus.sshj-0.40.0.jar"],
+    sdk_version: "current",
+}
+
+java_import {
+    name: "lightning_files_dep_com.rapid7.client.dcerpc-0.12.13",
+    jars: ["libs/com.rapid7.client.dcerpc-0.12.13.jar"],
+    sdk_version: "current",
+}
+
+java_import {
+    name: "lightning_files_dep_com.squareup.okio.okio-jvm-3.15.0",
+    jars: ["libs/com.squareup.okio.okio-jvm-3.15.0.jar"],
+    sdk_version: "current",
+}
+
+java_import {
+    name: "lightning_files_dep_commons-codec.commons-codec-1.17.1",
+    jars: ["libs/commons-codec.commons-codec-1.17.1.jar"],
+    sdk_version: "current",
+}
+
+java_import {
+    name: "lightning_files_dep_commons-io.commons-io-2.21.0",
+    jars: ["libs/commons-io.commons-io-2.21.0.jar"],
+    sdk_version: "current",
+}
+
+java_import {
+    name: "lightning_files_dep_commons-net.commons-net-3.13.0",
+    jars: ["libs/commons-net.commons-net-3.13.0.jar"],
+    sdk_version: "current",
+}
+
+java_import {
+    name: "lightning_files_dep_eu.agno3.jcifs.jcifs-ng-2.1.10",
+    jars: ["libs/eu.agno3.jcifs.jcifs-ng-2.1.10.jar"],
+    sdk_version: "current",
+}
+
+java_import {
+    name: "lightning_files_dep_net.engio.mbassador-1.3.0",
+    jars: ["libs/net.engio.mbassador-1.3.0.jar"],
+    sdk_version: "current",
+}
+
+java_import {
+    name: "lightning_files_dep_net.lingala.zip4j.zip4j-2.11.5",
+    jars: ["libs/net.lingala.zip4j.zip4j-2.11.5.jar"],
+    sdk_version: "current",
+}
+
+java_import {
+    name: "lightning_files_dep_org.apache.commons.commons-compress-1.27.1",
+    jars: ["libs/org.apache.commons.commons-compress-1.27.1.jar"],
+    sdk_version: "current",
+}
+
+java_import {
+    name: "lightning_files_dep_org.apache.commons.commons-lang3-3.16.0",
+    jars: ["libs/org.apache.commons.commons-lang3-3.16.0.jar"],
+    sdk_version: "current",
+}
+
+java_import {
+    name: "lightning_files_dep_org.apache.ftpserver.ftplet-api-1.2.1",
+    jars: ["libs/org.apache.ftpserver.ftplet-api-1.2.1.jar"],
+    sdk_version: "current",
+}
+
+java_import {
+    name: "lightning_files_dep_org.apache.ftpserver.ftpserver-core-1.2.1",
+    jars: ["libs/org.apache.ftpserver.ftpserver-core-1.2.1.jar"],
+    sdk_version: "current",
+}
+
+java_import {
+    name: "lightning_files_dep_org.apache.mina.mina-core-2.1.3",
+    jars: ["libs/org.apache.mina.mina-core-2.1.3.jar"],
+    sdk_version: "current",
+}
+
+java_import {
+    name: "lightning_files_dep_org.bouncycastle.bcpkix-jdk15to18-1.86",
+    jars: ["libs/org.bouncycastle.bcpkix-jdk15to18-1.86.jar"],
+    sdk_version: "current",
+}
+
+java_import {
+    name: "lightning_files_dep_org.bouncycastle.bcprov-jdk15to18-1.86",
+    jars: ["libs/org.bouncycastle.bcprov-jdk15to18-1.86.jar"],
+    sdk_version: "current",
+}
+
+java_import {
+    name: "lightning_files_dep_org.bouncycastle.bcutil-jdk15to18-1.86",
+    jars: ["libs/org.bouncycastle.bcutil-jdk15to18-1.86.jar"],
+    sdk_version: "current",
+}
+
+java_import {
+    name: "lightning_files_dep_org.slf4j.slf4j-android-1.7.36",
+    jars: ["libs/org.slf4j.slf4j-android-1.7.36.jar"],
+    sdk_version: "current",
+}
+
+java_import {
+    name: "lightning_files_dep_org.slf4j.slf4j-api-2.0.17",
+    jars: ["libs/org.slf4j.slf4j-api-2.0.17.jar"],
+    sdk_version: "current",
+}
+
+java_import {
+    name: "lightning_files_dep_org.tukaani.xz-1.10",
+    jars: ["libs/org.tukaani.xz-1.10.jar"],
+    sdk_version: "current",
+}
+
+android_library_import {
+    name: "lightning_files_dep_androidx.databinding.viewbinding-9.4.1",
+    aars: ["libs/androidx.databinding.viewbinding-9.4.1.aar"],
+    sdk_version: "current",
+}
+
+android_library_import {
+    name: "lightning_files_dep_androidx.preference.preference-ktx-1.2.1",
+    aars: ["libs/androidx.preference.preference-ktx-1.2.1.aar"],
+    sdk_version: "current",
+}
+
+android_library_import {
+    name: "lightning_files_dep_com.caverock.androidsvg-aar-1.4",
+    aars: ["libs/com.caverock.androidsvg-aar-1.4.aar"],
+    sdk_version: "current",
+}
+
+android_library_import {
+    name: "lightning_files_dep_com.davemorrissey.labs.subsampling-scale-image-view-androidx-3.10.0",
+    aars: ["libs/com.davemorrissey.labs.subsampling-scale-image-view-androidx-3.10.0.aar"],
+    sdk_version: "current",
+}
+
+android_library_import {
+    name: "lightning_files_dep_com.drakeet.drawer.drawer-1.0.3",
+    aars: ["libs/com.drakeet.drawer.drawer-1.0.3.aar"],
+    sdk_version: "current",
+}
+
+android_library_import {
+    name: "lightning_files_dep_com.github.chrisbanes.PhotoView-2.3.0",
+    aars: ["libs/com.github.chrisbanes.PhotoView-2.3.0.aar"],
+    sdk_version: "current",
+}
+
+android_library_import {
+    name: "lightning_files_dep_com.github.tdlibx.td-1.8.56",
+    aars: ["libs/com.github.tdlibx.td-1.8.56.aar"],
+    sdk_version: "current",
+    extract_jni: true,
+}
+
+android_library_import {
+    name: "lightning_files_dep_com.github.topjohnwu.libsu.core-5.2.2",
+    aars: ["libs/com.github.topjohnwu.libsu.core-5.2.2.aar"],
+    sdk_version: "current",
+}
+
+android_library_import {
+    name: "lightning_files_dep_com.github.topjohnwu.libsu.service-5.2.2",
+    aars: ["libs/com.github.topjohnwu.libsu.service-5.2.2.aar"],
+    sdk_version: "current",
+}
+
+android_library_import {
+    name: "lightning_files_dep_com.h6ah4i.android.materialshadowninepatch.materialshadowninepatch-1.0.0",
+    aars: ["libs/com.h6ah4i.android.materialshadowninepatch.materialshadowninepatch-1.0.0.aar"],
+    sdk_version: "current",
+}
+
+android_library_import {
+    name: "lightning_files_dep_com.h6ah4i.android.widget.advrecyclerview.advrecyclerview-1.0.0",
+    aars: ["libs/com.h6ah4i.android.widget.advrecyclerview.advrecyclerview-1.0.0.aar"],
+    sdk_version: "current",
+}
+
+android_library_import {
+    name: "lightning_files_dep_com.leinardi.android.speed-dial-3.3.0",
+    aars: ["libs/com.leinardi.android.speed-dial-3.3.0.aar"],
+    sdk_version: "current",
+}
+
+android_library_import {
+    name: "lightning_files_dep_com.squareup.okhttp3.okhttp-android-5.1.0",
+    aars: ["libs/com.squareup.okhttp3.okhttp-android-5.1.0.aar"],
+    sdk_version: "current",
+}
+
+android_library_import {
+    name: "lightning_files_dep_com.takisoft.preferencex.preferencex-1.1.0",
+    aars: ["libs/com.takisoft.preferencex.preferencex-1.1.0.aar"],
+    sdk_version: "current",
+}
+
+android_library_import {
+    name: "lightning_files_dep_de.psdev.licensesdialog.licensesdialog-2.1.0",
+    aars: ["libs/de.psdev.licensesdialog.licensesdialog-2.1.0.aar"],
+    sdk_version: "current",
+}
+
+android_library_import {
+    name: "lightning_files_dep_dev.chrisbanes.insetter-0.3.1",
+    aars: ["libs/dev.chrisbanes.insetter-0.3.1.aar"],
+    sdk_version: "current",
+}
+
+android_library_import {
+    name: "lightning_files_dep_dev.chrisbanes.insetter-ktx-0.3.1",
+    aars: ["libs/dev.chrisbanes.insetter-ktx-0.3.1.aar"],
+    sdk_version: "current",
+}
+
+android_library_import {
+    name: "lightning_files_dep_dev.rikka.rikkax.preference.simplemenu-preference-1.0.3",
+    aars: ["libs/dev.rikka.rikkax.preference.simplemenu-preference-1.0.3.aar"],
+    sdk_version: "current",
+}
+
+android_library_import {
+    name: "lightning_files_dep_dev.rikka.shizuku.aidl-13.1.5",
+    aars: ["libs/dev.rikka.shizuku.aidl-13.1.5.aar"],
+    sdk_version: "current",
+}
+
+android_library_import {
+    name: "lightning_files_dep_dev.rikka.shizuku.api-13.1.5",
+    aars: ["libs/dev.rikka.shizuku.api-13.1.5.aar"],
+    sdk_version: "current",
+}
+
+android_library_import {
+    name: "lightning_files_dep_dev.rikka.shizuku.provider-13.1.5",
+    aars: ["libs/dev.rikka.shizuku.provider-13.1.5.aar"],
+    sdk_version: "current",
+}
+
+android_library_import {
+    name: "lightning_files_dep_dev.rikka.shizuku.shared-13.1.5",
+    aars: ["libs/dev.rikka.shizuku.shared-13.1.5.aar"],
+    sdk_version: "current",
+}
+
+android_library_import {
+    name: "lightning_files_dep_io.coil-kt.coil-2.7.0",
+    aars: ["libs/io.coil-kt.coil-2.7.0.aar"],
+    sdk_version: "current",
+}
+
+android_library_import {
+    name: "lightning_files_dep_io.coil-kt.coil-base-2.7.0",
+    aars: ["libs/io.coil-kt.coil-base-2.7.0.aar"],
+    sdk_version: "current",
+}
+
+android_library_import {
+    name: "lightning_files_dep_io.coil-kt.coil-gif-2.7.0",
+    aars: ["libs/io.coil-kt.coil-gif-2.7.0.aar"],
+    sdk_version: "current",
+}
+
+android_library_import {
+    name: "lightning_files_dep_io.coil-kt.coil-svg-2.7.0",
+    aars: ["libs/io.coil-kt.coil-svg-2.7.0.aar"],
+    sdk_version: "current",
+}
+
+android_library_import {
+    name: "lightning_files_dep_io.coil-kt.coil-video-2.7.0",
+    aars: ["libs/io.coil-kt.coil-video-2.7.0.aar"],
+    sdk_version: "current",
+}
+
+android_library_import {
+    name: "lightning_files_dep_io.github.rosemoe.editor-0.24.7",
+    aars: ["libs/io.github.rosemoe.editor-0.24.7.aar"],
+    sdk_version: "current",
+}
+
+android_library_import {
+    name: "lightning_files_dep_me.zhanghai.android.appiconloader.appiconloader-1.5.0",
+    aars: ["libs/me.zhanghai.android.appiconloader.appiconloader-1.5.0.aar"],
+    sdk_version: "current",
+}
+
+android_library_import {
+    name: "lightning_files_dep_me.zhanghai.android.appiconloader.appiconloader-iconloaderlib-1.5.0",
+    aars: ["libs/me.zhanghai.android.appiconloader.appiconloader-iconloaderlib-1.5.0.aar"],
+    sdk_version: "current",
+}
+
+android_library_import {
+    name: "lightning_files_dep_me.zhanghai.android.fastscroll.library-1.3.0",
+    aars: ["libs/me.zhanghai.android.fastscroll.library-1.3.0.aar"],
+    sdk_version: "current",
+}
+
+android_library_import {
+    name: "lightning_files_dep_me.zhanghai.android.foregroundcompat.library-1.0.2",
+    aars: ["libs/me.zhanghai.android.foregroundcompat.library-1.0.2.aar"],
+    sdk_version: "current",
+}
+
+android_library_import {
+    name: "lightning_files_dep_me.zhanghai.android.libarchive.library-1.1.7",
+    aars: ["libs/me.zhanghai.android.libarchive.library-1.1.7.aar"],
+    sdk_version: "current",
+    extract_jni: true,
+}
+
+android_library_import {
+    name: "lightning_files_dep_me.zhanghai.android.libselinux.library-2.1.1",
+    aars: ["libs/me.zhanghai.android.libselinux.library-2.1.1.aar"],
+    sdk_version: "current",
+    extract_jni: true,
+}
+
+android_library_import {
+    name: "lightning_files_dep_me.zhanghai.android.retrofile.library-1.2.0",
+    aars: ["libs/me.zhanghai.android.retrofile.library-1.2.0.aar"],
+    sdk_version: "current",
+}
+
+android_library_import {
+    name: "lightning_files_dep_me.zhanghai.android.systemuihelper.library-1.0.0",
+    aars: ["libs/me.zhanghai.android.systemuihelper.library-1.0.0.aar"],
+    sdk_version: "current",
+}
+
+android_app {
+    name: "LightningFiles",
+    manifest: "app/src/main/AndroidManifest.xml",
+    srcs: [
+        "app/src/main/java/**/*.kt",
+        "app/src/main/java/**/*.java",
+        "app/src/soong/java/**/*.java",
+        "app/src/soong/viewbinding/**/*.java",
+        "app/src/main/aidl/**/*.aidl",
+    ],
+    aidl: {
+        local_include_dirs: ["app/src/main/aidl"],
+    },
+    resource_dirs: [
+        "app/src/main/res",
+        "app/src/soong/res",
+    ],
+
+    platform_apis: true,
+    certificate: "platform",
+    privileged: true,
+    system_ext_specific: true,
+    use_embedded_native_libs: true,
+
+    required: [
+        "privapp_allowlist_com.lightning.files",
+    ],
+
+    jni_libs: [
+        "liblightning_files_hiddenapi",
+        "liblightning_files_syscall",
+    ],
+
+    static_libs: [
+        "kotlin-stdlib",
+        "kotlin-parcelize-runtime",
+        "kotlinx-coroutines-android",
+        "kotlinx-coroutines-core",
+        "androidx.activity_activity-ktx",
+        "androidx.appcompat_appcompat",
+        "androidx.biometric_biometric",
+        "androidx.browser_browser",
+        "androidx.cardview_cardview",
+        "androidx.coordinatorlayout_coordinatorlayout",
+        "androidx.core_core-ktx",
+        "androidx.cursoradapter_cursoradapter",
+        "androidx.customview_customview",
+        "androidx.datastore_datastore",
+        "androidx.drawerlayout_drawerlayout",
+        "androidx.dynamicanimation_dynamicanimation",
+        "androidx.exifinterface_exifinterface",
+        "androidx.fragment_fragment-ktx",
+        "androidx.lifecycle_lifecycle-common-java8",
+        "androidx.lifecycle_lifecycle-livedata-ktx",
+        "androidx.lifecycle_lifecycle-process",
+        "androidx.lifecycle_lifecycle-runtime-ktx",
+        "androidx.lifecycle_lifecycle-service",
+        "androidx.lifecycle_lifecycle-viewmodel-ktx",
+        "androidx.preference_preference",
+        "androidx.recyclerview_recyclerview",
+        "androidx.room_room-runtime",
+        "androidx.room_room-ktx",
+        "androidx.sqlite_sqlite-framework",
+        "androidx.swiperefreshlayout_swiperefreshlayout",
+        "androidx.transition_transition",
+        "androidx.vectordrawable_vectordrawable-animated",
+        "androidx.viewpager2_viewpager2",
+        "androidx.work_work-runtime-ktx",
+        "com.google.android.material_material",
+        "gson",
+        "guava",
+        "jsr305",
+        "error_prone_annotations",
+        "lightning_files_dep_com.github.bitfireAT.dav4jvm-02fe1a95e6b86e323bec3784d7d2fe2d4081dde6",
+        "lightning_files_dep_com.google.crypto.tink.tink-android-1.16.0",
+        "lightning_files_dep_com.hierynomus.asn-one-0.6.0",
+        "lightning_files_dep_com.hierynomus.smbj-0.11.5",
+        "lightning_files_dep_com.hierynomus.sshj-0.40.0",
+        "lightning_files_dep_com.rapid7.client.dcerpc-0.12.13",
+        "lightning_files_dep_com.squareup.okio.okio-jvm-3.15.0",
+        "lightning_files_dep_commons-codec.commons-codec-1.17.1",
+        "lightning_files_dep_commons-io.commons-io-2.21.0",
+        "lightning_files_dep_commons-net.commons-net-3.13.0",
+        "lightning_files_dep_eu.agno3.jcifs.jcifs-ng-2.1.10",
+        "lightning_files_dep_net.engio.mbassador-1.3.0",
+        "lightning_files_dep_net.lingala.zip4j.zip4j-2.11.5",
+        "lightning_files_dep_org.apache.commons.commons-compress-1.27.1",
+        "lightning_files_dep_org.apache.commons.commons-lang3-3.16.0",
+        "lightning_files_dep_org.apache.ftpserver.ftplet-api-1.2.1",
+        "lightning_files_dep_org.apache.ftpserver.ftpserver-core-1.2.1",
+        "lightning_files_dep_org.apache.mina.mina-core-2.1.3",
+        "lightning_files_dep_org.bouncycastle.bcpkix-jdk15to18-1.86",
+        "lightning_files_dep_org.bouncycastle.bcprov-jdk15to18-1.86",
+        "lightning_files_dep_org.bouncycastle.bcutil-jdk15to18-1.86",
+        "lightning_files_dep_org.slf4j.slf4j-android-1.7.36",
+        "lightning_files_dep_org.slf4j.slf4j-api-2.0.17",
+        "lightning_files_dep_org.tukaani.xz-1.10",
+        "lightning_files_dep_androidx.databinding.viewbinding-9.4.1",
+        "lightning_files_dep_androidx.preference.preference-ktx-1.2.1",
+        "lightning_files_dep_com.caverock.androidsvg-aar-1.4",
+        "lightning_files_dep_com.davemorrissey.labs.subsampling-scale-image-view-androidx-3.10.0",
+        "lightning_files_dep_com.drakeet.drawer.drawer-1.0.3",
+        "lightning_files_dep_com.github.chrisbanes.PhotoView-2.3.0",
+        "lightning_files_dep_com.github.tdlibx.td-1.8.56",
+        "lightning_files_dep_com.github.topjohnwu.libsu.core-5.2.2",
+        "lightning_files_dep_com.github.topjohnwu.libsu.service-5.2.2",
+        "lightning_files_dep_com.h6ah4i.android.materialshadowninepatch.materialshadowninepatch-1.0.0",
+        "lightning_files_dep_com.h6ah4i.android.widget.advrecyclerview.advrecyclerview-1.0.0",
+        "lightning_files_dep_com.leinardi.android.speed-dial-3.3.0",
+        "lightning_files_dep_com.squareup.okhttp3.okhttp-android-5.1.0",
+        "lightning_files_dep_com.takisoft.preferencex.preferencex-1.1.0",
+        "lightning_files_dep_de.psdev.licensesdialog.licensesdialog-2.1.0",
+        "lightning_files_dep_dev.chrisbanes.insetter-0.3.1",
+        "lightning_files_dep_dev.chrisbanes.insetter-ktx-0.3.1",
+        "lightning_files_dep_dev.rikka.rikkax.preference.simplemenu-preference-1.0.3",
+        "lightning_files_dep_dev.rikka.shizuku.aidl-13.1.5",
+        "lightning_files_dep_dev.rikka.shizuku.api-13.1.5",
+        "lightning_files_dep_dev.rikka.shizuku.provider-13.1.5",
+        "lightning_files_dep_dev.rikka.shizuku.shared-13.1.5",
+        "lightning_files_dep_io.coil-kt.coil-2.7.0",
+        "lightning_files_dep_io.coil-kt.coil-base-2.7.0",
+        "lightning_files_dep_io.coil-kt.coil-gif-2.7.0",
+        "lightning_files_dep_io.coil-kt.coil-svg-2.7.0",
+        "lightning_files_dep_io.coil-kt.coil-video-2.7.0",
+        "lightning_files_dep_io.github.rosemoe.editor-0.24.7",
+        "lightning_files_dep_me.zhanghai.android.appiconloader.appiconloader-1.5.0",
+        "lightning_files_dep_me.zhanghai.android.appiconloader.appiconloader-iconloaderlib-1.5.0",
+        "lightning_files_dep_me.zhanghai.android.fastscroll.library-1.3.0",
+        "lightning_files_dep_me.zhanghai.android.foregroundcompat.library-1.0.2",
+        "lightning_files_dep_me.zhanghai.android.libarchive.library-1.1.7",
+        "lightning_files_dep_me.zhanghai.android.libselinux.library-2.1.1",
+        "lightning_files_dep_me.zhanghai.android.retrofile.library-1.2.0",
+        "lightning_files_dep_me.zhanghai.android.systemuihelper.library-1.0.0",
+    ],
+
+    kotlin_plugins: [
+        "kotlin-parcelize-compiler-plugin",
+    ],
+
+    kotlincflags: [
+        "-Xjvm-default=all",
+        "-Xskip-metadata-version-check",
+    ],
+
+    optimize: {
+        enabled: true,
+        optimize: true,
+        shrink: true,
+        proguard_flags_files: ["app/proguard-rules.pro"],
+    },
+
+    lint: {
+        enabled: false,
+    },
+}

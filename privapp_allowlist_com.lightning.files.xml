@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Copyright (C) 2026 LightningOS
+  ~ SPDX-License-Identifier: GPL-3.0-or-later
+  -->
+<permissions>
+    <privapp-permissions package="com.lightning.files">
+        <permission name="android.permission.MOUNT_UNMOUNT_FILESYSTEMS" />
+    </privapp-permissions>
+</permissions>
